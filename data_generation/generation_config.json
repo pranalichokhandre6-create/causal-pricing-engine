@@ -1,0 +1,65 @@
+
+{
+  "project_name": "Causal Inference and Synthetic Control Engine",
+  "dataset_name": "Synthetic Indian E-Commerce Marketplace Dataset",
+  "random_seed": 42,
+  "dataset": {
+    "start_date": "2025-01-01",
+    "number_of_days": 365,
+    "frequency": "daily",
+    "number_of_products": 100,
+    "number_of_marketplaces": 4,
+    "expected_observations": 146000
+  },
+  "marketplaces": [
+    "Amazon India",
+    "Flipkart",
+    "Meesho",
+    "Myntra"
+  ],
+  "categories": {
+    "Electronics": 20,
+    "Fashion": 20,
+    "Home & Kitchen": 20,
+    "Beauty & Personal Care": 20,
+    "Grocery & Daily Essentials": 20
+  },
+  "product_generation": {
+    "base_price_min": 100,
+    "base_price_max": 10000,
+    "base_demand_min": 20,
+    "base_demand_max": 200,
+    "price_elasticity": 1.5
+  },
+  "treatment": {
+    "treatment_marketplace": "Flipkart",
+    "treated_products_per_category": 4,
+    "control_products_per_category": 16,
+    "total_treated_products": 20,
+    "total_control_products": 80,
+    "intervention_day": 240,
+    "price_reduction_pct": 10
+  },
+  "spillover": {
+    "enabled": true,
+    "affected_marketplaces": [
+      "Amazon India",
+      "Meesho",
+      "Myntra"
+    ],
+    "demand_reduction_pct": 5
+  },
+  "demand_generation": {
+    "distribution": "poisson",
+    "inventory_constraint": true,
+    "promotion_effect": 0.15,
+    "festival_effect": 0.25,
+    "replenishment_enabled": true
+  },
+  "output": {
+    "products_file": "products.csv",
+    "panel_file": "daily_marketplace_panel.csv",
+    "ground_truth_file": "ground_truth_effects.csv",
+    "format": "csv"
+  }
+}
