@@ -131,9 +131,8 @@ The audit verified direct treatment and spillover treatment flags.
 - Marketplaces: Amazon India, Meesho, Myntra
 - Affected records: 7,560
 - Treatment group: Treated products only
-- Expected demand reduction: 5%
-- Observed average demand reduction: Approximately 5%
-
+- Configured expected-demand reduction: 5%
+- Expected-demand multiplier under spillover: 0.95
 No records were found outside the expected treatment conditions during these checks.
 
 **Status: PASS**
