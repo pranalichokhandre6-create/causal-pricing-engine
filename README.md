@@ -86,7 +86,7 @@ The project follows these main stages:
 4. Treatment and control group analysis
 5. Synthetic Control Method implementation
 6. Double Machine Learning implementation
-7. Direct and spillover effect estimation
+7. Direct treatment effect estimation and simulated spillover analysis
 8. Model evaluation and comparison
 
 ### Techniques
@@ -144,6 +144,7 @@ Contains theoretical expected-outcome benchmarks for:
 
 These benchmarks are intended for evaluating estimated effects against the known simulation design.
 
+
 ## 8. Repository Structure
 
 ```text
@@ -160,6 +161,25 @@ causal-pricing-engine/
 │   │   └── ground_truth_effects.csv
 │   │
 │   ├── processed/
+│   │   ├── dml_bootstrap_results.csv
+│   │   ├── dml_common_support_results.csv
+│   │   ├── dml_product_level_data.csv
+│   │   ├── dml_propensity_scores.csv
+│   │   ├── dml_results.csv
+│   │   ├── pre_treatment_trends.csv
+│   │   ├── scm_counterfactual_series.csv
+│   │   ├── scm_donor_screening.csv
+│   │   ├── scm_ground_truth_daily_comparison.csv
+│   │   ├── scm_ground_truth_summary.csv
+│   │   ├── scm_model_summary.csv
+│   │   ├── scm_optimized_weights.csv
+│   │   ├── scm_placebo_in_space.csv
+│   │   ├── scm_placebo_in_space_summary.csv
+│   │   ├── scm_placebo_in_time.csv
+│   │   ├── scm_robustness_results.csv
+│   │   ├── scm_statistical_significance.csv
+│   │   └── treatment_control_comparison.csv
+│   │
 │   ├── DATA_DICTIONARY.md
 │   └── DATA_SOURCES.md
 │
@@ -169,24 +189,51 @@ causal-pricing-engine/
 │   └── daily_panel_generator.py
 │
 ├── dml/
+│   ├── dml_data_preparation.py
+│   ├── dml_model.py
+│   ├── dml_propensity_diagnostics.py
+│   ├── dml_common_support_analysis.py
+│   └── dml_bootstrap_inference.py
+│
 ├── evaluation/
+│   ├── treatment_control_validation.py
+│   ├── pre_treatment_trend_analysis.py
+│   ├── scm_donor_screening.py
+│   ├── scm_placebo_in_time.py
+│   ├── scm_ground_truth_comparison.py
+│   ├── scm_placebo_in_space.py
+│   ├── scm_statistical_significance.py
+│   └── scm_robustness_checks.py
+│
 ├── preprocessing/
+│
 ├── reports/
+│   ├── causal_dag.md
+│   ├── DATA_VALIDATION_REPORT.md
+│   ├── DML_ANALYSIS_REPORT.md
 │   ├── research_design.md
-│   └── DATA_VALIDATION_REPORT.md
+│   ├── SCM_DML_COMPARISON.md
+│   ├── system_architecture.md
+│   └── TREATMENT_CONTROL_VALIDATION.md
 │
 ├── synthetic_control/
+│   └── scm_weight_optimization.py
 │
 ├── main.py
+├── run_analysis_pipeline.py
 ├── requirements.txt
-└── README.md
+├── README.md
+└── .gitignore
 ```
+
+**Note:** The dashboard, causal_analysis and preprocessing directories are currently placeholders. Dashboard development remains future work.
+
 
 ## 9. Installation and Setup
 
 ### Prerequisites
 
-- Python 3.10 or later
+- Python 3.12 (recommended and tested)
 - Git
 - Visual Studio Code (recommended)
 
@@ -266,17 +313,36 @@ Refer to `reports/DATA_VALIDATION_REPORT.md` for details.
 
 ## 13. Project Status
 
-The following initial components have been completed:
+The following components have been implemented and tested:
 
-- Synthetic dataset design
-- Product and daily panel generation
-- Treatment and spillover simulation
-- Research design documentation
-- Data dictionary
-- Dataset validation
-- GitHub repository setup
+- Synthetic dataset design and generation
+- Product-level and daily marketplace panel generation
+- Direct treatment and cross-marketplace spillover simulation
+- Research design and causal DAG documentation
+- Data dictionary and data source documentation
+- Dataset structural validation
+- Treatment and control group analysis
+- Pre-treatment trend analysis
+- SCM donor screening and category-level synthetic control implementation
+- Placebo-in-time and placebo-in-space analysis
+- SCM statistical significance and robustness checks
+- Double Machine Learning implementation for direct treatment effects
+- Propensity score diagnostics and common support analysis
+- Bootstrap inference with 300 successful iterations
+- Automated analysis pipeline containing 14 scripts
+- Research reports and system architecture documentation
 
-Further work includes causal assumption validation, SCM implementation, DML implementation, model evaluation and result visualisation.
+The complete analysis pipeline has been executed successfully, with all 14 scripts passing.
+
+### Current Limitations and Future Work
+
+- Separate DoWhy estimation and refutation workflows are not yet implemented.
+- Separate causal estimation of spillover effects is not yet implemented.
+- Paired counterfactual simulations with independently evolving inventory paths are not implemented.
+- Dashboard development and result visualisation remain future work.
+- Further improvements to treatment-control balance and causal identification assumptions are required.
+
+All generated marketplace data is synthetic and should not be interpreted as actual commercial marketplace evidence.
 
 ## 14. Team and Repository
 
