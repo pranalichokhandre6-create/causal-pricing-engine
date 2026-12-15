@@ -581,3 +581,50 @@ The project is expected to deliver a working causal inference framework capable 
 - Evaluating SCM and DML estimates against theoretical expected-outcome benchmarks.
 - Assessing pre-treatment fit, MSPE, placebo results, and sensitivity.
 - Presenting the analysis through a dashboard.
+## Causal DAG and Variable Relationships
+
+### 1. Treatment Variable
+
+The treatment is a 10% price reduction applied to 20 selected products on the simulated Flipkart marketplace from 28 August 2025.
+
+### 2. Outcome Variables
+
+The primary outcome variables are:
+
+- Units sold
+- Revenue
+
+### 3. Potential Confounding Variables
+
+The following variables may influence product demand and revenue:
+
+- Product category
+- Base price
+- Base demand
+- Marketplace
+- Promotion
+- Festival
+- Seasonal factor
+- Weekday effects
+
+### 4. Causal Relationships
+
+The proposed causal relationships are:
+
+1. Product characteristics and category influence treatment selection and baseline outcomes.
+2. The pricing intervention changes the selling price.
+3. Selling price influences expected demand.
+4. Expected demand influences actual demand and units sold, subject to inventory constraints.
+5. Selling price and units sold jointly determine revenue.
+6. The treatment may also create spillover effects on the same products in competing marketplaces.
+
+### 5. Variables Requiring Special Treatment
+
+- Competitor average price may be affected by the intervention and should not automatically be treated as a pre-treatment confounder.
+- Inventory can constrain units sold and must be considered when interpreting demand and revenue.
+- Expected demand is a simulation diagnostic and should not be used as an ordinary predictive feature when estimating causal effects.
+- Post-treatment variables should not be included as confounders without checking their causal role.
+
+### 6. Research Assumption
+
+The causal analysis will distinguish direct treatment effects on Flipkart from spillover effects on other simulated marketplaces. The proposed DAG represents the research assumptions and must be evaluated before implementing SCM and DML.

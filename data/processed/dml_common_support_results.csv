@@ -1,0 +1,3 @@
+outcome,full_sample_effect,common_support_effect,absolute_difference,percentage_difference,full_sample_n,common_support_n
+revenue_change,33289.63595001573,33334.94893417076,45.31298415503261,0.13611739168031123,100,68
+units_sold_change,24.3223698815877,24.124985902596293,-0.19738397899140736,-0.8115326752794315,100,68
