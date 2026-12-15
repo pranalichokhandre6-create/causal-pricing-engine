@@ -4,7 +4,7 @@
 **Prepared by:** Siddhi  
 **Task:** Task 1 – Data Audit  
 **Project:** Causal Inference & Synthetic Control Engine for Algorithmic Pricing  
-**Audit Status:** PASS WITH MINOR DOCUMENTATION ISSUES
+**Audit Status:** PASS WITH DOCUMENTATION CLARIFICATIONS
 
 ---
 
@@ -90,7 +90,11 @@ The ground truth dataset was checked for completeness and consistency with the d
 - Missing panel keys in ground truth: 0
 - Extra ground truth keys: 0
 
-The ground truth dataset contains expected demand and revenue benchmarks for actual intervention and no-intervention scenarios.
+**Ground Truth Interpretation:**
+
+The ground truth dataset contains theoretical expected-outcome benchmarks for intervention and no-intervention scenarios. It provides expected demand and revenue values for evaluating causal estimation methods.
+
+These values are not paired realized counterfactual outcomes. They should not be interpreted as actual observed commercial transactions or as outcomes from a separate paired realized counterfactual simulation.
 
 **Status: PASS**
 
@@ -173,21 +177,18 @@ The following documentation files were reviewed:
 
 The data dictionary explains the dataset columns, treatment design, spillover effects, demand generation, inventory, revenue, and ground truth limitations.
 
-One inconsistency was identified in the simulation parameters section:
+The pricing parameters have two separate meanings:
 
-- The dictionary mentions a Flipkart price factor of 0.98.
-- The generation configuration specifies a 10% treatment price reduction, equivalent to a treatment factor of 0.90.
-- The configuration does not list a separate 0.98 Flipkart price factor.
+- **Baseline marketplace price factor: 0.98** – represents the baseline marketplace pricing adjustment.
+- **Treatment price factor: 0.90** – represents the 10% price reduction applied to treated products on Flipkart after the intervention.
 
-This requires clarification or correction in the documentation.
+These are separate parameters and are not a documentation inconsistency.
 
 ### DATA_SOURCES.md
 
 The data sources document correctly explains that the dataset is synthetic and generated using Python.
 
-A minor wording improvement is recommended:
-
-- Replace "Data will be generated using Python" with "Data is generated using Python" because the datasets have already been generated.
+The previously identified future-tense wording has already been corrected. Therefore, no outstanding issue remains regarding this wording.
 
 ### Generation Configuration
 
@@ -203,31 +204,42 @@ The following values match:
 - Treated products: 20
 - Control products: 80
 - Intervention day: 240
-- Price reduction: 10%
+- Treatment price reduction: 10%
 - Spillover demand reduction: 5%
 
-**Status: PASS WITH MINOR DOCUMENTATION ISSUES**
+**Status: PASS**
 
-## 10. Issues Identified
+## 10. Reproducibility Assessment
 
-The audit identified the following documentation issues:
+The generation configuration documents random seed 42.
 
-1. The Flipkart price factor of 0.98 mentioned in the data dictionary does not match the 0.90 treatment price factor implied by the configured 10% price reduction.
-2. The data sources documentation uses future tense for data generation even though the datasets have already been generated.
-3. Random seed 42 is documented in the configuration, but independent reproducibility through a fresh regeneration was not tested.
+However, fresh dataset regeneration using the same configuration and random seed was not independently performed as part of this audit.
+
+Therefore, reproducibility is documented in the configuration but has not been independently verified through a fresh regeneration test.
+
+**Status: NOT INDEPENDENTLY TESTED**
+
+## 11. Issues and Clarifications
+
+The audit identified the following points:
+
+1. The baseline marketplace price factor of 0.98 and treatment price factor of 0.90 represent separate pricing parameters.
+2. The future-tense wording previously noted in `DATA_SOURCES.md` has already been corrected.
+3. Ground truth contains theoretical expected-outcome benchmarks, not paired realized counterfactual outcomes.
+4. Fresh dataset regeneration and reproducibility were not independently tested.
 
 No critical structural or data quality issues were identified in the checks performed.
 
-## 11. Recommendations
+## 12. Recommendations
 
-1. Review and clarify the Flipkart price factor mentioned in the data dictionary.
-2. Update the wording in `DATA_SOURCES.md`.
-3. Test reproducibility by regenerating the dataset using the same random seed.
+1. Maintain clear documentation distinguishing baseline marketplace pricing adjustments from treatment price reductions.
+2. Preserve the explanation that ground truth values are theoretical expected-outcome benchmarks.
+3. Perform a fresh dataset regeneration using random seed 42 to independently verify reproducibility.
 4. Maintain the existing synthetic data limitations in project documentation.
 5. Avoid treating expected ground truth values as actual commercial transaction data.
 6. Review treatment-affected variables carefully before causal model development.
 
-## 12. Final Conclusion
+## 13. Final Conclusion
 
 The synthetic dataset was audited for structure, completeness, uniqueness, treatment allocation, intervention effects, ground truth consistency, and documentation.
 
@@ -235,8 +247,8 @@ The products dataset, daily marketplace panel, and ground truth dataset satisfy 
 
 The direct treatment and spillover effects are consistent with the configured 10% price reduction and 5% expected demand reduction.
 
-Minor documentation inconsistencies were identified and recommendations have been provided.
+The documentation clarifications have been incorporated. Fresh dataset regeneration and reproducibility remain independently untested.
 
-**Final Audit Result: PASS WITH MINOR DOCUMENTATION ISSUES**
+**Final Audit Result: PASS WITH DOCUMENTATION CLARIFICATIONS**
 
-The dataset is structurally suitable for proceeding to the next stage of the project, subject to reviewing the identified documentation issues. This audit does not independently establish causal validity or prove reproducibility.
+The dataset is structurally suitable for proceeding to the next stage of the project, subject to the stated limitations. This audit does not independently establish causal validity or prove reproducibility.
