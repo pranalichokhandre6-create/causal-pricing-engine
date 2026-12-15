@@ -253,23 +253,17 @@ Observations exposed to spillover must not be treated as unaffected donor units 
 
 ### 10.1 DoWhy
 
-DoWhy will be used to represent and examine the causal assumptions through Directed Acyclic Graphs (DAGs).
 
-The DAG will describe the relationships among:
+### 10.1 DoWhy and Causal DAG
 
-- Product characteristics
-- Treatment assignment
-- Selling price
-- Promotions
-- Calendar and seasonal conditions
-- Marketplace characteristics
-- Spillover exposure
-- Demand
-- Inventory
-- Units sold
-- Revenue
+The causal assumptions are documented through a Directed Acyclic Graph (DAG).
 
-The adjustment variables will be selected based on the causal assumptions and their timing relative to treatment.
+The DAG identifies treatment assignment, baseline product characteristics, pricing intervention, demand, inventory, revenue and cross-marketplace spillover relationships.
+
+The current DAG is documented in `reports/causal_dag.md`.
+
+DoWhy is included in the project environment for causal modelling. However, the current analysis primarily uses the documented DAG and custom SCM and DML implementations. A separate DoWhy estimation and refutation workflow is a potential future enhancement.
+
 
 ### 10.2 Synthetic Control Method
 
@@ -290,6 +284,11 @@ The 80 untreated products are only an initial donor pool. They are not automatic
 The analysis must exclude unsuitable donors and check whether the selected donor pool provides an adequate pre-treatment fit.
 
 For the spillover analysis, a separate comparison design will be constructed using exposed and unexposed product-marketplace observations. Spillover-exposed observations must not be used as unaffected controls.
+
+The current SCM implementation estimates category-level effects by aggregating the revenue of treated products within each category and constructing synthetic counterfactuals using eligible control products from the same category.
+
+Therefore, the reported SCM estimates represent category-level aggregate effects, not individual product-level treatment effects.
+
 
 ### 10.3 Double Machine Learning
 
@@ -313,6 +312,13 @@ Since treatment assignment uses weighted selection based on baseline product cha
 Cross-fitting should be designed to avoid information leakage between observations belonging to the same product wherever appropriate.
 
 DML estimates will be interpreted in the context of the known simulation design and its assumptions.
+
+The current DML implementation uses one product-level observation per product, based on pre-treatment and post-treatment outcome changes on Flipkart.
+
+It estimates the direct treatment effect using 100 products, including 20 treated and 80 control products.
+
+A separate DML model for estimating cross-marketplace spillover effects has not yet been implemented and remains a future extension.
+
 
 ## 11. Evaluation Strategy
 
@@ -385,6 +391,9 @@ The simulation uses marketplace-specific factors, seasonal effects, weekday effe
 
 These equations describe the implemented simulation mechanism. They do not establish that the same relationships hold in real marketplaces.
 
+The current daily panel generator uses a common price elasticity value of 1.5 from the simulation configuration for all products. Although `products.csv` contains a `price_elasticity` field, the current generator does not independently apply product-specific elasticity values.
+
+
 ## 14. Direct Treatment Effect
 
 For treated products on Flipkart, the selling price is reduced by 10% relative to the untreated price from 28 August 2025 onwards.
@@ -428,6 +437,9 @@ The starting inventory is maintained consistently for each product-marketplace c
 The random seed is fixed at 42 to support reproducibility.
 
 Inventory constraints mean that realized units sold and revenue may differ from the theoretical expected demand and revenue benchmarks.
+
+When inventory replenishment is enabled, the generator resets the next day's starting inventory to the target inventory level. Therefore, the simulation uses daily replenishment to a target level rather than a replenishment quantity dynamically determined by previous sales.
+
 
 ## 17. Treatment Assignment Mechanism
 
@@ -581,50 +593,3 @@ The project is expected to deliver a working causal inference framework capable 
 - Evaluating SCM and DML estimates against theoretical expected-outcome benchmarks.
 - Assessing pre-treatment fit, MSPE, placebo results, and sensitivity.
 - Presenting the analysis through a dashboard.
-## Causal DAG and Variable Relationships
-
-### 1. Treatment Variable
-
-The treatment is a 10% price reduction applied to 20 selected products on the simulated Flipkart marketplace from 28 August 2025.
-
-### 2. Outcome Variables
-
-The primary outcome variables are:
-
-- Units sold
-- Revenue
-
-### 3. Potential Confounding Variables
-
-The following variables may influence product demand and revenue:
-
-- Product category
-- Base price
-- Base demand
-- Marketplace
-- Promotion
-- Festival
-- Seasonal factor
-- Weekday effects
-
-### 4. Causal Relationships
-
-The proposed causal relationships are:
-
-1. Product characteristics and category influence treatment selection and baseline outcomes.
-2. The pricing intervention changes the selling price.
-3. Selling price influences expected demand.
-4. Expected demand influences actual demand and units sold, subject to inventory constraints.
-5. Selling price and units sold jointly determine revenue.
-6. The treatment may also create spillover effects on the same products in competing marketplaces.
-
-### 5. Variables Requiring Special Treatment
-
-- Competitor average price may be affected by the intervention and should not automatically be treated as a pre-treatment confounder.
-- Inventory can constrain units sold and must be considered when interpreting demand and revenue.
-- Expected demand is a simulation diagnostic and should not be used as an ordinary predictive feature when estimating causal effects.
-- Post-treatment variables should not be included as confounders without checking their causal role.
-
-### 6. Research Assumption
-
-The causal analysis will distinguish direct treatment effects on Flipkart from spillover effects on other simulated marketplaces. The proposed DAG represents the research assumptions and must be evaluated before implementing SCM and DML.

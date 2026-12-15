@@ -188,35 +188,55 @@ confounder in causal models.
 
 ### Demand Calculation
 
-Daily expected demand is generated using:
+The daily expected demand is calculated using the following components:
 
-expected_demand =
-base_demand
-* marketplace_demand_factor
-* seasonal_factor
-* weekday_factor
-* promotion_factor
-* festival_factor
-* price_effect
-* spillover_effect
+```python
+common_demand = (
+    base_demand
+    * marketplace_demand_factor
+    * seasonal_factor
+    * weekday_factor
+    * exp(promotion_effect * promotion + festival_effect * festival)
+)
+```
 
-Price effect:
+Expected demand without intervention:
 
-price_effect =
-(selling_price / base_price) ^ (-price_elasticity)
+```python
+expected_demand_no_intervention = (
+    common_demand
+    * (untreated_price / base_price) ** (-elasticity)
+)
+```
 
-Spillover effect:
+Expected demand under the generated scenario:
 
-spillover_effect = 0.95 when spillover_treatment = 1.
-Otherwise, spillover_effect = 1.
+```python
+expected_demand_actual = (
+    common_demand
+    * (selling_price / base_price) ** (-elasticity)
+)
+```
 
-Daily demand:
+For treated products on competing marketplaces, the spillover effect is applied:
 
-demand ~ Poisson(expected_demand)
+```python
+expected_demand_actual *= 0.95
+```
+
+Daily demand is sampled from a Poisson distribution:
+
+```python
+demand ~ Poisson(expected_demand_actual)
+```
 
 Observed units sold:
 
+```python
 units_sold = min(demand, starting_inventory)
+```
+
+The common elasticity value of 1.5 from the generation configuration is used by the daily panel generator. The product-level `price_elasticity` field is stored in products.csv but is not currently used separately in daily demand calculations.
 
 ### Inventory Calculation
 
@@ -323,7 +343,7 @@ Important configuration values:
 |---|---|
 | Random seed | 42 |
 | Price elasticity | 1.5 |
-| Flipkart price factor | 0.98 |
+|Baseline marketplace price factor| 0.98|
 | Price reduction | 10% |
 | Spillover demand reduction | 5% |
 | Treated products | 20 |

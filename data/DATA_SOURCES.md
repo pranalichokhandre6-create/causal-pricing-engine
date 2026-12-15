@@ -3,13 +3,16 @@
 ## 1. Primary Dataset
 
 Dataset name:
+
 Synthetic Indian E-Commerce Marketplace Dataset
 
 Source type:
+
 Self-generated synthetic dataset.
 
 External data dependency:
-None for the initial simulation.
+
+No external transaction dataset or real marketplace data is used.
 
 ## 2. Simulated Marketplaces
 
@@ -18,8 +21,9 @@ None for the initial simulation.
 3. Meesho
 4. Myntra
 
-These names represent simulated marketplace environments.
-No actual marketplace transaction data is being collected.
+These names represent simulated marketplace environments only.
+
+No actual marketplace transaction data is collected or used.
 
 ## 3. Dataset Configuration
 
@@ -29,12 +33,18 @@ No actual marketplace transaction data is being collected.
 - Frequency: Daily
 - Expected observations: 146,000
 - Random seed: 42
+- Treatment marketplace: Flipkart
+- Treated products: 20
+- Control products: 80
 
 ## 4. Generation Method
 
-Data will be generated using Python.
+The dataset is generated using Python scripts:
 
-The generator will simulate:
+- `data_generation/product_generator.py`
+- `data_generation/daily_panel_generator.py`
+
+The generation process simulates:
 
 - Product metadata
 - Marketplace-specific pricing
@@ -42,35 +52,43 @@ The generator will simulate:
 - Units sold
 - Revenue
 - Discounts and promotions
-- Inventory
-- Seasonality
+- Inventory constraints and replenishment
+- Seasonality and festival effects
 - Controlled price interventions
-- Cross-marketplace spillovers
+- Cross-marketplace demand spillovers
+
+The generation parameters are maintained in:
+
+`data_generation/generation_config.json`
 
 ## 5. Ground-Truth Information
 
-The generator will maintain known direct and
-spillover effects in a separate evaluation file.
+The separate `ground_truth_effects.csv` file contains generator-calculated expected-outcome benchmarks for direct treatment and spillover scenarios.
 
-These values will be used to validate causal
-estimation methods.
+These benchmarks are used for evaluating and comparing causal estimation methods.
 
-They will not be used as model input features.
+They are not used as model input features.
+
+Important limitation:
+
+The current generator does not implement separate paired realized-outcome counterfactual simulations. Ground-truth expected revenue is not capped by inventory and should not be interpreted as realized sales revenue.
 
 ## 6. Reproducibility
 
-The random seed will be fixed at 42.
+The random seed is fixed at 42.
 
-The generation configuration and treatment
-assignment will be saved with the dataset.
+The generation configuration is stored in `data_generation/generation_config.json`.
+
+Product-level treatment assignments are stored in `data/raw/products.csv`.
+
+The dataset can be regenerated using the Python generation scripts.
 
 ## 7. Data Authenticity and Limitations
 
 All observations are synthetically generated.
 
-The dataset does not represent actual sales,
-prices, inventory, or transactions from the
-named e-commerce marketplaces.
+The dataset does not represent actual sales, prices, inventory, or transactions from the named e-commerce marketplaces.
 
-The results will be interpreted as simulated
-experimental findings.
+Marketplace-specific parameters and treatment effects are simulation assumptions, not real-world statistics.
+
+The results are interpreted as simulated experimental findings and do not establish real-world causal effects.
