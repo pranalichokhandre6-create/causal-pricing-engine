@@ -349,3 +349,188 @@ All generated marketplace data is synthetic and should not be interpreted as act
 **Repository:** [Causal Pricing Engine](https://github.com/pranalichokhandre6-create/causal-pricing-engine)
 
 This project is developed as a collaborative research project focused on causal inference, synthetic control methods and algorithmic pricing in e-commerce marketplaces.
+AMAZON SALES DATASET
+
+Data Cleaning, Feature Engineering & Exploratory Data Analysis Report
+
+1. Executive Summary
+
+This project focuses on cleaning, transforming, and analyzing the Amazon Sales Dataset using Python and Pandas.
+
+The original dataset ("amazon.csv") contains 1,465 records and 16 columns. After performing data cleaning and removing duplicate product records, the final dataset contains 1,351 unique product listings and 21 columns.
+
+The main objective of this project is to prepare a clean and structured dataset for further statistical analysis, price optimization research, customer sentiment analysis, and business intelligence reporting.
+
+Dataset Summary:
+
+Description| Details
+Original Records| 1,465
+Original Columns| 16
+Duplicate Records Removed| 114
+Cleaned Records| 1,351
+Final Columns| 21
+New Engineered Features| 5
+
+2. Data Quality Issues Identified
+
+During the initial examination of the raw dataset, several data quality issues were identified.
+
+2.1 Duplicate Product Entries
+
+A total of 114 duplicate product records were identified using the "product_id" column. These duplicate records appeared across overlapping promotional lists and category pages.
+
+2.2 Formatting and Data Type Issues
+
+Important numerical columns were stored as text strings instead of numeric values. These included:
+
+- Discounted Price
+- Actual Price
+- Discount Percentage
+- Rating Count
+
+Currency symbols (₹), percentage signs (%), and commas were removed to make numerical calculations possible.
+
+2.3 Missing and Invalid Values
+
+- One product record contained an invalid pipe character (|) in the rating field.
+- Two records contained missing values in the rating_count field.
+- These invalid and missing values required appropriate cleaning and imputation.
+
+2.4 Hierarchical Category Strings
+
+Product categories were stored as multiple levels of information separated by pipe symbols (|). These category strings were divided into main categories and subcategories.
+
+3. Data Cleaning and Feature Engineering
+
+The dataset was cleaned and transformed using Python and Pandas.
+
+Column| Cleaning Process| Result
+product_id| Removed duplicates| 1,351 unique products
+discounted_price| Removed ₹ symbols and commas| Numeric price values
+actual_price| Removed ₹ symbols and commas| Numeric price values
+discount_percentage| Removed percentage signs| Numeric percentage values
+rating| Handled invalid values using median| Valid numerical ratings
+rating_count| Converted to numeric and handled missing values| Integer counts
+category| Extracted main and subcategories| Structured categories
+Text Columns| Removed unnecessary whitespace| Standardized text
+
+Rating Cleaning:
+
+The invalid rating value in row index 1279, associated with product ID "B08L12N5H1" (Eureka Forbes Car Vac), was converted to a missing value and imputed using the dataset median of 4.1.
+
+Rating Count Cleaning:
+
+Two missing rating_count values associated with product IDs "B0B94JPY2N" and "B0BQRJ3C47" were filled with zero.
+
+4. Cleaned Dataset Summary Statistics
+
+After cleaning, descriptive statistics were calculated for 1,351 unique product records.
+
+Metric| Mean| Median| Minimum| Maximum
+Discounted Price (INR)| ₹3,304.80| ₹899.00| ₹39| ₹77,990
+Actual Price (INR)| ₹5,691.18| ₹1,795.00| ₹39| ₹139,900
+Discount Percentage| 46.69%| 49.00%| 0%| 94%
+Product Rating| 4.09| 4.10| 2.00| 5.00
+Rating Count| 17,618.37| 4,736| 0| 426,973
+
+Key Observations:
+
+- The average discounted product price is ₹3,304.80.
+- The average actual product price is ₹5,691.18.
+- The average discount percentage is 46.69%.
+- The average customer rating is 4.09 out of 5.
+- The pricing and rating-count distributions show substantial differences between their median and maximum values.
+
+These findings indicate positive skewness in product pricing and customer engagement metrics.
+
+5. Top Product Categories Analysis
+
+The product category analysis was performed using the newly created "main_category" column.
+
+Rank| Main Category| Unique Products| Share
+1| Electronics| 490| 36.27%
+2| Home & Kitchen| 448| 33.16%
+3| Computers & Accessories| 375| 27.76%
+4| Office Products| 31| 2.29%
+5| Musical Instruments| 2| 0.15%
+-| Others| 5| 0.37%
+
+Category Analysis Findings:
+
+Electronics, Home & Kitchen, and Computers & Accessories are the three largest product categories.
+
+Together, these categories account for 97.19% of the total product listings.
+
+This indicates that these three categories contain the majority of products in the dataset and are important areas for further product and pricing analysis.
+
+6. Feature Engineering
+
+Five new features were created to improve the analytical value of the dataset.
+
+1. discounted_price_inr
+
+Stores the cleaned discounted product price in Indian Rupees as a numerical value.
+
+2. actual_price_inr
+
+Stores the cleaned actual product price in Indian Rupees as a numerical value.
+
+3. discount_percentage_num
+
+Stores discount percentages in numerical format on a 0–100 scale.
+
+4. main_category
+
+Represents the main product category extracted from the original hierarchical category column.
+
+5. sub_category
+
+Represents the specific product category extracted from the final level of the original category hierarchy.
+
+7. Tools and Technologies Used
+
+The following tools and technologies were used in this project:
+
+- Python – Data processing and analysis.
+- Pandas – Data cleaning and manipulation.
+- NumPy – Numerical operations.
+- Microsoft Excel – Dataset inspection.
+- GitHub – Project collaboration and version control.
+
+8. Project Deliverables
+
+The main output of this project is the cleaned dataset:
+
+File Name: "amazon_cleaned.csv"
+
+Final Dataset Size: 1,351 rows × 21 columns.
+
+The cleaned dataset retains the 16 standardized original attributes and includes five additional engineered features.
+
+The final dataset is prepared for further analysis using:
+
+- Python Data Science Workflows
+- SQL Data Warehousing
+- Microsoft Excel
+- Power BI
+- Tableau
+
+9. Conclusion
+
+The Amazon Sales Dataset project successfully demonstrates the importance of data cleaning, data transformation, and feature engineering.
+
+The original dataset contained 1,465 records and 16 columns. After removing 114 duplicate records, handling invalid and missing values, standardizing numerical fields, and extracting product categories, the final dataset contains 1,351 unique product listings and 21 columns.
+
+The cleaned dataset provides a structured foundation for exploratory data analysis, product pricing research, and business intelligence applications.
+
+It can also support further research into algorithmic pricing when combined with suitable additional data, such as historical prices, product demand, sales quantities, and competitor pricing information.
+
+10. Final Project Output
+
+Original Dataset: "amazon.csv"
+
+Cleaned Dataset: "amazon_cleaned.csv"
+
+Analysis Report: Amazon Sales Dataset – Data Cleaning & Exploratory Analysis Report
+
+Project Status: Data Cleaning and Exploratory Analysis Completed.
