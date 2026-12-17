@@ -79,9 +79,9 @@ def calculate_significance(actual, placebo):
                 f"Invalid actual pre-MSPE for {category}"
             )
 
-        actual_ratio = (
-            actual_post_mspe / actual_pre_mspe
-        )
+        actual_ratio = np.sqrt(
+                 actual_post_mspe / actual_pre_mspe
+            )
 
         # Convert placebo pre-treatment RMSE to MSPE.
         category_placebos["pre_mspe"] = (
@@ -133,9 +133,9 @@ def calculate_significance(actual, placebo):
 
             "category": category,
 
-            "actual_post_pre_mspe_ratio": (
-                actual_ratio
-            ),
+            "actual_post_pre_rmspe_ratio": (
+    actual_ratio
+),
 
             "placebo_runs": n_placebos,
 
@@ -159,7 +159,36 @@ def calculate_significance(actual, placebo):
 
         })
 
-    return pd.DataFrame(results)
+
+    results_df = pd.DataFrame(results)
+
+    if not results_df.empty:
+        p_values = results_df["empirical_p_value"].to_numpy()
+
+        order = np.argsort(p_values)
+        sorted_p = p_values[order]
+
+        m = len(sorted_p)
+
+        adjusted_sorted = np.maximum.accumulate(
+            (m - np.arange(m)) * sorted_p
+        )
+
+        adjusted_sorted = np.minimum(
+            adjusted_sorted, 1.0
+        )
+
+        adjusted_p = np.empty(m)
+        adjusted_p[order] = adjusted_sorted
+
+        results_df["holm_adjusted_p_value"] = adjusted_p
+
+        results_df["holm_significant_at_5_percent"] = (
+            results_df["holm_adjusted_p_value"] < 0.05
+        )
+
+    return results_df
+
 
 
 def main():
