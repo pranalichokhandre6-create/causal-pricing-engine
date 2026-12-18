@@ -61,7 +61,10 @@ The project simulates a pricing intervention on Flipkart.
 - Treatment marketplace: Flipkart
 - Treated products: 20
 - Control products: 80
-- Treatment allocation: Category-stratified
+- Treatment allocation: Category-stratified, covariate-dependent weighted sampling without replacement
+- Treated products per category: 4
+- Control products per category: 16
+- Treatment assignment weights depend on base demand and base price; assignment is not completely randomized.
 - Intervention date: 2025-08-28
 - Pre-treatment period: 2025-01-01 to 2025-08-27
 - Post-treatment period: 2025-08-28 to 2025-12-31
@@ -95,9 +98,19 @@ The project follows these main stages:
 
 Used to construct a weighted counterfactual comparison for estimating the effect of the pricing intervention.
 
+The project evaluates three SCM approaches:
+
+- Original realized-revenue SCM.
+- Expected-revenue diagnostic using original SCM weights.
+- Independently optimized expected-revenue SCM.
+
+Expected-revenue approaches use simulated expected demand and are intended as synthetic research benchmarks, not directly deployable real-world estimators.
+
 **Double Machine Learning (DML)**
 
-Used to estimate causal effects while accounting for multiple observed confounding variables through machine learning-based nuisance models.
+Used to estimate treatment effects while accounting for observed confounding variables through machine learning-based nuisance models.
+
+The current implementation uses partially linear residualization, five-fold cross-fitting, Ridge regression and logistic regression. It is not explicitly an ATT-specific estimator.
 
 **Causal DAGs**
 
@@ -153,6 +166,7 @@ causal-pricing-engine/
 ├── causal_analysis/
 │
 ├── dashboard/
+│   └── app.py
 │
 ├── data/
 │   ├── raw/
@@ -164,8 +178,14 @@ causal-pricing-engine/
 │   │   ├── dml_bootstrap_results.csv
 │   │   ├── dml_common_support_results.csv
 │   │   ├── dml_product_level_data.csv
+│   │   ├── dml_propensity_overlap.png
 │   │   ├── dml_propensity_scores.csv
 │   │   ├── dml_results.csv
+│   │   ├── expected_scm_counterfactual_series.csv
+│   │   ├── expected_scm_ground_truth_daily_comparison.csv
+│   │   ├── expected_scm_ground_truth_summary.csv
+│   │   ├── expected_scm_model_summary.csv
+│   │   ├── expected_scm_optimized_weights.csv
 │   │   ├── pre_treatment_trends.csv
 │   │   ├── scm_counterfactual_series.csv
 │   │   ├── scm_donor_screening.csv
@@ -178,6 +198,8 @@ causal-pricing-engine/
 │   │   ├── scm_placebo_in_time.csv
 │   │   ├── scm_robustness_results.csv
 │   │   ├── scm_statistical_significance.csv
+│   │   ├── three_model_scm_comparison.csv
+│   │   ├── three_model_scm_daily_comparison.csv
 │   │   └── treatment_control_comparison.csv
 │   │
 │   ├── DATA_DICTIONARY.md
@@ -196,6 +218,8 @@ causal-pricing-engine/
 │   └── dml_bootstrap_inference.py
 │
 ├── evaluation/
+│   ├── compare_three_scm_models.py
+│   ├── expected_scm_ground_truth_comparison.py
 │   ├── treatment_control_validation.py
 │   ├── pre_treatment_trend_analysis.py
 │   ├── scm_donor_screening.py
@@ -209,14 +233,17 @@ causal-pricing-engine/
 │
 ├── reports/
 │   ├── causal_dag.md
+│   ├── data_audit_report.md
 │   ├── DATA_VALIDATION_REPORT.md
 │   ├── DML_ANALYSIS_REPORT.md
+│   ├── PIPELINE_VALIDATION_REPORT.md
 │   ├── research_design.md
 │   ├── SCM_DML_COMPARISON.md
 │   ├── system_architecture.md
 │   └── TREATMENT_CONTROL_VALIDATION.md
 │
 ├── synthetic_control/
+│   ├── expected_revenue_scm.py
 │   └── scm_weight_optimization.py
 │
 ├── main.py
@@ -226,7 +253,7 @@ causal-pricing-engine/
 └── .gitignore
 ```
 
-**Note:** The dashboard, causal_analysis and preprocessing directories are currently placeholders. Dashboard development remains future work.
+**Note:** The `dashboard/` directory contains an initial Streamlit application. Further dashboard integration and testing remain pending. The `causal_analysis/` and `preprocessing/` directories currently contain placeholder files. Placeholder files are omitted from the repository tree for readability.
 
 
 ## 9. Installation and Setup
@@ -252,13 +279,13 @@ cd causal-pricing-engine
 ### Step 3: Create a Virtual Environment
 
 ```bash
-python -m venv venv
+python -m venv .venv
 ```
 
-Activate it on Windows:
+Activate it on Windows using Git Bash:
 
 ```bash
-venv\Scripts\activate
+source .venv/Scripts/activate
 ```
 
 ### Step 4: Install Dependencies
@@ -310,6 +337,13 @@ Refer to `reports/DATA_VALIDATION_REPORT.md` for details.
 - Post-treatment variables such as competitor average price and inventory may be affected by treatment. They must be handled carefully during causal modelling.
 - SCM donor units must be screened for spillover exposure and pre-treatment fit.
 - Passing structural validation checks does not establish causal validity or guarantee accurate model estimates.
+- Covariate-dependent treatment allocation creates baseline treatment-control imbalance.
+- High pre-treatment trend correlation does not independently establish parallel trends.
+- Placebo assignment mechanisms differ from the actual treatment assignment mechanism; empirical p-values are diagnostic rather than exact randomization inference.
+- The day-250 robustness specification includes actual treated observations in its training period.
+- The current DML estimator is not explicitly ATT-specific.
+- Expected-revenue SCM uses synthetic generator information and must be interpreted as a simulation benchmark.
+- Limited propensity score overlap and small treated sample size require careful interpretation of causal estimates.
 
 ## 13. Project Status
 
@@ -331,15 +365,63 @@ The following components have been implemented and tested:
 - Bootstrap inference with 300 successful iterations
 - Automated analysis pipeline containing 14 scripts
 - Research reports and system architecture documentation
+- Independent expected-revenue SCM implementation
+- Expected-revenue ground-truth comparison
+- Three-model SCM comparison
+- Initial Streamlit dashboard application
+- Internal pipeline validation and numerical reproducibility audit
 
-The complete analysis pipeline has been executed successfully, with all 14 scripts passing.
+### Latest Pipeline Validation
+
+The internal pipeline validation conducted on 18 December 2026 recorded:
+
+| Validation component | Result |
+|---|---|
+| Automated analysis scripts | 14/14 successful |
+| Additional SCM scripts | 3/3 successful |
+| Total analysis scripts executed | 17/17 successful |
+| Processed CSV structural validation | 25/25 passed |
+| Numerical reproducibility checks | 7/7 passed |
+| Consolidated audit findings | 18 |
+| Audit status | PASS WITH TECHNICAL AND METHODOLOGICAL LIMITATIONS |
+
+Refer to [Pipeline Validation Report](reports/PIPELINE_VALIDATION_REPORT.md) for the complete internal technical self-review.
+
+### Running the Analysis Pipeline
+
+Run the existing automated pipeline:
+
+```bash
+python run_analysis_pipeline.py
+```
+
+Run the three additional SCM scripts in the following order:
+
+```bash
+python synthetic_control/expected_revenue_scm.py
+python evaluation/expected_scm_ground_truth_comparison.py
+python evaluation/compare_three_scm_models.py
+```
+
+These three scripts are not yet integrated into the automated pipeline.
+
+### Running the Dashboard
+
+```bash
+python -m streamlit run dashboard/app.py
+```
+
+The dashboard is an initial implementation. Full integration of analysis outputs and final system testing remain pending.
 
 ### Current Limitations and Future Work
 
 - Separate DoWhy estimation and refutation workflows are not yet implemented.
 - Separate causal estimation of spillover effects is not yet implemented.
 - Paired counterfactual simulations with independently evolving inventory paths are not implemented.
-- Dashboard development and result visualisation remain future work.
+- Further dashboard integration, result visualisation and testing remain pending.
+- Integration of the three additional SCM scripts into the automated pipeline is pending.
+- Corrective implementation of the identified pipeline audit findings is pending.
+- Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 
 All generated marketplace data is synthetic and should not be interpreted as actual commercial marketplace evidence.
@@ -349,188 +431,3 @@ All generated marketplace data is synthetic and should not be interpreted as act
 **Repository:** [Causal Pricing Engine](https://github.com/pranalichokhandre6-create/causal-pricing-engine)
 
 This project is developed as a collaborative research project focused on causal inference, synthetic control methods and algorithmic pricing in e-commerce marketplaces.
-AMAZON SALES DATASET
-
-Data Cleaning, Feature Engineering & Exploratory Data Analysis Report
-
-1. Executive Summary
-
-This project focuses on cleaning, transforming, and analyzing the Amazon Sales Dataset using Python and Pandas.
-
-The original dataset ("amazon.csv") contains 1,465 records and 16 columns. After performing data cleaning and removing duplicate product records, the final dataset contains 1,351 unique product listings and 21 columns.
-
-The main objective of this project is to prepare a clean and structured dataset for further statistical analysis, price optimization research, customer sentiment analysis, and business intelligence reporting.
-
-Dataset Summary:
-
-Description| Details
-Original Records| 1,465
-Original Columns| 16
-Duplicate Records Removed| 114
-Cleaned Records| 1,351
-Final Columns| 21
-New Engineered Features| 5
-
-2. Data Quality Issues Identified
-
-During the initial examination of the raw dataset, several data quality issues were identified.
-
-2.1 Duplicate Product Entries
-
-A total of 114 duplicate product records were identified using the "product_id" column. These duplicate records appeared across overlapping promotional lists and category pages.
-
-2.2 Formatting and Data Type Issues
-
-Important numerical columns were stored as text strings instead of numeric values. These included:
-
-- Discounted Price
-- Actual Price
-- Discount Percentage
-- Rating Count
-
-Currency symbols (₹), percentage signs (%), and commas were removed to make numerical calculations possible.
-
-2.3 Missing and Invalid Values
-
-- One product record contained an invalid pipe character (|) in the rating field.
-- Two records contained missing values in the rating_count field.
-- These invalid and missing values required appropriate cleaning and imputation.
-
-2.4 Hierarchical Category Strings
-
-Product categories were stored as multiple levels of information separated by pipe symbols (|). These category strings were divided into main categories and subcategories.
-
-3. Data Cleaning and Feature Engineering
-
-The dataset was cleaned and transformed using Python and Pandas.
-
-Column| Cleaning Process| Result
-product_id| Removed duplicates| 1,351 unique products
-discounted_price| Removed ₹ symbols and commas| Numeric price values
-actual_price| Removed ₹ symbols and commas| Numeric price values
-discount_percentage| Removed percentage signs| Numeric percentage values
-rating| Handled invalid values using median| Valid numerical ratings
-rating_count| Converted to numeric and handled missing values| Integer counts
-category| Extracted main and subcategories| Structured categories
-Text Columns| Removed unnecessary whitespace| Standardized text
-
-Rating Cleaning:
-
-The invalid rating value in row index 1279, associated with product ID "B08L12N5H1" (Eureka Forbes Car Vac), was converted to a missing value and imputed using the dataset median of 4.1.
-
-Rating Count Cleaning:
-
-Two missing rating_count values associated with product IDs "B0B94JPY2N" and "B0BQRJ3C47" were filled with zero.
-
-4. Cleaned Dataset Summary Statistics
-
-After cleaning, descriptive statistics were calculated for 1,351 unique product records.
-
-Metric| Mean| Median| Minimum| Maximum
-Discounted Price (INR)| ₹3,304.80| ₹899.00| ₹39| ₹77,990
-Actual Price (INR)| ₹5,691.18| ₹1,795.00| ₹39| ₹139,900
-Discount Percentage| 46.69%| 49.00%| 0%| 94%
-Product Rating| 4.09| 4.10| 2.00| 5.00
-Rating Count| 17,618.37| 4,736| 0| 426,973
-
-Key Observations:
-
-- The average discounted product price is ₹3,304.80.
-- The average actual product price is ₹5,691.18.
-- The average discount percentage is 46.69%.
-- The average customer rating is 4.09 out of 5.
-- The pricing and rating-count distributions show substantial differences between their median and maximum values.
-
-These findings indicate positive skewness in product pricing and customer engagement metrics.
-
-5. Top Product Categories Analysis
-
-The product category analysis was performed using the newly created "main_category" column.
-
-Rank| Main Category| Unique Products| Share
-1| Electronics| 490| 36.27%
-2| Home & Kitchen| 448| 33.16%
-3| Computers & Accessories| 375| 27.76%
-4| Office Products| 31| 2.29%
-5| Musical Instruments| 2| 0.15%
--| Others| 5| 0.37%
-
-Category Analysis Findings:
-
-Electronics, Home & Kitchen, and Computers & Accessories are the three largest product categories.
-
-Together, these categories account for 97.19% of the total product listings.
-
-This indicates that these three categories contain the majority of products in the dataset and are important areas for further product and pricing analysis.
-
-6. Feature Engineering
-
-Five new features were created to improve the analytical value of the dataset.
-
-1. discounted_price_inr
-
-Stores the cleaned discounted product price in Indian Rupees as a numerical value.
-
-2. actual_price_inr
-
-Stores the cleaned actual product price in Indian Rupees as a numerical value.
-
-3. discount_percentage_num
-
-Stores discount percentages in numerical format on a 0–100 scale.
-
-4. main_category
-
-Represents the main product category extracted from the original hierarchical category column.
-
-5. sub_category
-
-Represents the specific product category extracted from the final level of the original category hierarchy.
-
-7. Tools and Technologies Used
-
-The following tools and technologies were used in this project:
-
-- Python – Data processing and analysis.
-- Pandas – Data cleaning and manipulation.
-- NumPy – Numerical operations.
-- Microsoft Excel – Dataset inspection.
-- GitHub – Project collaboration and version control.
-
-8. Project Deliverables
-
-The main output of this project is the cleaned dataset:
-
-File Name: "amazon_cleaned.csv"
-
-Final Dataset Size: 1,351 rows × 21 columns.
-
-The cleaned dataset retains the 16 standardized original attributes and includes five additional engineered features.
-
-The final dataset is prepared for further analysis using:
-
-- Python Data Science Workflows
-- SQL Data Warehousing
-- Microsoft Excel
-- Power BI
-- Tableau
-
-9. Conclusion
-
-The Amazon Sales Dataset project successfully demonstrates the importance of data cleaning, data transformation, and feature engineering.
-
-The original dataset contained 1,465 records and 16 columns. After removing 114 duplicate records, handling invalid and missing values, standardizing numerical fields, and extracting product categories, the final dataset contains 1,351 unique product listings and 21 columns.
-
-The cleaned dataset provides a structured foundation for exploratory data analysis, product pricing research, and business intelligence applications.
-
-It can also support further research into algorithmic pricing when combined with suitable additional data, such as historical prices, product demand, sales quantities, and competitor pricing information.
-
-10. Final Project Output
-
-Original Dataset: "amazon.csv"
-
-Cleaned Dataset: "amazon_cleaned.csv"
-
-Analysis Report: Amazon Sales Dataset – Data Cleaning & Exploratory Analysis Report
-
-Project Status: Data Cleaning and Exploratory Analysis Completed.
