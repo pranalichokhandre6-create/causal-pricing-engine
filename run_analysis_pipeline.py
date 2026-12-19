@@ -25,6 +25,11 @@ SCRIPTS = [
     "evaluation/scm_statistical_significance.py",
     "evaluation/scm_robustness_checks.py",
 
+    # Additional SCM analysis
+    "synthetic_control/expected_revenue_scm.py",
+    "evaluation/expected_scm_ground_truth_comparison.py",
+    "evaluation/compare_three_scm_models.py",
+
     # DML analysis
     "dml/dml_data_preparation.py",
     "dml/dml_model.py",
@@ -136,10 +141,13 @@ def run_pipeline():
         datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     )
 
+    # Return a non-zero exit status if the pipeline fails.
+    return 1 if failed else 0
+
 
 # --------------------------------------------------
 # 4. MAIN
 # --------------------------------------------------
 
 if __name__ == "__main__":
-    run_pipeline()
+    sys.exit(run_pipeline())

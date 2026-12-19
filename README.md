@@ -236,6 +236,7 @@ causal-pricing-engine/
 │   ├── data_audit_report.md
 │   ├── DATA_VALIDATION_REPORT.md
 │   ├── DML_ANALYSIS_REPORT.md
+│   ├── PIPELINE_CORRECTIVE_ACTION_REPORT.md
 │   ├── PIPELINE_VALIDATION_REPORT.md
 │   ├── research_design.md
 │   ├── SCM_DML_COMPARISON.md
@@ -363,7 +364,7 @@ The following components have been implemented and tested:
 - Double Machine Learning implementation for direct treatment effects
 - Propensity score diagnostics and common support analysis
 - Bootstrap inference with 300 successful iterations
-- Automated analysis pipeline containing 14 scripts
+- Automated analysis pipeline containing 17 scripts with failure exit-status handling
 - Research reports and system architecture documentation
 - Independent expected-revenue SCM implementation
 - Expected-revenue ground-truth comparison
@@ -371,7 +372,7 @@ The following components have been implemented and tested:
 - Initial Streamlit dashboard application
 - Internal pipeline validation and numerical reproducibility audit
 
-### Latest Pipeline Validation
+### Original Pipeline Validation
 
 The internal pipeline validation conducted on 18 December 2026 recorded:
 
@@ -387,23 +388,45 @@ The internal pipeline validation conducted on 18 December 2026 recorded:
 
 Refer to [Pipeline Validation Report](reports/PIPELINE_VALIDATION_REPORT.md) for the complete internal technical self-review.
 
+### Latest Pipeline Validation
+
+Corrective actions for AUD-01 and AUD-02 were implemented and technically validated on 19 December 2026.
+
+| Validation component | Result |
+|---|---|
+| Automated analysis scripts | 17/17 successful |
+| Controlled pipeline tests | 3/3 passed |
+| Successful process exit code | 0 |
+| Missing script failure exit code | 1 |
+| Failed subprocess exit code | 1 |
+| Pipeline execution time | 190.91 seconds |
+| Processed CSV files validated | 25/25 passed |
+| Byte-identical CSV files | 18 |
+| Numerically equivalent CSV files | 7 |
+| Raw datasets unchanged | 3/3 |
+| Propensity overlap plot | Byte identical |
+| Audit findings resolved | AUD-01 and AUD-02 |
+| Remaining audit findings | 16 |
+
+Numerical comparisons used a relative tolerance of 1e-9 and an absolute tolerance of 1e-6.
+
+Validation was conducted in an isolated Git worktree without modifying the original datasets or baseline analysis outputs.
+
+Successful pipeline execution and numerical reproducibility do not independently establish causal validity.
+
+Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md) for implementation details, testing evidence, reproducibility results and the remaining audit findings.
+
 ### Running the Analysis Pipeline
 
-Run the existing automated pipeline:
+From the project root, activate the virtual environment and run:
 
 ```bash
 python run_analysis_pipeline.py
 ```
 
-Run the three additional SCM scripts in the following order:
+The automated pipeline executes all 17 analysis scripts, including the three additional SCM analyses.
 
-```bash
-python synthetic_control/expected_revenue_scm.py
-python evaluation/expected_scm_ground_truth_comparison.py
-python evaluation/compare_three_scm_models.py
-```
-
-These three scripts are not yet integrated into the automated pipeline.
+The pipeline returns exit code 0 on successful completion and exit code 1 if a script is missing or execution fails.
 
 ### Running the Dashboard
 
@@ -419,8 +442,9 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - Separate causal estimation of spillover effects is not yet implemented.
 - Paired counterfactual simulations with independently evolving inventory paths are not implemented.
 - Further dashboard integration, result visualisation and testing remain pending.
-- Integration of the three additional SCM scripts into the automated pipeline is pending.
-- Corrective implementation of the identified pipeline audit findings is pending.
+- Integration of the three additional SCM scripts into the automated pipeline has been completed and validated (AUD-01).
+- Pipeline failure exit-status handling has been implemented and validated (AUD-02).
+- Corrective implementation of the remaining 16 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 
