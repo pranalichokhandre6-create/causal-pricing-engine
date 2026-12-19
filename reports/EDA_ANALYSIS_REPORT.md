@@ -75,11 +75,6 @@
 ![marketplace_category_heatmap](eda_figures/marketplace_category_heatmap.png)
 
 
-### Marketplace Comparison
-
-![marketplace_comparison](eda_figures/marketplace_comparison.png)
-
-
 ### Marketplace Daily Revenue Trends
 
 ![marketplace_daily_revenue_trends](eda_figures/marketplace_daily_revenue_trends.png)
@@ -105,6 +100,21 @@
 ![monthly_demand](eda_figures/monthly_demand.png)
 
 
+### Pre Post Average Price
+
+![pre_post_average_price](eda_figures/pre_post_average_price.png)
+
+
+### Pre Post Daily Revenue
+
+![pre_post_daily_revenue](eda_figures/pre_post_daily_revenue.png)
+
+
+### Pre Post Daily Units
+
+![pre_post_daily_units](eda_figures/pre_post_daily_units.png)
+
+
 ### Pre Post Marketplace Average Price
 
 ![pre_post_marketplace_average_price](eda_figures/pre_post_marketplace_average_price.png)
@@ -118,6 +128,11 @@
 ### Pre Post Marketplace Units Sold
 
 ![pre_post_marketplace_units_sold](eda_figures/pre_post_marketplace_units_sold.png)
+
+
+### Promotion Festival Demand
+
+![promotion_festival_demand](eda_figures/promotion_festival_demand.png)
 
 
 ### Treated Control Average Price Trends
@@ -138,6 +153,11 @@
 ### Treated Control Units Sold Trends
 
 ![treated_control_units_sold_trends](eda_figures/treated_control_units_sold_trends.png)
+
+
+### Weekday Demand
+
+![weekday_demand](eda_figures/weekday_demand.png)
 
 
 ## 7. Output Files

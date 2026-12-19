@@ -1,5 +1,9 @@
-marketplace,average_starting_inventory,average_ending_inventory,average_units_sold,average_demand
-Amazon India,340.53,227.56216438356165,112.96783561643835,112.96783561643835
-Flipkart,340.53,210.43682191780823,130.09317808219177,130.09317808219177
-Meesho,340.53,209.14194520547946,131.38805479452054,131.38805479452054
-Myntra,340.53,245.8428219178082,94.68717808219178,94.68717808219178
+metric,value
+Rows with zero ending inventory (stockout proxy),0.0
+Demand exceeds units sold,0.0
+Units sold exceed starting inventory,0.0
+Negative ending inventory,0.0
+Inventory balance violations,0.0
+Total starting inventory,49717380.0
+Total units sold,17123473.0
+Inventory utilization (%),34.44162383456248

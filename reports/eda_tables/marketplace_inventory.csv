@@ -1,0 +1,5 @@
+marketplace,starting_inventory,units_sold,stockout_rows,inventory_utilization_pct,demand_exceeds_units_sold_rows
+Amazon India,12429345,4123326,0,33.17412140382297,0
+Flipkart,12429345,4748401,0,38.203147470763746,0
+Meesho,12429345,4795664,0,38.583400814765376,0
+Myntra,12429345,3456082,0,27.80582564889783,0
