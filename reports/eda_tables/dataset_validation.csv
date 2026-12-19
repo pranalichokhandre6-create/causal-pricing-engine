@@ -1,0 +1,7 @@
+Check,Result,Details
+Required columns,PASS,All required columns present
+Total rows,PASS,"Actual: 146000, Expected: 146000"
+Unique products,PASS,"Actual: 100, Expected: 100"
+Marketplaces,PASS,"Actual: 4, Expected: 4"
+Categories,PASS,"Actual: 5, Expected: 5"
+Unique dates,PASS,"Actual: 365, Expected: 365"

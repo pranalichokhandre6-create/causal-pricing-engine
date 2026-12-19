@@ -1,0 +1,25 @@
+Column,Data Type,Missing Values,Missing Percentage,Unique Values
+date,datetime64[us],0,0.0,365
+day_number,int64,0,0.0,365
+product_id,str,0,0.0,100
+product_name,str,0,0.0,100
+category,str,0,0.0,5
+marketplace,str,0,0.0,4
+base_price,float64,0,0.0,100
+selling_price,float64,0,0.0,134146
+untreated_price,float64,0,0.0,134192
+competitor_avg_price,float64,0,0.0,131569
+base_demand,float64,0,0.0,75
+promotion,int64,0,0.0,2
+festival,int64,0,0.0,2
+seasonal_factor,float64,0,0.0,357
+starting_inventory,int64,0,0.0,75
+demand,int64,0,0.0,329
+units_sold,int64,0,0.0,329
+ending_inventory,int64,0,0.0,466
+revenue,float64,0,0.0,145636
+treatment_group,str,0,0.0,2
+direct_treatment,int64,0,0.0,2
+spillover_treatment,int64,0,0.0,2
+post_treatment,int64,0,0.0,2
+expected_demand,float64,0,0.0,141134
