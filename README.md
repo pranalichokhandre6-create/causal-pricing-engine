@@ -341,7 +341,7 @@ Refer to `reports/DATA_VALIDATION_REPORT.md` for details.
 - Covariate-dependent treatment allocation creates baseline treatment-control imbalance.
 - High pre-treatment trend correlation does not independently establish parallel trends.
 - Placebo assignment mechanisms differ from the actual treatment assignment mechanism; empirical p-values are diagnostic rather than exact randomization inference.
-- The day-250 robustness specification includes actual treated observations in its training period.
+- SCM sensitivity specifications use untreated training windows and actual post-treatment evaluation windows. Different evaluation horizons must be interpreted separately.
 - The current DML estimator is not explicitly ATT-specific.
 - Expected-revenue SCM uses synthetic generator information and must be interpreted as a simulation benchmark.
 - Limited propensity score overlap and small treated sample size require careful interpretation of causal estimates.
@@ -388,7 +388,7 @@ The internal pipeline validation conducted on 18 December 2026 recorded:
 
 Refer to [Pipeline Validation Report](reports/PIPELINE_VALIDATION_REPORT.md) for the complete internal technical self-review.
 
-### Latest Pipeline Validation
+### First Corrective Action Validation
 
 Corrective actions for AUD-01 and AUD-02 were implemented and technically validated on 19 December 2026.
 
@@ -415,6 +415,50 @@ Validation was conducted in an isolated Git worktree without modifying the origi
 Successful pipeline execution and numerical reproducibility do not independently establish causal validity.
 
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md) for implementation details, testing evidence, reproducibility results and the remaining audit findings.
+
+### Latest Pipeline Validation
+
+The second corrective action cycle addressed AUD-04 on 19 December 2026.
+
+The actual intervention remains fixed at Day 240. Robustness
+specifications now vary training cutoffs and post-treatment
+evaluation windows without post-treatment training contamination.
+
+| Specification | Training days | Evaluation days |
+|---|---|---|
+| Early training cutoff (230) | 1-229 | 240-365 |
+| Original intervention (240) | 1-239 | 240-365 |
+| Delayed post evaluation (250) | 1-239 | 250-365 |
+
+| Validation component | Result |
+|---|---|
+| Automated analysis scripts | 17/17 successful |
+| Full pipeline execution time | 268.69 seconds |
+| Pipeline exit code | 0 |
+| Processed CSV validation | 25/25 passed |
+| Byte-identical CSV files | 17 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally corrected CSV files | 1 |
+| Corrected robustness output | 30 rows, 19 columns |
+| Day-240 baseline configurations preserved | 10/10 |
+| Maximum Day-240 numerical difference | 0 |
+| Post-treatment training contamination | 0 |
+| Untreated days in post-treatment evaluation | 0 |
+| Raw datasets unchanged | 3/3 |
+| Dashboard smoke test | PASS |
+| Dashboard runtime exceptions | 0 |
+| Resolved audit findings | AUD-01, AUD-02, AUD-04 |
+| Remaining audit findings | 15 |
+
+The robustness dashboard now presents categorical sensitivity
+specifications with explicit training and evaluation window details.
+
+Numerical validation used relative tolerance 1e-9 and absolute
+tolerance 1e-6.
+
+Different evaluation windows must not be interpreted as identical
+causal estimands. Successful execution and numerical reproducibility
+do not independently establish causal validity.
 
 ### Running the Analysis Pipeline
 
@@ -444,7 +488,8 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - Further dashboard integration, result visualisation and testing remain pending.
 - Integration of the three additional SCM scripts into the automated pipeline has been completed and validated (AUD-01).
 - Pipeline failure exit-status handling has been implemented and validated (AUD-02).
-- Corrective implementation of the remaining 16 pipeline audit findings is pending.
+- SCM robustness training contamination has been corrected and validated (AUD-04).
+- Corrective implementation or methodological assessment of the remaining 15 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 

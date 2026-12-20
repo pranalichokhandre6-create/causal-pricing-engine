@@ -530,26 +530,66 @@ elif section == "Spillover & Robustness":
 
     else:
         # 1. Robustness analysis
-        st.subheader("Intervention Date Robustness")
+        st.subheader("SCM Sensitivity Specifications")
+
+        st.caption(
+            "The actual intervention begins on Day 240. "
+            "Alternative specifications vary the training cutoff "
+            "or post-treatment evaluation window."
+        )
 
         revenue_robustness = robustness_df[
             robustness_df["outcome"] == "revenue"
-        ]
+        ].copy()
 
-        fig1 = px.line(
+        specification_labels = {
+            "early_training_cutoff": "Early cutoff (230)",
+            "original_intervention": "Baseline (240)",
+            "delayed_post_evaluation": "Delayed evaluation (250)"
+        }
+
+        revenue_robustness["Specification"] = (
+            revenue_robustness["specification"]
+            .map(specification_labels)
+        )
+
+        fig1 = px.scatter(
             revenue_robustness,
-            x="tested_intervention_day",
+            x="Specification",
             y="mean_post_treatment_gap",
             color="category",
-            markers=True,
-            title="Revenue Gap Across Intervention Dates",
+            title="Revenue Gap Across SCM Sensitivity Specifications",
+            category_orders={
+                "Specification": [
+                    "Early cutoff (230)",
+                    "Baseline (240)",
+                    "Delayed evaluation (250)"
+                ]
+            },
+            hover_data=[
+                "training_start_day",
+                "training_end_day",
+                "evaluation_start_day",
+                "evaluation_end_day",
+                "pre_observations",
+                "post_observations"
+            ],
             labels={
-                "tested_intervention_day": "Intervention Day",
                 "mean_post_treatment_gap": "Mean Revenue Gap (₹)"
             }
         )
 
+        fig1.update_traces(marker=dict(size=10))
+
         st.plotly_chart(fig1, use_container_width=True)
+
+        st.info(
+            "All training windows exclude actual post-treatment "
+            "observations. The delayed evaluation specification "
+            "excludes the first ten treated days from evaluation. "
+            "The resulting gaps do not represent identical evaluation "
+            "windows or independently established causal effects."
+        )
 
         st.dataframe(
             robustness_df,

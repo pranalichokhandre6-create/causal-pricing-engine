@@ -21,7 +21,7 @@ MARKETPLACE = "Flipkart"
 # Original intervention starts on Day 240.
 ORIGINAL_INTERVENTION_DAY = 240
 
-# Alternative intervention dates for sensitivity analysis.
+# Alternative training cutoffs and evaluation windows for sensitivity analysis.
 INTERVENTION_DAYS = [230, 240, 250]
 
 # Test both revenue and units sold.
@@ -197,8 +197,42 @@ def run_robustness_checks(panel):
                     "day_number"
                 )
 
-                pre_mask = days < intervention_day
-                post_mask = days >= intervention_day
+                # Training must never include actual treated days.
+                training_cutoff = min(
+                    intervention_day,
+                    ORIGINAL_INTERVENTION_DAY
+                )
+
+                # Evaluation must contain only actual post-treatment days.
+                evaluation_start = max(
+                    intervention_day,
+                    ORIGINAL_INTERVENTION_DAY
+                )
+
+                pre_mask = days < training_cutoff
+                post_mask = days >= evaluation_start
+
+                if (days[pre_mask] >= ORIGINAL_INTERVENTION_DAY).any():
+                    raise ValueError(
+                        "Post-treatment contamination in training."
+                    )
+
+                if (days[post_mask] < ORIGINAL_INTERVENTION_DAY).any():
+                    raise ValueError(
+                        "Pre-treatment observations in post-treatment evaluation."
+                    )
+
+                if (pre_mask & post_mask).any():
+                    raise ValueError(
+                        "Training and evaluation periods overlap."
+                    )
+
+                if intervention_day < ORIGINAL_INTERVENTION_DAY:
+                    specification = "early_training_cutoff"
+                elif intervention_day > ORIGINAL_INTERVENTION_DAY:
+                    specification = "delayed_post_evaluation"
+                else:
+                    specification = "original_intervention"
 
                 if pre_mask.sum() == 0 or post_mask.sum() == 0:
                     raise ValueError(
@@ -287,7 +321,17 @@ def run_robustness_checks(panel):
 
                     "mean_post_treatment_gap": mean_post_gap,
 
-                    "total_post_treatment_gap": total_post_gap
+                    "total_post_treatment_gap": total_post_gap,
+
+                    "specification": specification,
+
+                    "training_start_day": int(days[pre_mask].min()),
+
+                    "training_end_day": int(days[pre_mask].max()),
+
+                    "evaluation_start_day": int(days[post_mask].min()),
+
+                    "evaluation_end_day": int(days[post_mask].max())
 
                 })
 

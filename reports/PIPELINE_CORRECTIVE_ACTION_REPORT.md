@@ -10,7 +10,7 @@
 
 **Review Type:** Internal Technical Corrective Action and Validation
 
-**Status:** PASS - AUD-01 AND AUD-02 RESOLVED
+**Status:** PASS - AUD-01, AUD-02 AND AUD-04 RESOLVED
 
 ---
 
@@ -349,7 +349,7 @@ were preserved.
 
 ## 8. Audit Findings Status Tracker
 
-The following table records the corrective action status of all
+The following table records the cumulative corrective action status of all
 18 findings identified in the original pipeline validation report.
 
 | Audit ID | Issue | Priority | Status |
@@ -357,7 +357,7 @@ The following table records the corrective action status of all
 | AUD-01 | Additional SCM scripts not integrated | High | RESOLVED |
 | AUD-02 | Failure exit status not explicitly returned | Medium | RESOLVED |
 | AUD-03 | Actual and placebo assignments not exchangeable | High | OPEN |
-| AUD-04 | Day-250 training includes treated observations | High | OPEN |
+| AUD-04 | Day-250 training includes treated observations | High | RESOLVED |
 | AUD-05 | DML estimator not explicitly ATT-specific | High | OPEN |
 | AUD-06 | Expected SCM depends on generator information | High | OPEN |
 | AUD-07 | Main DML and bootstrap cross-fitting differ | Medium | OPEN |
@@ -378,9 +378,9 @@ The following table records the corrective action status of all
 | Metric | Result |
 |---|---:|
 | Original audit findings | 18 |
-| Technically resolved findings | 2 |
-| Remaining open findings | 16 |
-| Audit findings resolved | 11.11% |
+| Technically resolved findings | 3 |
+| Remaining open findings | 15 |
+| Audit findings resolved | 16.67% |
 
 This percentage represents the proportion of identified audit
 findings resolved.
@@ -457,6 +457,163 @@ corrective implementation, or methodological qualification.
 **Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 
 **Review Classification:** Internal Team Leader Corrective Action Review
+
+---
+
+## 11. Second Corrective Action Cycle: AUD-04
+
+**Correction Date:** 19 December 2026
+
+**Baseline Commit:** 2dd9f31
+
+**Status:** RESOLVED AND VALIDATED
+
+### 11.1 Original Issue
+
+The original robustness analysis varied the intervention date
+between Days 230, 240 and 250.
+
+The Day-250 specification incorrectly included ten actual treated
+days in the SCM training period. The Day-230 specification included
+ten untreated days in the post-treatment evaluation period.
+
+### 11.2 Corrective Implementation
+
+The actual intervention remains fixed at Day 240.
+
+The training cutoff is the minimum of the tested specification
+day and the original intervention day.
+
+The evaluation start is the maximum of the tested specification
+day and the original intervention day.
+
+Runtime safeguards prevent post-treatment training contamination,
+untreated days in post-treatment evaluation, and overlap between
+training and evaluation windows.
+
+| Specification | Training window | Evaluation window | Pre days | Post days |
+|---|---|---|---:|---:|
+| Early training cutoff (230) | 1-229 | 240-365 | 229 | 126 |
+| Original intervention (240) | 1-239 | 240-365 | 239 | 126 |
+| Delayed post evaluation (250) | 1-239 | 250-365 | 239 | 116 |
+
+The SCM weight optimization algorithm was not modified.
+
+The corrected robustness CSV preserves all 14 original columns
+and adds five explicit specification and evaluation-window columns.
+
+### 11.3 Targeted Numerical Validation
+
+| Validation | Result |
+|---|---|
+| Targeted execution time | 2.98 seconds |
+| Targeted process exit code | 0 |
+| Original output shape | 30 x 14 |
+| Corrected output shape | 30 x 19 |
+| Configuration keys preserved | 30/30 |
+| Missing values | 0 |
+| Duplicate configurations | 0 |
+| Non-finite numeric values | 0 |
+| Training contamination | 0 |
+| Untreated evaluation days | 0 |
+| Training-evaluation overlap | 0 |
+| Day-240 baseline configurations preserved | 10/10 |
+| Maximum Day-240 numerical difference | 0 |
+| Day-230 training diagnostics | Unchanged |
+| Day-250 training diagnostics | Match Day-240 |
+| Total gap calculations | PASS |
+| RMSPE ratio calculations | PASS |
+
+Individual donor weights are not exported by the robustness script.
+Matching training diagnostics therefore do not constitute an
+independent comparison of every optimized donor weight.
+
+### 11.4 Full Pipeline Integration and Reproducibility
+
+The corrected analysis was executed in an isolated Git worktree.
+
+| Validation | Result |
+|---|---|
+| Total pipeline scripts | 17 |
+| Successful scripts | 17 |
+| Failed scripts | 0 |
+| Process exit code | 0 |
+| Execution time | 268.69 seconds |
+| Targeted and full pipeline robustness results | Equivalent |
+| Total CSV files validated | 25/25 |
+| Byte-identical CSV files | 17 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally corrected CSV files | 1 |
+| Raw datasets unchanged | 3/3 |
+| Propensity overlap plot | Byte identical |
+| Unexpected output differences under applied checks | 0 |
+
+Numerical equivalence was evaluated using relative tolerance
+1e-9 and absolute tolerance 1e-6.
+
+The validated robustness CSV was transferred to the main repository
+without changing the remaining stored analysis outputs.
+
+The temporary worktree was restored and removed.
+
+### 11.5 Dashboard Compatibility
+
+The robustness dashboard was updated to distinguish sensitivity
+specifications from actual intervention dates.
+
+The previous line chart was replaced with a categorical scatter chart.
+
+Training and evaluation window details are included in chart hover data.
+
+| Dashboard validation | Result |
+|---|---|
+| Python syntax compilation | PASS |
+| Initial Streamlit execution | PASS |
+| Robustness section navigation | PASS |
+| Runtime exceptions | 0 |
+| Streamlit error messages | 0 |
+| Plotly charts generated | 4 |
+| Dataframes generated | 4 |
+| Corrected sensitivity chart visually rendered | PASS |
+| Dashboard CSV export records | 30 |
+| Dashboard CSV export unique configurations | 30 |
+
+The exported data confirmed all three corrected windows.
+Interactive tooltip appearance was not independently verified.
+
+Existing Streamlit parameter deprecation warnings remain a
+maintenance consideration and did not cause test failures.
+
+### 11.6 Interpretation and Remaining Limitations
+
+The corrected early-cutoff specification evaluates the actual
+post-treatment period using a shorter untreated training window.
+
+The delayed-evaluation specification excludes the first ten treated
+days from evaluation while retaining the clean baseline training window.
+
+These specifications do not represent changes to the actual
+intervention date or identical evaluation horizons.
+
+Positive SCM gaps and numerical stability do not independently
+establish causal identification or statistical validity.
+
+### 11.7 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Resolved findings | AUD-01, AUD-02, AUD-04 |
+| Total resolved | 3 |
+| Remaining open | 15 |
+| Proportion of audit findings resolved | 16.67% |
+
+The preceding first-cycle conclusion is retained as historical evidence.
+The cumulative audit tracker and this second-cycle section represent
+the updated corrective action status.
+
+**AUD-04 Status:** RESOLVED AND VALIDATED
+
+**Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 
 ---
 

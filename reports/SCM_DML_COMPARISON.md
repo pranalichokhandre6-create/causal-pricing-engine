@@ -133,6 +133,18 @@ These results indicate unusual post-treatment divergence relative to the selecte
 
 ### 5.4 Robustness Analysis
 
+> **Corrective Action Update (19 December 2026 - AUD-04):**
+> The robustness results below represent the historical implementation.
+> The Day-250 training contamination and Day-230 untreated evaluation
+> observations have subsequently been corrected.
+> The actual intervention remains fixed at Day 240.
+> The Day-240 baseline results remain numerically unchanged.
+> For the current sensitivity specifications and validated results, refer to
+> [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+> and `data/processed/scm_robustness_results.csv`.
+
+
+
 The SCM model was tested using alternative intervention dates:
 
 - Day 230
