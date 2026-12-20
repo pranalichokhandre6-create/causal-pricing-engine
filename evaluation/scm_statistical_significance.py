@@ -1,11 +1,20 @@
 
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(ROOT))
+
+from evaluation.scm_placebo_in_space import (
+    N_PLACEBO_RUNS,
+    RANDOM_SEED
+)
+
 
 ACTUAL_PATH = (
     ROOT / "data/processed/scm_model_summary.csv"
@@ -55,7 +64,76 @@ def load_data():
     return actual, placebo
 
 
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 def calculate_significance(actual, placebo):
+
+    required = {
+        "category",
+        "placebo_run",
+        "donor_count",
+        "pre_treatment_rmse",
+        "placebo_pre_mspe",
+        "placebo_post_mspe",
+        "rmspe_ratio",
+        "observed_rmspe_ratio",
+        "is_observed_assignment",
+        "assignment_mechanism",
+        "random_seed"
+    }
+
+    require(
+        required.issubset(placebo.columns),
+        "Required randomization columns missing."
+    )
+
+    require(
+        not actual.empty and not placebo.empty,
+        "Empty SCM input."
+    )
+
+    require(
+        not actual["category"].duplicated().any(),
+        "Duplicate observed SCM categories."
+    )
+
+    require(
+        not placebo.duplicated(
+            ["category", "placebo_run"]
+        ).any(),
+        "Duplicate Monte Carlo draw identifiers."
+    )
+
+    require(
+        set(actual["category"]) == set(placebo["category"]),
+        "Observed and simulated category coverage differs."
+    )
+
+    require(
+        not placebo[list(required)].isna().any().any(),
+        "Missing randomization values."
+    )
+
+    require(
+        placebo["assignment_mechanism"].eq(
+            "weighted_without_replacement"
+        ).all(),
+        "Incorrect randomization mechanism."
+    )
+
+    require(
+        placebo["random_seed"].eq(RANDOM_SEED).all(),
+        "Unexpected randomization seed."
+    )
+
+    require(
+        placebo["is_observed_assignment"]
+        .isin([True, False]).all(),
+        "Invalid observed-assignment flag."
+    )
 
     results = []
 
@@ -63,132 +141,175 @@ def calculate_significance(actual, placebo):
 
         category = row["category"]
 
-        category_placebos = placebo[
+        samples = placebo[
             placebo["category"] == category
         ].copy()
 
-        if category_placebos.empty:
-            continue
-
-        actual_pre_mspe = row["pre_treatment_mspe"]
-
-        actual_post_mspe = row["post_treatment_mspe"]
-
-        if actual_pre_mspe <= 0:
-            raise ValueError(
-                f"Invalid actual pre-MSPE for {category}"
-            )
-
-        actual_ratio = np.sqrt(
-                 actual_post_mspe / actual_pre_mspe
-            )
-
-        # Convert placebo pre-treatment RMSE to MSPE.
-        category_placebos["pre_mspe"] = (
-            category_placebos[
-                "pre_treatment_rmse"
-            ] ** 2
+        require(
+            len(samples) == N_PLACEBO_RUNS,
+            f"Incorrect simulation count: {category}"
         )
 
-        category_placebos = category_placebos[
-            category_placebos["pre_mspe"] > 0
-        ].copy()
+        require(
+            sorted(samples["placebo_run"].tolist())
+            == list(range(1, N_PLACEBO_RUNS + 1)),
+            f"Invalid simulation identifiers: {category}"
+        )
 
-        category_placebos["rmspe_ratio"] = np.sqrt(
-            category_placebos["placebo_post_mspe"]
-                / category_placebos["pre_mspe"]
-        )   
+        require(
+            samples["donor_count"].eq(
+                row["control_donors"]
+            ).all(),
+            f"Incorrect donor count: {category}"
+        )
 
-        valid_placebos = category_placebos[
+        actual_pre = float(row["pre_treatment_mspe"])
+        actual_post = float(row["post_treatment_mspe"])
+
+        require(
+            np.isfinite([actual_pre, actual_post]).all()
+            and actual_pre > 0
+            and actual_post >= 0,
+            f"Invalid observed SCM statistic: {category}"
+        )
+
+        reference_ratio = np.sqrt(
+            actual_post / actual_pre
+        )
+
+        pre_mspe = samples[
+            "placebo_pre_mspe"
+        ].to_numpy(dtype=float)
+
+        post_mspe = samples[
+            "placebo_post_mspe"
+        ].to_numpy(dtype=float)
+
+        require(
+            np.isfinite(pre_mspe).all()
+            and np.isfinite(post_mspe).all()
+            and (pre_mspe > 0).all()
+            and (post_mspe >= 0).all(),
+            f"Invalid simulated MSPE: {category}"
+        )
+
+        ratios = samples[
             "rmspe_ratio"
-        ].dropna()
+        ].to_numpy(dtype=float)
 
-        n_placebos = len(valid_placebos)
+        require(
+            np.isfinite(ratios).all()
+            and np.allclose(
+                ratios,
+                np.sqrt(post_mspe / pre_mspe),
+                rtol=1e-9,
+                atol=1e-12
+            ),
+            f"Incorrect simulated RMSPE ratios: {category}"
+        )
 
-        if n_placebos == 0:
-            continue
+        require(
+            np.allclose(
+                samples["pre_treatment_rmse"] ** 2,
+                pre_mspe,
+                rtol=1e-9,
+                atol=1e-6
+            ),
+            f"Inconsistent pre-treatment RMSE: {category}"
+        )
 
-        # One-sided empirical placebo p-value.
-        extreme_count = np.sum(
-            valid_placebos >= actual_ratio
+        observed = samples[
+            "observed_rmspe_ratio"
+        ].to_numpy(dtype=float)
+
+        actual_ratio = float(observed[0])
+
+        require(
+            np.isfinite(observed).all()
+            and np.all(observed == actual_ratio)
+            and np.isclose(
+                actual_ratio,
+                reference_ratio,
+                rtol=1e-9,
+                atol=1e-12
+            ),
+            f"Observed RMSPE ratio mismatch: {category}"
+        )
+
+        observed_mask = samples[
+            "is_observed_assignment"
+        ].to_numpy(dtype=bool)
+
+        require(
+            np.all(ratios[observed_mask] == actual_ratio),
+            f"Observed reassignment statistic mismatch: {category}"
+        )
+
+        # Upper-tail test using all Monte Carlo draws.
+        extreme_count = int(
+            np.sum(ratios >= actual_ratio)
         )
 
         p_value = (
             extreme_count + 1
         ) / (
-            n_placebos + 1
+            N_PLACEBO_RUNS + 1
         )
 
-        placebo_ratio_median = (
-            valid_placebos.median()
-        )
+        median_ratio = float(np.median(ratios))
 
-        ratio_vs_median = (
-            actual_ratio / placebo_ratio_median
-            if placebo_ratio_median > 0
-            else np.nan
+        require(
+            median_ratio > 0,
+            f"Invalid median RMSPE ratio: {category}"
         )
 
         results.append({
-
             "category": category,
-
-            "actual_post_pre_rmspe_ratio": (
-    actual_ratio
-),
-
-            "placebo_runs": n_placebos,
-
-            "placebo_median_rmspe_ratio": (
-                placebo_ratio_median
-            ),
-
-            "actual_to_placebo_median_ratio": (
-                ratio_vs_median
-            ),
-
-            "extreme_placebo_count": int(
-                extreme_count
-            ),
-
+            "actual_post_pre_rmspe_ratio": actual_ratio,
+            "placebo_runs": N_PLACEBO_RUNS,
+            "placebo_median_rmspe_ratio": median_ratio,
+            "actual_to_placebo_median_ratio":
+                actual_ratio / median_ratio,
+            "extreme_placebo_count": extreme_count,
             "empirical_p_value": p_value,
-
-            "significant_at_5_percent": (
-                p_value < 0.05
-            )
-
+            "significant_at_5_percent": p_value < 0.05,
+            "observed_assignment_draws":
+                int(observed_mask.sum()),
+            "assignment_mechanism":
+                "weighted_without_replacement",
+            "random_seed": RANDOM_SEED,
+            "inference_reference":
+                "assumed_sharp_no_effect_null"
         })
-
 
     results_df = pd.DataFrame(results)
 
-    if not results_df.empty:
-        p_values = results_df["empirical_p_value"].to_numpy()
+    # Holm multiple-testing adjustment.
+    p_values = results_df[
+        "empirical_p_value"
+    ].to_numpy()
 
-        order = np.argsort(p_values)
-        sorted_p = p_values[order]
+    order = np.argsort(p_values)
 
-        m = len(sorted_p)
+    m = len(p_values)
 
-        adjusted_sorted = np.maximum.accumulate(
-            (m - np.arange(m)) * sorted_p
-        )
+    adjusted_sorted = np.minimum(
+        np.maximum.accumulate(
+            (m - np.arange(m)) * p_values[order]
+        ),
+        1.0
+    )
 
-        adjusted_sorted = np.minimum(
-            adjusted_sorted, 1.0
-        )
+    adjusted_p = np.empty(m)
+    adjusted_p[order] = adjusted_sorted
 
-        adjusted_p = np.empty(m)
-        adjusted_p[order] = adjusted_sorted
+    results_df["holm_adjusted_p_value"] = adjusted_p
 
-        results_df["holm_adjusted_p_value"] = adjusted_p
-
-        results_df["holm_significant_at_5_percent"] = (
-            results_df["holm_adjusted_p_value"] < 0.05
-        )
+    results_df["holm_significant_at_5_percent"] = (
+        adjusted_p < 0.05
+    )
 
     return results_df
-
 
 
 def main():
@@ -221,6 +342,10 @@ def main():
     )
 
     print("\nInterpretation:")
+    print("Assignment-design-compatible Monte Carlo test.")
+    print("Reference hypothesis: assumed sharp no-effect null.")
+    print("Results depend on assignment and interference assumptions.")
+    print("Statistical rejection does not establish effect magnitude.")
 
     for _, row in results.iterrows():
 

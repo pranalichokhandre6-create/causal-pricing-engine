@@ -340,7 +340,7 @@ Refer to `reports/DATA_VALIDATION_REPORT.md` for details.
 - Passing structural validation checks does not establish causal validity or guarantee accurate model estimates.
 - Covariate-dependent treatment allocation creates baseline treatment-control imbalance.
 - High pre-treatment trend correlation does not independently establish parallel trends.
-- Placebo assignment mechanisms differ from the actual treatment assignment mechanism; empirical p-values are diagnostic rather than exact randomization inference.
+- Weighted Monte Carlo reassignment reproduces the simulated treatment assignment mechanism. Inference remains conditional on the assumed sharp no-effect null, assignment validity and interference assumptions; it is not exhaustive randomization inference.
 - SCM sensitivity specifications use untreated training windows and actual post-treatment evaluation windows. Different evaluation horizons must be interpreted separately.
 - The current DML estimator is not explicitly ATT-specific.
 - Expected-revenue SCM uses synthetic generator information and must be interpreted as a simulation benchmark.
@@ -416,7 +416,7 @@ Successful pipeline execution and numerical reproducibility do not independently
 
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md) for implementation details, testing evidence, reproducibility results and the remaining audit findings.
 
-### Latest Pipeline Validation
+### Second Corrective Action Validation
 
 The second corrective action cycle addressed AUD-04 on 19 December 2026.
 
@@ -460,6 +460,108 @@ Different evaluation windows must not be interpreted as identical
 causal estimands. Successful execution and numerical reproducibility
 do not independently establish causal validity.
 
+### Latest Pipeline Validation
+
+The third corrective action cycle addressed AUD-03 on
+20 December 2026.
+
+The corrected placebo-in-space procedure reproduces the original
+category-stratified weighted treatment assignment mechanism.
+
+Each Monte Carlo draw selects four pseudo-treated products from
+all 20 eligible products in the category and uses the remaining
+16 products as donors.
+
+Repeated assignments across draws are retained.
+
+| Randomization configuration | Value |
+|---|---|
+| Categories | 5 |
+| Eligible products per category | 20 |
+| Pseudo-treated products per draw | 4 |
+| Complementary donor products | 16 |
+| Monte Carlo draws per category | 500 |
+| Total Monte Carlo draws | 2500 |
+| Unique assignments across categories | 1553 |
+| Observed assignment draws | 12 |
+| Random seed | 314159 |
+
+#### Corrected Statistical Significance Results
+
+| Category | Monte Carlo p-value | Holm-adjusted p-value | Significant at 5% after Holm adjustment |
+|---|---:|---:|---|
+| Beauty & Personal Care | 0.011976 | 0.039920 | Yes |
+| Electronics | 0.009980 | 0.039920 | Yes |
+| Fashion | 0.011976 | 0.039920 | Yes |
+| Grocery & Daily Essentials | 0.077844 | 0.077844 | No |
+| Home & Kitchen | 0.007984 | 0.039920 | Yes |
+
+Four of the five categories satisfy the implemented Holm-adjusted
+significance threshold.
+
+Failure to reject the null hypothesis for Grocery & Daily Essentials
+does not establish a zero treatment effect.
+
+#### Technical Validation Results
+
+| Validation component | Result |
+|---|---|
+| Automated analysis scripts | 17/17 successful |
+| Full pipeline execution time | 109.36 seconds |
+| Pipeline exit code | 0 |
+| Weighted assignment replay | 2500/2500 passed |
+| Observed SCM RMSPE ratios preserved | 5/5 |
+| Monte Carlo p-values verified | 5/5 |
+| Holm-adjusted p-values verified | 5/5 |
+| Processed CSV files validated | 25/25 |
+| Byte-identical CSV files | 15 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally corrected CSV files | 3 |
+| Targeted and full pipeline corrected outputs | 3/3 matched |
+| Raw datasets unchanged | 3/3 |
+| Unexpected output differences under applied checks | 0 |
+| Dashboard smoke test | PASS |
+| Dashboard visual verification | PASS |
+| Dashboard runtime exceptions | 0 |
+| Holm-significant categories | 4/5 |
+| Audit findings technically resolved | AUD-01, AUD-02, AUD-03, AUD-04 |
+| Remaining audit findings | 14 |
+| Audit correction progress | 22.22% |
+
+Numerical validation used relative tolerance 1e-9 and absolute
+tolerance 1e-6.
+
+The corrected analysis was executed in an isolated Git worktree.
+Only the three validated corrected CSV files were transferred
+to the original repository.
+
+The dashboard now presents weighted randomization analysis,
+Monte Carlo p-values, Holm-adjusted p-values and the associated
+inferential assumptions.
+
+The statistical reference distribution assumes a sharp no-effect
+null. Interpretation depends on the assignment design and
+appropriate interference assumptions.
+
+The Monte Carlo procedure is not exhaustive enumeration.
+Statistical rejection does not independently establish causal
+effect magnitude or real-world marketplace effectiveness.
+
+The AUD-03 correction resolves the documented technical
+assignment-mechanism and donor-pool mismatch. Broader causal
+identification and spillover estimation remain separate
+research tasks.
+
+The audit correction percentage is not an overall project
+completion percentage.
+
+Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for the complete implementation and validation evidence.
+
+The original pipeline validation and causal research review reports
+are retained as historical assessments. Their earlier placebo
+findings should not be interpreted as the latest results.
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -489,7 +591,8 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - Integration of the three additional SCM scripts into the automated pipeline has been completed and validated (AUD-01).
 - Pipeline failure exit-status handling has been implemented and validated (AUD-02).
 - SCM robustness training contamination has been corrected and validated (AUD-04).
-- Corrective implementation or methodological assessment of the remaining 15 pipeline audit findings is pending.
+- The placebo assignment-mechanism and donor-pool mismatch has been technically corrected and validated (AUD-03).
+- Corrective implementation or methodological assessment of the remaining 14 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 

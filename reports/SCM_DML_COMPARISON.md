@@ -113,6 +113,49 @@ The comparison is not perfectly equivalent because SCM uses realized revenue, wh
 
 ### 5.3 Placebo-in-Space and Statistical Significance
 
+> **Corrective Action Update (20 December 2026 - AUD-03):**
+>
+> The placebo-in-space configuration and numerical results below
+> represent a historical analysis snapshot and have been superseded.
+> They should not be interpreted as current statistical results.
+>
+> The corrected procedure now reproduces the original weighted
+> treatment assignment mechanism. Each Monte Carlo draw selects
+> four pseudo-treated products from all 20 eligible products in
+> the category, with the remaining 16 products serving as donors.
+>
+> The analysis uses 500 Monte Carlo draws per category and retains
+> repeated assignments across draws.
+>
+> The corrected Monte Carlo and Holm-adjusted p-values are:
+>
+> | Category | Monte Carlo p-value | Holm-adjusted p-value |
+> |---|---:|---:|
+> | Beauty & Personal Care | 0.011976 | 0.039920 |
+> | Electronics | 0.009980 | 0.039920 |
+> | Fashion | 0.011976 | 0.039920 |
+> | Grocery & Daily Essentials | 0.077844 | 0.077844 |
+> | Home & Kitchen | 0.007984 | 0.039920 |
+>
+> Four of the five categories satisfy the implemented 5 percent
+> Holm-adjusted significance threshold.
+>
+> Grocery & Daily Essentials does not satisfy this threshold.
+> Failure to reject the null hypothesis does not establish a
+> zero treatment effect.
+>
+> Inference remains conditional on the assumed sharp no-effect
+> null, assignment validity and interference assumptions.
+> Statistical rejection does not independently establish causal
+> effect magnitude or real-world marketplace effectiveness.
+>
+> The earlier numerical table below is retained as historical
+> documentation rather than independently revalidated evidence.
+>
+> Refer to Section 12 of the
+> [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+> and the current `data/processed/scm_statistical_significance.csv`.
+
 A total of 500 unique placebo combinations were generated for each category.
 
 Total placebo simulations: 2,500.
@@ -278,7 +321,7 @@ Their numerical differences should not be interpreted as evidence that one metho
 3. DML estimates remain numerically stable under common-support restriction.
 4. DML bootstrap confidence intervals exclude zero.
 5. SCM results show positive gaps across all five categories.
-6. SCM placebo-in-space tests show unusual post-treatment divergence relative to the generated placebo distributions.
+6. The corrected weighted Monte Carlo randomization analysis identifies unusual post-treatment divergence in four of five categories after Holm adjustment, conditional on the implemented reference distribution and inferential assumptions.
 7. SCM placebo-in-time results are mixed, indicating that additional caution is required.
 8. SCM and DML estimates are broadly similar in direction, but their magnitudes are not identical.
 

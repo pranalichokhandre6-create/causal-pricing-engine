@@ -597,7 +597,20 @@ elif section == "Spillover & Robustness":
         )
 
         # 2. Placebo in Space
-        st.subheader("Placebo-in-Space Analysis")
+        st.subheader("Weighted Randomization Analysis")
+
+        st.caption(
+            "500 Monte Carlo draws per category use the original "
+            "weighted treatment-assignment mechanism. Each draw "
+            "reassigns four products from all 20 eligible products "
+            "and uses the remaining 16 as donors."
+        )
+
+        st.caption(
+            "Repeated assignments are retained across draws. "
+            "This reference distribution assumes a sharp "
+            "no-effect null."
+        )
 
         fig2 = px.bar(
             placebo_space_df,
@@ -638,15 +651,58 @@ elif section == "Spillover & Robustness":
         )
 
         # 4. Statistical Significance
-        st.subheader("Placebo-Based Statistical Significance")
+        st.subheader("Monte Carlo Randomization Inference")
+
+        significant_count = int(
+            significance_df[
+                "holm_significant_at_5_percent"
+            ].sum()
+        )
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Categories Tested",
+            len(significance_df)
+        )
+
+        col2.metric(
+            "Monte Carlo Draws",
+            int(significance_df["placebo_runs"].sum())
+        )
+
+        col3.metric(
+            "Holm Significant",
+            f"{significant_count}/{len(significance_df)}"
+        )
+
+        pvalue_chart = significance_df.melt(
+            id_vars=["category"],
+            value_vars=[
+                "empirical_p_value",
+                "holm_adjusted_p_value"
+            ],
+            var_name="P-Value Type",
+            value_name="P-Value"
+        )
+
+        pvalue_chart["P-Value Type"] = (
+            pvalue_chart["P-Value Type"].map({
+                "empirical_p_value": "Monte Carlo",
+                "holm_adjusted_p_value": "Holm-adjusted"
+            })
+        )
 
         fig4 = px.bar(
-            significance_df,
+            pvalue_chart,
             x="category",
-            y="empirical_p_value",
-            title="Empirical P-Values by Category",
+            y="P-Value",
+            color="P-Value Type",
+            barmode="group",
+            title="Monte Carlo and Holm-Adjusted P-Values",
             labels={
-                "empirical_p_value": "Empirical P-Value"
+                "category": "Product Category",
+                "P-Value": "P-Value"
             }
         )
 
@@ -664,9 +720,12 @@ elif section == "Spillover & Robustness":
         )
 
         st.info(
-            "Placebo and robustness results are based on synthetic data. "
-            "Statistical significance within this simulated environment "
-            "does not establish real-world causal validity."
+            "The Monte Carlo reference distribution reproduces "
+            "the simulated weighted assignment mechanism under "
+            "an assumed sharp no-effect null. Interpretation "
+            "depends on assignment and interference assumptions. "
+            "Statistical rejection does not establish effect "
+            "magnitude or real-world causal validity."
         )
 
 elif section == "Model Diagnostics":

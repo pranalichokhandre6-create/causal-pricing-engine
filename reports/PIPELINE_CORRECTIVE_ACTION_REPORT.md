@@ -4,13 +4,15 @@
 
 **Prepared by:** Project Team Leader
 
-**Correction Date:** 19 December 2026
+**Initial Correction Date:** 19 December 2026
+
+**Latest Correction Date:** 20 December 2026
 
 **Baseline Commit:** 157d841
 
 **Review Type:** Internal Technical Corrective Action and Validation
 
-**Status:** PASS - AUD-01, AUD-02 AND AUD-04 RESOLVED
+**Status:** PASS - AUD-01, AUD-02, AUD-03 AND AUD-04 TECHNICALLY RESOLVED
 
 ---
 
@@ -356,7 +358,7 @@ The following table records the cumulative corrective action status of all
 |---|---|---|---|
 | AUD-01 | Additional SCM scripts not integrated | High | RESOLVED |
 | AUD-02 | Failure exit status not explicitly returned | Medium | RESOLVED |
-| AUD-03 | Actual and placebo assignments not exchangeable | High | OPEN |
+| AUD-03 | Actual and placebo assignments not exchangeable | High | RESOLVED |
 | AUD-04 | Day-250 training includes treated observations | High | RESOLVED |
 | AUD-05 | DML estimator not explicitly ATT-specific | High | OPEN |
 | AUD-06 | Expected SCM depends on generator information | High | OPEN |
@@ -378,9 +380,9 @@ The following table records the cumulative corrective action status of all
 | Metric | Result |
 |---|---:|
 | Original audit findings | 18 |
-| Technically resolved findings | 3 |
-| Remaining open findings | 15 |
-| Audit findings resolved | 16.67% |
+| Technically resolved findings | 4 |
+| Remaining open findings | 14 |
+| Audit findings resolved | 22.22% |
 
 This percentage represents the proportion of identified audit
 findings resolved.
@@ -395,8 +397,8 @@ methodological and causal identification limitations.
 
 The following areas require further development:
 
-1. Improve the validity of placebo-based inference.
-2. Prevent post-treatment observations from entering SCM training.
+1. Continue assessing the assumptions underlying the corrected weighted randomization inference.
+2. Preserve the corrected SCM training and evaluation safeguards.
 3. Clarify the DML estimand and implement ATT-specific estimation
    where appropriate.
 4. Improve consistency between main DML and bootstrap cross-fitting.
@@ -608,10 +610,344 @@ establish causal identification or statistical validity.
 | Proportion of audit findings resolved | 16.67% |
 
 The preceding first-cycle conclusion is retained as historical evidence.
-The cumulative audit tracker and this second-cycle section represent
-the updated corrective action status.
+This second-cycle section records the corrective action status
+at the completion of AUD-04. The cumulative tracker reflects
+subsequent corrective action cycles.
 
 **AUD-04 Status:** RESOLVED AND VALIDATED
+
+**Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
+
+---
+
+
+## 12. Third Corrective Action Cycle: AUD-03
+
+**Correction Date:** 20 December 2026
+
+**Baseline Commit:** 2bed7f8
+
+**Priority:** High
+
+**Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+### 12.1 Original Audit Finding
+
+The original placebo-in-space procedure did not reproduce the
+actual treatment assignment mechanism.
+
+Actual treatment assignment used category-stratified,
+covariate-dependent weighted sampling without replacement.
+
+Four products were selected from each category containing
+20 eligible products.
+
+The previous placebo procedure selected four pseudo-treated
+products uniformly from the 16 original control products.
+
+The remaining 12 control products formed the placebo donor pool.
+
+Consequently, the actual and placebo procedures differed in
+their assignment mechanisms and donor-pool sizes.
+
+These differences limited the interpretation of the original
+empirical placebo p-values.
+
+### 12.2 Corrective Implementation
+
+The following scripts were revised:
+
+- evaluation/scm_placebo_in_space.py
+- evaluation/scm_statistical_significance.py
+
+The corrected implementation reuses the original weighted
+sampling function and SCM weight optimization function.
+
+For each category, the updated procedure:
+
+1. Includes all 20 eligible products.
+2. Uses the stored product selection weights.
+3. Selects four pseudo-treated products using weighted sampling
+   without replacement within each assignment.
+4. Uses the remaining 16 products as the complementary donor pool.
+5. Optimizes SCM weights using untreated training observations.
+6. Calculates the post/pre-treatment RMSPE ratio.
+7. Repeats the procedure for 500 Monte Carlo draws.
+
+Repeated assignments across draws are retained.
+
+Assignment statistics may be cached to avoid unnecessary
+optimization without excluding repeated draws from inference.
+
+The observed assignment is eligible for inclusion in the
+Monte Carlo reference distribution.
+
+| Configuration | Value |
+|---|---|
+| Categories | 5 |
+| Eligible products per category | 20 |
+| Pseudo-treated products per draw | 4 |
+| Complementary donors | 16 |
+| Monte Carlo draws per category | 500 |
+| Total Monte Carlo draws | 2500 |
+| Monte Carlo random seed | 314159 |
+| Actual intervention day | 240 |
+| Training period | Day 1-239 |
+| Evaluation period | Day 240-365 |
+
+The actual treatment allocation and original synthetic datasets
+were not modified.
+
+### 12.3 Corrected Statistical Inference
+
+The observed and reassigned SCM statistics use consistent
+training periods, evaluation periods and optimization procedures.
+
+The Monte Carlo p-value is calculated as:
+
+p = (extreme_count + 1) / (number_of_draws + 1)
+
+A draw is classified as extreme when its RMSPE ratio is
+greater than or equal to the observed RMSPE ratio.
+
+The corrected significance script requires all 500 valid
+draws per category.
+
+Invalid or missing simulations are not silently removed.
+
+Holm adjustment is applied across the five category-level tests.
+
+The RMSPE statistic measures post-treatment divergence
+relative to pre-treatment fit.
+
+It does not independently establish effect direction,
+causal effect magnitude or commercial effectiveness.
+
+### 12.4 Corrected Statistical Results
+
+| Category | Observed RMSPE Ratio | Extreme Draws | Monte Carlo p-value | Holm p-value | Holm Significant |
+|---|---:|---:|---:|---:|---|
+| Beauty & Personal Care | 1.194510 | 5 | 0.011976 | 0.039920 | Yes |
+| Electronics | 1.207235 | 4 | 0.009980 | 0.039920 | Yes |
+| Fashion | 1.262818 | 5 | 0.011976 | 0.039920 | Yes |
+| Grocery & Daily Essentials | 1.098936 | 38 | 0.077844 | 0.077844 | No |
+| Home & Kitchen | 1.263078 | 3 | 0.007984 | 0.039920 | Yes |
+
+Four of the five categories satisfy the implemented
+5 percent Holm-adjusted significance threshold.
+
+The previous placebo analysis reported five significant categories.
+
+The corrected assignment procedure produces four significant
+categories under the implemented reference distribution.
+
+Grocery & Daily Essentials does not satisfy the significance
+threshold.
+
+Failure to reject the null hypothesis does not demonstrate
+that its treatment effect is zero.
+
+### 12.5 Independent Numerical Validation
+
+The weighted assignment sequence was independently reconstructed
+using the stored selection weights and random seed.
+
+| Category | Draws Verified | Unique Assignments | Observed Assignment Draws |
+|---|---:|---:|---:|
+| Beauty & Personal Care | 500 | 339 | 5 |
+| Electronics | 500 | 337 | 1 |
+| Fashion | 500 | 283 | 5 |
+| Grocery & Daily Essentials | 500 | 192 | 1 |
+| Home & Kitchen | 500 | 402 | 0 |
+| Total | 2500 | 1553 | 12 |
+
+The unique assignment total represents the sum of category-level
+unique assignment counts.
+
+Repeated assignments are expected within the Monte Carlo design
+and remain part of the inference procedure.
+
+| Numerical Validation | Result |
+|---|---|
+| Weighted assignment replay | 2500/2500 passed |
+| Observed SCM statistics | 5/5 verified |
+| Monte Carlo p-values | 5/5 verified |
+| Holm-adjusted p-values | 5/5 verified |
+| RMSPE ratio calculations | PASS |
+| Total gap calculations | PASS |
+| Missing values | 0 |
+| Duplicate category-run identifiers | 0 |
+| Non-finite numeric values | 0 |
+
+These checks demonstrate numerical correctness and reproducibility
+of the implemented procedure.
+
+They do not independently establish all causal assumptions.
+
+### 12.6 Corrected Output Files
+
+Three processed output files were intentionally modified.
+
+| Output File | Previous Shape | Corrected Shape |
+|---|---|---|
+| scm_placebo_in_space.csv | 2500 x 9 | 2500 x 15 |
+| scm_placebo_in_space_summary.csv | 5 x 7 | 5 x 9 |
+| scm_statistical_significance.csv | 5 x 10 | 5 x 14 |
+
+The additional output diagnostics include:
+
+- Placebo pre-treatment MSPE.
+- Reassigned RMSPE ratios.
+- Observed RMSPE ratios.
+- Observed assignment indicators.
+- Assignment mechanism.
+- Monte Carlo random seed.
+- Unique assignment counts.
+- Observed assignment draw counts.
+- Inference reference assumptions.
+
+Existing empirical p-value and Holm-adjusted p-value
+columns were retained for compatibility.
+
+### 12.7 Full Pipeline Integration and Reproducibility
+
+The corrected implementation was executed in an isolated
+Git worktree based on commit 2bed7f8.
+
+| Validation Component | Result |
+|---|---|
+| Total pipeline scripts | 17 |
+| Successful scripts | 17 |
+| Failed scripts | 0 |
+| Process exit code | 0 |
+| Execution time | 109.36 seconds |
+| Targeted and full pipeline corrected outputs | 3/3 matched |
+| Processed CSV files validated | 25/25 |
+| Byte-identical CSV files | 15 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally corrected CSV files | 3 |
+| Unchanged or equivalent CSV files | 22 |
+| Raw datasets unchanged | 3/3 |
+| Propensity overlap visualization | Byte identical |
+| Observed SCM RMSPE ratios preserved | 5/5 |
+| Unexpected output differences under applied checks | 0 |
+
+Numerical equivalence was evaluated using a relative tolerance
+of 1e-9 and an absolute tolerance of 1e-6.
+
+The previously corrected AUD-04 robustness output remained
+byte identical.
+
+Only the three validated corrected output files were
+transferred to the original repository.
+
+The two corrected analysis scripts and three corrected
+output files were subsequently verified as byte identical
+between the original repository and review worktree.
+
+The temporary worktree was restored and safely removed.
+
+### 12.8 Dashboard Integration and Validation
+
+The Streamlit dashboard was updated to reflect the
+corrected randomization methodology.
+
+The previous placebo-in-space section was replaced by
+a Weighted Randomization Analysis section.
+
+The statistical inference section was updated to display:
+
+- Monte Carlo Randomization Inference.
+- Number of categories tested.
+- Total Monte Carlo draws.
+- Number of Holm-significant categories.
+- Monte Carlo and Holm-adjusted p-value comparisons.
+- A 5 percent reference threshold.
+- Explicit inference assumptions and limitations.
+
+| Dashboard Validation Component | Result |
+|---|---|
+| Python syntax compilation | PASS |
+| Initial dashboard execution | PASS |
+| Robustness section navigation | PASS |
+| Runtime exceptions | 0 |
+| Streamlit error messages | 0 |
+| Expected analysis headings | 4/4 passed |
+| Categories tested metric | 5 |
+| Monte Carlo draws metric | 2500 |
+| Holm significant metric | 4/5 |
+| Plotly charts generated | 4 |
+| Dataframes generated | 4 |
+| Monte Carlo metrics and p-value chart visual check | PASS |
+
+The existing Streamlit parameter deprecation warnings did
+not cause any dashboard execution failures.
+
+These warnings remain a maintenance consideration.
+
+Visual verification covered the displayed Monte Carlo metrics
+and grouped p-value chart.
+
+Comprehensive interactive dashboard testing remains separate
+from this corrective action validation.
+
+### 12.9 Methodological Interpretation and Limitations
+
+The corrected reference distribution reproduces the implemented
+weighted assignment mechanism using consistent pseudo-treated
+group and donor-pool sizes.
+
+The statistical interpretation remains conditional on an
+assumed sharp no-effect null and a valid assignment mechanism.
+
+The procedure uses Monte Carlo sampling rather than
+exhaustive enumeration of possible assignments.
+
+Category-specific inference and Holm adjustment require
+appropriate assumptions concerning valid category-level
+null hypotheses and interference.
+
+The synthetic generator includes cross-marketplace spillovers.
+
+The assignment-dependent simulation process and shared random
+number generation require further methodological consideration.
+
+The correction does not independently establish formal
+causal identification or validate every interference assumption.
+
+Statistical rejection does not demonstrate the magnitude
+of a causal effect, eliminate estimation bias or establish
+real-world marketplace effectiveness.
+
+AUD-03 is technically resolved with respect to the documented
+assignment-mechanism and donor-pool mismatch.
+
+Broader causal identification and separate spillover estimation
+remain open research tasks.
+
+### 12.10 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Resolved findings | AUD-01, AUD-02, AUD-03, AUD-04 |
+| Technically resolved findings | 4 |
+| Remaining open findings | 14 |
+| Proportion of audit findings resolved | 22.22% |
+
+This percentage represents corrective action progress against
+the original audit findings.
+
+It is not an overall project completion percentage.
+
+The original pipeline validation report, causal research review
+and previous corrective action cycle results are retained
+as historical evidence.
+
+The cumulative tracker and this third corrective action
+cycle represent the latest audit correction status.
+
+**AUD-03 Status:** TECHNICALLY RESOLVED AND VALIDATED
 
 **Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 

@@ -1,13 +1,28 @@
 
 from pathlib import Path
-from itertools import combinations
+import json
+import random
+import sys
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(ROOT))
+
+from data_generation.product_generator import (
+    weighted_sample_without_replacement
+)
+from synthetic_control.scm_weight_optimization import (
+    optimize_weights
+)
+
+PRODUCTS_PATH = ROOT / "data/raw/products.csv"
+CONFIG_PATH = ROOT / "data_generation/generation_config.json"
+ACTUAL_PATH = ROOT / "data/processed/scm_model_summary.csv"
+
 
 PANEL_PATH = ROOT / "data/raw/daily_marketplace_panel.csv"
 OUTPUT_DIR = ROOT / "data/processed"
@@ -22,7 +37,7 @@ MARKETPLACE = "Flipkart"
 INTERVENTION_DAY = 240
 PLACEBO_GROUP_SIZE = 4
 N_PLACEBO_RUNS = 500
-RANDOM_SEED = 42
+RANDOM_SEED = 314159
 
 
 def load_data():
@@ -61,316 +76,407 @@ def load_data():
     return panel
 
 
-def optimize_weights(y, X):
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
 
-    scale = max(
-        np.std(y),
-        abs(np.mean(y)),
-        1.0
+
+def calculate_assignment_statistics(
+    category_data,
+    revenue_matrix,
+    assigned_ids,
+    all_ids
+):
+    assigned_ids = sorted(assigned_ids)
+
+    donor_ids = [
+        product_id for product_id in all_ids
+        if product_id not in assigned_ids
+    ]
+
+    require(
+        len(assigned_ids) == PLACEBO_GROUP_SIZE
+        and len(set(assigned_ids)) == PLACEBO_GROUP_SIZE
+        and set(assigned_ids).issubset(all_ids),
+        "Invalid treatment assignment."
     )
 
-    y_scaled = y / scale
-    X_scaled = X / scale
-
-    n_donors = X.shape[1]
-
-    initial = np.full(
-        n_donors,
-        1.0 / n_donors
+    # Use the same treated-group aggregation as actual SCM.
+    treated_daily = (
+        category_data[
+            category_data["product_id"].isin(assigned_ids)
+        ]
+        .groupby(["date", "day_number"])["revenue"]
+        .mean()
+        .reindex(revenue_matrix.index)
     )
 
-    def objective(weights):
+    y_all = treated_daily.to_numpy(dtype=float)
 
-        residual = y_scaled - X_scaled @ weights
+    X_all = revenue_matrix[
+        donor_ids
+    ].to_numpy(dtype=float)
 
-        return np.mean(residual ** 2)
-
-    def gradient(weights):
-
-        residual = X_scaled @ weights - y_scaled
-
-        return (
-            2 * X_scaled.T @ residual
-            / len(y_scaled)
-        )
-
-    result = minimize(
-        objective,
-        initial,
-        jac=gradient,
-        method="SLSQP",
-        bounds=[(0, 1)] * n_donors,
-        constraints=[{
-            "type": "eq",
-            "fun": lambda weights: np.sum(weights) - 1,
-            "jac": lambda weights: np.ones(n_donors)
-        }],
-        options={
-            "maxiter": 5000,
-            "ftol": 1e-12
-        }
+    days = revenue_matrix.index.get_level_values(
+        "day_number"
     )
 
-    if not result.success:
-        raise RuntimeError(result.message)
+    pre_mask = days < INTERVENTION_DAY
+    post_mask = days >= INTERVENTION_DAY
 
-    weights = np.clip(result.x, 0, 1)
+    require(
+        np.isfinite(y_all).all()
+        and np.isfinite(X_all).all(),
+        "Non-finite outcome observations."
+    )
 
-    if weights.sum() <= 0:
-        raise RuntimeError("Invalid optimized weights.")
+    weights = optimize_weights(
+        y_all[pre_mask],
+        X_all[pre_mask]
+    )
 
-    return weights / weights.sum()
+    gaps = y_all - X_all @ weights
+
+    pre_gap = gaps[pre_mask]
+    post_gap = gaps[post_mask]
+
+    pre_mspe = float(np.mean(pre_gap ** 2))
+    post_mspe = float(np.mean(post_gap ** 2))
+
+    require(
+        np.isfinite(pre_mspe)
+        and np.isfinite(post_mspe)
+        and pre_mspe > 0
+        and post_mspe >= 0,
+        "Invalid assignment MSPE."
+    )
+
+    ratio = float(np.sqrt(post_mspe / pre_mspe))
+
+    require(np.isfinite(ratio), "Invalid RMSPE ratio.")
+
+    return {
+        "donor_count": len(donor_ids),
+        "active_donors": int(np.sum(weights > 1e-6)),
+        "pre_treatment_rmse": float(np.sqrt(pre_mspe)),
+        "mean_placebo_gap": float(np.mean(post_gap)),
+        "total_placebo_gap": float(np.sum(post_gap)),
+        "placebo_post_mspe": post_mspe,
+        "placebo_pre_mspe": pre_mspe,
+        "rmspe_ratio": ratio
+    }
 
 
 def run_placebo_in_space(panel):
 
-    rng = np.random.default_rng(RANDOM_SEED)
+    config = json.loads(
+        CONFIG_PATH.read_text(encoding="utf-8")
+    )
+
+    products = pd.read_csv(PRODUCTS_PATH)
+    actual = pd.read_csv(ACTUAL_PATH)
+
+    treatment = config["treatment"]
+    expected_days = config["dataset"]["number_of_days"]
+
+    require(
+        treatment["intervention_day"] == INTERVENTION_DAY,
+        "Intervention day differs from configuration."
+    )
+
+    require(
+        treatment["treatment_marketplace"] == MARKETPLACE,
+        "Marketplace differs from configuration."
+    )
+
+    require(
+        treatment["treated_products_per_category"]
+        == PLACEBO_GROUP_SIZE,
+        "Treatment group size differs from configuration."
+    )
+
+    required = {
+        "product_id", "category", "selection_weight",
+        "base_price", "base_demand", "treatment_group"
+    }
+
+    require(
+        required.issubset(products.columns),
+        "Missing product assignment information."
+    )
+
+    require(
+        not products["product_id"].duplicated().any(),
+        "Duplicate product IDs."
+    )
+
+    require(
+        not products[list(required)].isna().any().any(),
+        "Missing product assignment information."
+    )
+
+    products["selection_weight"] = pd.to_numeric(
+        products["selection_weight"],
+        errors="raise"
+    )
+
+    weights = products["selection_weight"].to_numpy(
+        dtype=float
+    )
+
+    require(
+        np.isfinite(weights).all() and (weights > 0).all(),
+        "Invalid selection weights."
+    )
+
+    expected_weights = np.round(
+        products["base_demand"] / products["base_price"],
+        8
+    )
+
+    require(
+        np.allclose(
+            weights, expected_weights,
+            rtol=0, atol=1e-8
+        ),
+        "Selection weights differ from generator formula."
+    )
+
+    categories = sorted(config["categories"])
+
+    require(
+        set(panel["category"].unique()) == set(categories)
+        and set(products["category"].unique()) == set(categories),
+        "Category coverage mismatch."
+    )
+
+    require(
+        not actual["category"].duplicated().any()
+        and set(actual["category"]) == set(categories),
+        "Actual SCM summary coverage mismatch."
+    )
+
+    actual = actual.set_index("category")
+
+    # Separate Monte Carlo seed from dataset generation.
+    rng = random.Random(RANDOM_SEED)
 
     results = []
 
-    categories = sorted(
-        panel["category"].unique()
-    )
-
     for category in categories:
 
-        print(f"\nProcessing category: {category}")
+        print(f"Processing category: {category}")
+
+        group = (
+            products[products["category"] == category]
+            .sort_values("product_id")
+            .reset_index(drop=True)
+        )
+
+        all_ids = group["product_id"].tolist()
+
+        selection_weights = group[
+            "selection_weight"
+        ].tolist()
+
+        observed_ids = tuple(sorted(
+            group.loc[
+                group["treatment_group"] == "treated",
+                "product_id"
+            ]
+        ))
+
+        require(
+            len(all_ids) == config["categories"][category],
+            f"Invalid product count: {category}"
+        )
+
+        require(
+            len(observed_ids) == PLACEBO_GROUP_SIZE
+            and group["treatment_group"].eq("control").sum()
+            == treatment["control_products_per_category"],
+            f"Invalid treatment allocation: {category}"
+        )
 
         category_data = panel[
             panel["category"] == category
         ].copy()
 
-        # Identify control products for this category.
-        control_ids = sorted(
-            category_data.loc[
-                category_data["treatment_group"] == "control",
-                "product_id"
-            ].unique()
+        panel_labels = category_data[
+            ["product_id", "treatment_group"]
+        ].drop_duplicates()
+
+        require(
+            not panel_labels["product_id"].duplicated().any()
+            and set(map(tuple, panel_labels.to_numpy()))
+            == set(map(tuple, group[
+                ["product_id", "treatment_group"]
+            ].to_numpy())),
+            f"Product and panel label mismatch: {category}"
         )
-
-        if len(control_ids) <= PLACEBO_GROUP_SIZE:
-            raise ValueError(
-                f"Insufficient control products in {category}"
-            )
-
-        print(f"Control products: {len(control_ids)}")
-
-        # Generate all possible unique groups of 4 products.
-        all_combinations = list(
-            combinations(
-                control_ids,
-                PLACEBO_GROUP_SIZE
-            )
-        )
-
-        total_combinations = len(all_combinations)
-
-        print(
-            f"Possible unique combinations: {total_combinations}"
-        )
-
-        if N_PLACEBO_RUNS > total_combinations:
-            raise ValueError(
-                f"Requested {N_PLACEBO_RUNS} runs, "
-                f"but only {total_combinations} combinations "
-                f"are possible in {category}."
-            )
-
-        # Randomly select 500 unique combinations.
-        selected_indices = rng.choice(
-            total_combinations,
-            size=N_PLACEBO_RUNS,
-            replace=False
-        )
-
-        selected_combinations = [
-            all_combinations[index]
-            for index in selected_indices
-        ]
 
         revenue_matrix = (
-            category_data
-            .pivot(
+            category_data.pivot(
                 index=["date", "day_number"],
                 columns="product_id",
                 values="revenue"
             )
             .sort_index()
+            .reindex(columns=all_ids)
         )
-
-        if revenue_matrix[control_ids].isna().any().any():
-            raise ValueError(
-                f"Missing control observations in {category}"
-            )
 
         days = revenue_matrix.index.get_level_values(
             "day_number"
         )
 
-        pre_mask = days < INTERVENTION_DAY
-        post_mask = days >= INTERVENTION_DAY
+        require(
+            sorted(days.tolist())
+            == list(range(1, expected_days + 1)),
+            f"Incomplete daily coverage: {category}"
+        )
 
-        if pre_mask.sum() == 0 or post_mask.sum() == 0:
-            raise ValueError(
-                "Insufficient pre/post observations."
-            )
+        require(
+            np.isfinite(
+                revenue_matrix.to_numpy(dtype=float)
+            ).all(),
+            f"Invalid revenue matrix: {category}"
+        )
 
-        # Run each unique placebo combination.
-        for run_number, combination in enumerate(
-            selected_combinations,
-            start=1
-        ):
+        observed = calculate_assignment_statistics(
+            category_data,
+            revenue_matrix,
+            observed_ids,
+            all_ids
+        )
 
-            pseudo_treated_ids = list(combination)
+        reference = actual.loc[category]
 
-            # Remaining 12 products become donor pool.
-            donor_ids = [
-                product_id
-                for product_id in control_ids
-                if product_id not in pseudo_treated_ids
-            ]
+        require(
+            np.allclose(
+                [
+                    observed["placebo_pre_mspe"],
+                    observed["placebo_post_mspe"],
+                    observed["mean_placebo_gap"]
+                ],
+                [
+                    reference["pre_treatment_mspe"],
+                    reference["post_treatment_mspe"],
+                    reference["mean_post_treatment_gap"]
+                ],
+                rtol=1e-9,
+                atol=1e-6
+            ),
+            f"Observed SCM statistic mismatch: {category}"
+        )
 
-            # Average revenue of pseudo-treated products.
-            y_all = revenue_matrix[
-                pseudo_treated_ids
-            ].mean(axis=1).to_numpy()
+        print("Observed SCM statistics verified.")
 
-            # Donor revenue series.
-            X_all = revenue_matrix[
-                donor_ids
-            ].to_numpy(dtype=float)
+        # Cache repeated assignments without dropping any draws.
+        cache = {observed_ids: observed}
 
-            y_pre = y_all[pre_mask]
-            X_pre = X_all[pre_mask]
+        for run_number in range(1, N_PLACEBO_RUNS + 1):
 
-            weights = optimize_weights(
-                y_pre,
-                X_pre
-            )
+            assignment = tuple(sorted(
+                weighted_sample_without_replacement(
+                    all_ids,
+                    selection_weights,
+                    PLACEBO_GROUP_SIZE,
+                    rng
+                )
+            ))
 
-            synthetic_all = X_all @ weights
+            if assignment not in cache:
 
-            pre_gap = (
-                y_all[pre_mask]
-                - synthetic_all[pre_mask]
-            )
+                cache[assignment] = (
+                    calculate_assignment_statistics(
+                        category_data,
+                        revenue_matrix,
+                        assignment,
+                        all_ids
+                    )
+                )
 
-            post_gap = (
-                y_all[post_mask]
-                - synthetic_all[post_mask]
-            )
-
-            pre_rmse = np.sqrt(
-                np.mean(pre_gap ** 2)
-            )
-
-            placebo_mean_gap = np.mean(post_gap)
-
-            placebo_total_gap = np.sum(post_gap)
-
-            placebo_post_mspe = np.mean(
-                post_gap ** 2
-            )
+            stats = cache[assignment]
 
             results.append({
-
                 "category": category,
-
                 "placebo_run": run_number,
-
-                "pseudo_treated_products": ",".join(
-                    pseudo_treated_ids
-                ),
-
-                "donor_count": len(donor_ids),
-
-                "active_donors": int(
-                    np.sum(weights > 1e-6)
-                ),
-
-                "pre_treatment_rmse": pre_rmse,
-
-                "mean_placebo_gap": placebo_mean_gap,
-
-                "total_placebo_gap": placebo_total_gap,
-
-                "placebo_post_mspe": placebo_post_mspe
-
+                "pseudo_treated_products": ",".join(assignment),
+                **stats,
+                "observed_rmspe_ratio": observed["rmspe_ratio"],
+                "is_observed_assignment": assignment == observed_ids,
+                "assignment_mechanism": "weighted_without_replacement",
+                "random_seed": RANDOM_SEED
             })
 
-        print(
-            f"Completed {N_PLACEBO_RUNS} unique placebo runs."
-        )
+        print(f"Completed {N_PLACEBO_RUNS} draws.")
+        print(f"Cached distinct assignments: {len(cache)}")
 
     output = pd.DataFrame(results)
 
-    # Verify uniqueness of selected placebo groups.
-    duplicate_count = output.duplicated(
-        subset=[
-            "category",
-            "pseudo_treated_products"
-        ]
-    ).sum()
+    require(
+        len(output) == len(categories) * N_PLACEBO_RUNS,
+        "Incorrect Monte Carlo draw count."
+    )
 
-    if duplicate_count > 0:
-        raise ValueError(
-            "Duplicate placebo combinations detected."
-        )
+    require(
+        not output.duplicated(
+            ["category", "placebo_run"]
+        ).any(),
+        "Duplicate simulation identifiers."
+    )
 
-    output.to_csv(
-        OUTPUT_PATH,
-        index=False
+    require(
+        output["donor_count"].eq(
+            treatment["control_products_per_category"]
+        ).all(),
+        "Incorrect donor pool size."
+    )
+
+    require(
+        output.groupby("category").size()
+        .eq(N_PLACEBO_RUNS).all(),
+        "Incomplete category simulations."
+    )
+
+    require(
+        not output.isna().any().any()
+        and np.isfinite(
+            output.select_dtypes(include="number").to_numpy()
+        ).all(),
+        "Invalid simulation outputs."
     )
 
     summary = (
         output.groupby("category")
         .agg(
             placebo_runs=("placebo_run", "count"),
-
             mean_pre_rmse=("pre_treatment_rmse", "mean"),
-
             mean_placebo_gap=("mean_placebo_gap", "mean"),
-
             mean_absolute_placebo_gap=(
                 "mean_placebo_gap",
                 lambda values: np.mean(np.abs(values))
             ),
-
             std_placebo_gap=("mean_placebo_gap", "std"),
-
-            mean_placebo_post_mspe=(
-                "placebo_post_mspe",
-                "mean"
-            )
+            mean_placebo_post_mspe=("placebo_post_mspe", "mean"),
+            unique_assignments=("pseudo_treated_products", "nunique"),
+            observed_assignment_draws=("is_observed_assignment", "sum")
         )
         .reset_index()
     )
 
-    summary.to_csv(
-        SUMMARY_PATH,
-        index=False
-    )
+    output.to_csv(OUTPUT_PATH, index=False)
+    summary.to_csv(SUMMARY_PATH, index=False)
 
-    print("\n========== PLACEBO-IN-SPACE SUMMARY ==========")
+    print("\n========== RANDOMIZATION SUMMARY ==========")
+    print(summary.round(4).to_string(index=False))
 
-    print(
-        summary.round(2).to_string(index=False)
-    )
-
-    print("\n========== VALIDATION ==========")
-
-    print(f"Total simulations: {len(output)}")
-    print(f"Duplicate combinations: {duplicate_count}")
-
-    print("\nSimulations per category:")
-
-    print(
-        output.groupby("category").size().to_string()
-    )
-
-    print("\nSaved files:")
-    print(OUTPUT_PATH)
-    print(SUMMARY_PATH)
+    print("\nTotal Monte Carlo draws:", len(output))
+    print("Donors per assignment: 16")
+    print("All observed SCM statistics verified.")
+    print("Inference reference: assumed sharp no-effect null.")
+    print("Saved:", OUTPUT_PATH)
+    print("Saved:", SUMMARY_PATH)
 
 
 if __name__ == "__main__":

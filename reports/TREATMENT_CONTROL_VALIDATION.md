@@ -264,6 +264,31 @@ Both outcomes were aggregated at category and daily levels using average revenue
 The ground-truth values
 ## 12. Placebo-in-Space Validation
 
+> **Corrective Action Update (20 December 2026 - AUD-03):**
+>
+> This section records the historical placebo-in-space implementation.
+> The original assignment mechanism and donor-pool mismatch identified
+> in the pipeline audit has subsequently been technically corrected.
+>
+> The latest procedure uses weighted sampling without replacement
+> within each assignment, selecting four pseudo-treated products
+> from all 20 eligible products per category.
+>
+> The remaining 16 products form the complementary donor pool.
+> A total of 500 Monte Carlo draws per category are generated,
+> retaining repeated assignments across draws.
+>
+> The total number of Monte Carlo draws is 2500.
+> All 2500 assignments were independently reconstructed and verified.
+>
+> Historical numerical results below should not be interpreted
+> as the current corrected reference distribution.
+>
+> Refer to Section 12 of the
+> [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+> and the corrected `data/processed/scm_placebo_in_space.csv`
+> and `data/processed/scm_placebo_in_space_summary.csv` files.
+
 ### Objective
 
 Placebo-in-space validation was performed to examine whether similar revenue gaps could be detected among products that did not receive the actual pricing intervention.
@@ -303,6 +328,40 @@ Placebo-in-space validation was performed to examine whether similar revenue gap
 
 The placebo-in-space test provides preliminary evidence that the estimated revenue gaps are larger than typical placebo gaps. However, additional inference using post-treatment to pre-treatment RMSPE ratios and empirical placebo p-values is required before drawing stronger causal conclusions.
 ## 13. Statistical Significance Testing
+
+> **Corrective Action Update (20 December 2026 - AUD-03):**
+>
+> The historical statistical results below have been superseded
+> by the weighted Monte Carlo randomization analysis.
+>
+> | Category | Monte Carlo p-value | Holm-adjusted p-value |
+> |---|---:|---:|
+> | Beauty & Personal Care | 0.011976 | 0.039920 |
+> | Electronics | 0.009980 | 0.039920 |
+> | Fashion | 0.011976 | 0.039920 |
+> | Grocery & Daily Essentials | 0.077844 | 0.077844 |
+> | Home & Kitchen | 0.007984 | 0.039920 |
+>
+> Four of the five categories satisfy the implemented
+> 5 percent Holm-adjusted significance threshold.
+>
+> Grocery & Daily Essentials does not satisfy the threshold.
+> This does not prove that the treatment effect is zero.
+>
+> The observed SCM RMSPE ratios remain unchanged.
+> The revised p-values reflect the corrected assignment
+> reference distribution.
+>
+> Interpretation remains conditional on the assumed sharp
+> no-effect null, assignment validity and interference assumptions.
+>
+> The Monte Carlo analysis does not eliminate estimation bias
+> or independently establish causal identification.
+>
+> Refer to Section 12 of the
+> [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+> and `data/processed/scm_statistical_significance.csv`
+> for the current validated results.
 
 ### Objective
 
