@@ -14,7 +14,7 @@
 
 **Review Type:** Internal Technical Corrective Action and Validation
 
-**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05 AND AUD-07 TECHNICALLY RESOLVED
+**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07 AND AUD-08 TECHNICALLY RESOLVED
 
 ---
 
@@ -365,7 +365,7 @@ The following table records the cumulative corrective action status of all
 | AUD-05 | DML estimator not explicitly ATT-specific | High | RESOLVED |
 | AUD-06 | Expected SCM depends on generator information | High | OPEN |
 | AUD-07 | Main DML and bootstrap cross-fitting differ | Medium | RESOLVED |
-| AUD-08 | Bootstrap exceptions insufficiently logged and validated | High | OPEN |
+| AUD-08 | Bootstrap exceptions insufficiently logged and validated | High | RESOLVED |
 | AUD-09 | Absolute difference column stores signed differences | Low | OPEN |
 | AUD-10 | Noticeable placebo-in-time gaps | Medium | OPEN |
 | AUD-11 | Expected ground truth differs from realized revenue | High | OPEN |
@@ -382,9 +382,9 @@ The following table records the cumulative corrective action status of all
 | Metric | Result |
 |---|---:|
 | Original audit findings | 18 |
-| Technically resolved findings | 6 |
-| Remaining open findings | 12 |
-| Audit findings resolved | 33.33% |
+| Technically resolved findings | 7 |
+| Remaining open findings | 11 |
+| Audit findings resolved | 38.89% |
 
 This percentage represents the proportion of identified audit
 findings resolved.
@@ -406,7 +406,10 @@ The following areas require further development:
 4. Preserve the shared PLR estimation framework and
    product-level leakage safeguards during future
    bootstrap and inference improvements.
-5. Strengthen bootstrap failure logging and validation.
+5. Preserve the validated bootstrap exception logging,
+   strict completion checks and safe result publication.
+   Improve execution-history retention and dashboard
+   communication of unsuccessful runs.
 6. Export individual bootstrap estimates for reproducibility.
 7. Improve covariate balance and overlap diagnostics.
 8. Strengthen input and output validation.
@@ -1792,6 +1795,379 @@ Previous corrective action cycles and original audit
 reports are retained as historical evidence.
 
 **AUD-07 Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+**Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
+
+
+## 15. Sixth Corrective Action Cycle: AUD-08
+
+**Correction Date:** 21 December 2026
+
+**Baseline Commit:** d99d291
+
+**Finding:** Bootstrap exceptions insufficiently logged
+and validated.
+
+**Priority:** High
+
+**Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+### 15.1 Objective
+
+The objective of this corrective action was to improve
+bootstrap exception reporting, completion validation
+and safe publication of numerical results.
+
+The existing bootstrap statistical estimation procedure,
+shared PLR estimator and validated numerical results
+were to remain unchanged.
+
+### 15.2 Root Cause
+
+The previous bootstrap implementation counted
+exceptions without preserving their detailed error
+messages or tracebacks.
+
+The previous minimum successful iteration check
+allowed an outcome to be skipped when fewer than
+200 successful estimates were available.
+
+Consequently, incomplete outcome results could
+potentially be saved without explicitly returning
+a failed process exit status.
+
+The previous script also wrote output files directly,
+without an atomic replacement mechanism.
+
+### 15.3 Corrective Implementation
+
+The following implementation was revised:
+
+`dml/dml_bootstrap_inference.py`
+
+The corrected implementation introduces:
+
+1. Import-safe execution functions.
+2. Original-sample input validation.
+3. Non-finite estimate rejection.
+4. Per-outcome attempted, successful and failed counts.
+5. Structured failed-iteration exception records.
+6. Strict bootstrap completion validation.
+7. Result schema and numerical validity checks.
+8. Atomic result-file replacement.
+9. Failed-run non-zero process exit status.
+10. Structured JSON execution reporting.
+
+The existing shared PLR estimation logic,
+stratified product-level resampling, random seed
+configuration and percentile confidence interval
+calculations were preserved.
+
+### 15.4 Strict Bootstrap Completion Policy
+
+For the current reference pipeline, all 300 requested
+bootstrap iterations must succeed for each outcome
+before new numerical results are published.
+
+| Completion requirement | Value |
+|---|---:|
+| Bootstrap samples | 300 |
+| Estimated outcomes | 2 |
+| Expected bootstrap estimation calls | 600 |
+| Minimum successful iterations per outcome | 300 |
+| Permitted failed iterations for publication | 0 |
+
+This strict-completion rule is a conservative project
+quality-control policy rather than a universal
+statistical requirement.
+
+It prevents publication of partial estimates when
+the implemented resampling procedure has encountered
+estimation failures.
+
+The two original-sample baseline estimation calls
+are separate from the 600 bootstrap estimation calls.
+
+### 15.5 Structured Execution Reporting
+
+The following new execution report is generated:
+
+`data/processed/dml_bootstrap_run_report.json`
+
+The report contains:
+
+- Execution start and finish timestamps in UTC.
+- Execution status.
+- Estimator identification.
+- Random seed.
+- Requested and minimum successful iteration counts.
+- Attempted, successful and failed counts by outcome.
+- Failed iteration number.
+- Outcome associated with an estimation failure.
+- Iteration random seed.
+- Exception type and error message.
+- Exception traceback.
+- Fatal execution error details.
+- Result publication status.
+- Previous result availability.
+
+Successful executions record an empty failure list
+and a null fatal_error field.
+
+Failed executions record available error details and
+raise an exception rather than reporting successful
+completion.
+
+The JSON file represents the latest execution snapshot,
+not an immutable history of every previous execution.
+
+### 15.6 Safe Result Publication
+
+Numerical results are validated before publication.
+
+The implementation uses a temporary file in the
+destination directory followed by atomic replacement.
+
+If a bootstrap estimation or validation failure
+occurs before result publication, the existing
+validated result CSV is preserved.
+
+If no previous result exists, an incomplete result
+CSV is not created.
+
+The process returns a non-zero exit status on an
+unhandled execution exception.
+
+A preserved result CSV may therefore belong to a
+previous successful run. Users must inspect the
+latest execution report and process exit status
+before interpreting it as current output.
+
+### 15.7 Controlled Failure-Injection Testing
+
+Thirteen controlled tests were executed in temporary
+directories.
+
+| Test | Description | Result |
+|---:|---|---|
+| 1 | Complete successful execution and summary reconstruction | PASS |
+| 2 | Single bootstrap iteration exception | PASS |
+| 3 | Non-finite bootstrap estimate rejection | PASS |
+| 4 | All bootstrap estimation calls fail | PASS |
+| 5 | Original-sample estimation failure | PASS |
+| 6 | Duplicate original product identifier rejection | PASS |
+| 7 | Invalid treatment value rejection | PASS |
+| 8 | Missing required input column | PASS |
+| 9 | Missing input file | PASS |
+| 10 | Failed execution without previous output | PASS |
+| 11 | Inconsistent iteration accounting | PASS |
+| 12 | Atomic write failure and previous-file preservation | PASS |
+| 13 | Non-zero child process exit status | PASS |
+
+All thirteen tests passed.
+
+Injected bootstrap exceptions were recorded with
+iteration, outcome, random seed, exception type,
+message and traceback details.
+
+The tests verified that incomplete numerical results
+were not published under the tested failure conditions.
+
+The previous validated result file was preserved
+when a controlled failure occurred before publication.
+
+Temporary testing files were removed.
+
+### 15.8 Actual Bootstrap Execution Validation
+
+The corrected bootstrap script was executed in
+an isolated Git worktree based on commit d99d291.
+
+| Validation component | Result |
+|---|---|
+| Actual bootstrap samples | 300 |
+| Successful bootstrap estimation calls | 600/600 |
+| Failed bootstrap estimation calls | 0 |
+| Process exit code | 0 |
+| Targeted execution time | 72.17 seconds |
+| Previous bootstrap CSV | Byte identical |
+| Main PLR baseline consistency | 2/2 exact matches |
+| JSON execution report validation | PASS |
+| Related analysis outputs preserved | 6/6 |
+
+A source-file byte comparison initially detected
+Windows LF and CRLF representation differences.
+
+Normalized source-content comparison confirmed
+that the shared PLR estimator code was identical.
+
+Raw input and existing result datasets retained
+strict byte-level integrity comparisons.
+
+### 15.9 Preserved Bootstrap Numerical Results
+
+| Outcome | Original effect | Bootstrap mean | Standard error | Lower 95% bound | Upper 95% bound |
+|---|---:|---:|---:|---:|---:|
+| Revenue change | 33,289.635950 | 34,316.867104 | 5,701.584302 | 23,381.028733 | 45,838.074357 |
+| Units sold change | 24.322370 | 24.840212 | 1.596911 | 21.515330 | 27.764400 |
+
+Both outcomes retained 300 valid bootstrap iterations
+and zero failed iterations.
+
+The existing bootstrap CSV remained byte identical
+to the validated AUD-07 baseline.
+
+The original main PLR and ATT estimates were unchanged.
+
+### 15.10 Full Pipeline Integration
+
+The complete automated analysis pipeline was
+executed with the corrected bootstrap implementation.
+
+| Validation component | Result |
+|---|---|
+| Configured analysis scripts | 18 |
+| Successful scripts | 18 |
+| Failed scripts | 0 |
+| Pipeline exit code | 0 |
+| Full pipeline execution time | 103.85 seconds |
+| Targeted and full pipeline bootstrap CSV comparison | Byte identical |
+| JSON stable field reproducibility | PASS |
+| Execution timestamp update validation | PASS |
+| Successful bootstrap estimation calls | 600/600 |
+| Failed bootstrap estimation calls | 0 |
+
+JSON execution timestamps change between runs.
+
+All remaining JSON report fields matched between
+the targeted and full pipeline executions.
+
+The pipeline continues to contain 18 analysis scripts.
+
+### 15.11 Complete Output Reproducibility
+
+| Validation component | Result |
+|---|---|
+| Existing processed CSV files validated | 27/27 |
+| Byte-identical CSV files | 20 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally changed numerical CSV files | 0 |
+| New JSON execution report validated | 1/1 |
+| Original bootstrap CSV | Byte identical |
+| Main PLR output | Byte identical |
+| ATT outputs | 2/2 byte identical |
+| Raw datasets | 3/3 byte identical |
+| Propensity overlap visualization | Byte identical |
+| Unexpected differences under applied checks | 0 |
+
+Numerical equivalence comparisons used relative
+tolerance 1e-9 and absolute tolerance 1e-6.
+
+The JSON report schema, timestamps and iteration
+count consistency with the bootstrap CSV were
+independently checked by the validation commands.
+
+Only the new JSON execution report was transferred
+from the regenerated analysis outputs.
+
+No existing CSV output required replacement.
+
+### 15.12 Dashboard Compatibility
+
+| Dashboard validation | Result |
+|---|---|
+| JSON-to-CSV consistency | PASS |
+| Initial dashboard execution | PASS |
+| DML section navigation | PASS |
+| Required DML section headings | 6/6 passed |
+| ATT metric preservation | 5/5 passed |
+| Bootstrap display fields | All matched |
+| Plotly charts generated | 6 |
+| Dataframes generated | 5 |
+| Runtime exceptions | 0 |
+| Streamlit error messages | 0 |
+
+The existing dashboard remained compatible with
+the preserved numerical result files.
+
+No dashboard source changes were required.
+
+The dashboard does not currently display the new
+JSON execution status directly.
+
+After a failed bootstrap run, it may therefore
+continue to display results from an earlier
+validated execution.
+
+Displaying failed-run or stale-result warnings
+is a separate dashboard enhancement.
+
+Existing Streamlit deprecation warnings remain
+a maintenance consideration.
+
+### 15.13 File Verification and Remaining Limitations
+
+The following corrected implementation and output
+files were verified before cleanup:
+
+- `dml/dml_bootstrap_inference.py`
+- `data/processed/dml_bootstrap_run_report.json`
+
+The corrected Python source matched after line-ending
+normalization, and the JSON report was byte identical.
+
+The temporary review worktree was successfully
+restored and removed.
+
+AUD-08 is technically resolved with respect to
+the documented bootstrap exception reporting
+and incomplete-result validation problems.
+
+The strict completion policy does not independently
+establish statistical validity of the bootstrap design.
+
+Individual successful bootstrap estimates remain
+unexported. AUD-15 therefore remains open.
+
+The execution report is a latest-run snapshot and
+does not preserve a complete historical run archive.
+
+Abrupt process termination, operating-system failures
+and simultaneous executions were not comprehensively
+tested. Atomic file replacement does not provide a
+multi-file transactional guarantee.
+
+The dashboard does not yet communicate failed-run
+or stale-result status.
+
+Failure reports may contain local traceback paths
+or error messages and should be inspected before
+being committed to a shared repository.
+
+The controlled failure tests verify tested failure
+scenarios and do not constitute exhaustive fault
+tolerance validation.
+
+### 15.14 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Resolved findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08 |
+| Technically resolved findings | 7 |
+| Remaining open findings | 11 |
+| Proportion of audit findings resolved | 38.89% |
+
+This percentage represents corrective action progress
+against the original audit findings.
+
+It does not represent overall project completion
+or independently established causal research validity.
+
+Previous corrective action cycles and original audit
+reports remain preserved as historical evidence.
+
+**AUD-08 Status:** TECHNICALLY RESOLVED AND VALIDATED
 
 **Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 

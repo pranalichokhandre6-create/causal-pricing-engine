@@ -1,0 +1,26 @@
+{
+  "started_at_utc": "2026-12-21T14:44:05.363422+00:00",
+  "finished_at_utc": "2026-12-21T14:45:15.586053+00:00",
+  "status": "SUCCESS",
+  "estimator": "shared_cross_fitted_plr",
+  "random_seed": 42,
+  "requested_iterations_per_outcome": 300,
+  "minimum_successful_iterations_per_outcome": 300,
+  "strict_completion_required": true,
+  "result_published": true,
+  "outcomes": {
+    "revenue_change": {
+      "attempted": 300,
+      "successful": 300,
+      "failed": 0
+    },
+    "units_sold_change": {
+      "attempted": 300,
+      "successful": 300,
+      "failed": 0
+    }
+  },
+  "failures": [],
+  "fatal_error": null,
+  "previous_result_existed": true
+}

@@ -185,6 +185,7 @@ causal-pricing-engine/
 │   │   ├── dml_att_diagnostics.csv
 │   │   ├── dml_att_results.csv
 │   │   ├── dml_bootstrap_results.csv
+│   │   ├── dml_bootstrap_run_report.json
 │   │   ├── dml_common_support_results.csv
 │   │   ├── dml_product_level_data.csv
 │   │   ├── dml_propensity_overlap.png
@@ -382,6 +383,9 @@ The following components have been implemented and tested:
 - Dashboard comparison of original PLR and ATT-specific estimates
 - Propensity score diagnostics and common support analysis
 - Original PLR bootstrap inference with 300 successful iterations
+- Structured bootstrap exception logging and strict completion validation
+- Atomic publication of validated bootstrap numerical results
+- JSON execution reporting with per-outcome iteration accounting
 - Shared PLR estimation framework for main and bootstrap analyses
 - Repeated-product grouped cross-fitting and leakage safeguards
 - Exact original-sample baseline consistency between main PLR and bootstrap analyses
@@ -692,7 +696,7 @@ completion percentage.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete implementation and validation evidence.
 
-### Latest Pipeline Validation
+### Fifth Corrective Action Validation
 
 The fifth corrective action cycle addressed AUD-07 on
 21 December 2026.
@@ -805,6 +809,126 @@ overall project completion or causal research validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for full implementation and validation evidence.
 
+### Latest Pipeline Validation
+
+The sixth corrective action cycle addressed AUD-08 on
+21 December 2026.
+
+The PLR bootstrap implementation now records failed
+iteration details, validates completion requirements
+and publishes numerical results only after successful
+output validation.
+
+#### Bootstrap Failure Handling
+
+| Component | Implemented behavior |
+|---|---|
+| Failed iteration logging | Iteration, outcome, seed, exception type, message and traceback |
+| Completion policy | All 300 iterations must succeed per outcome |
+| Expected bootstrap estimates | 600 across two outcomes |
+| Incomplete results | Rejected |
+| Invalid numerical estimates | Rejected |
+| Result publication | Atomic file replacement after validation |
+| Failed execution | Non-zero process exit status |
+| Execution reporting | Structured JSON run report |
+
+The strict completion requirement is a project
+quality-control policy rather than a universal
+statistical requirement.
+
+The new execution report is stored at:
+
+`data/processed/dml_bootstrap_run_report.json`
+
+The JSON report records the latest execution status,
+timestamps, iteration counts, publication status and
+available failure details.
+
+#### Technical Validation Results
+
+| Validation component | Result |
+|---|---|
+| Controlled failure-injection tests | 13/13 passed |
+| Actual bootstrap samples | 300 |
+| Successful bootstrap estimation calls | 600/600 |
+| Failed bootstrap estimation calls | 0 |
+| Targeted bootstrap execution time | 72.17 seconds |
+| Existing bootstrap CSV | Byte identical |
+| Main PLR baseline consistency | 2/2 exact matches |
+| Automated analysis scripts | 18/18 successful |
+| Full pipeline execution time | 103.85 seconds |
+| Pipeline exit code | 0 |
+| Existing processed CSV files validated | 27/27 |
+| Byte-identical CSV files | 20 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally changed numerical CSV files | 0 |
+| New JSON execution report | 1/1 validated |
+| Stable JSON field reproducibility | PASS |
+| Execution timestamp updates | PASS |
+| JSON-to-CSV iteration consistency | PASS |
+| ATT outputs unchanged | 2/2 byte identical |
+| Raw datasets unchanged | 3/3 |
+| Propensity overlap visualization | Byte identical |
+| Unexpected differences under applied checks | 0 |
+| Dashboard compatibility test | PASS |
+| Dashboard runtime exceptions | 0 |
+| Technically resolved audit findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08 |
+| Remaining audit findings | 11 |
+| Audit correction progress | 38.89% |
+
+Validation was conducted in an isolated Git worktree
+based on commit d99d291.
+
+Existing PLR and ATT estimates, bootstrap distribution
+statistics, confidence intervals and numerical analysis
+outputs were preserved.
+
+Numerical comparisons used relative tolerance 1e-9
+and absolute tolerance 1e-6.
+
+Only the new validated JSON execution report was
+transferred from the regenerated analysis outputs.
+
+#### Execution Status and Result Safety
+
+Users should inspect the pipeline exit status and
+bootstrap JSON report after each execution.
+
+A failed bootstrap run preserves previously validated
+results when failure occurs before publication.
+
+A retained CSV therefore does not independently
+establish that the latest execution was successful.
+
+The existing dashboard displays numerical results
+but does not yet display the latest JSON run status.
+
+The JSON report represents the latest execution
+snapshot rather than a complete historical run archive.
+
+Individual successful bootstrap estimate export remains
+pending under AUD-15.
+
+Failure reports containing local tracebacks or error
+messages should be reviewed before repository commits.
+
+The correction does not independently establish the
+statistical validity of the bootstrap procedure.
+
+The automated pipeline continues to contain 18 analysis
+scripts and 27 processed CSV outputs, with one additional
+JSON execution report.
+
+AUD-08 is technically resolved with respect to the
+documented bootstrap exception reporting and incomplete
+result validation issues.
+
+The audit correction percentage does not represent
+overall project completion or causal research validity.
+
+Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for complete implementation and validation evidence.
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -838,8 +962,10 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - Explicit ATT-specific DML estimation has been implemented and technically validated (AUD-05).
 - ATT-specific inference, covariate balance and limited overlap require further methodological assessment.
 - Main PLR and bootstrap original-sample estimation consistency has been corrected and validated (AUD-07).
-- Detailed bootstrap failure logging and individual bootstrap estimate export remain pending.
-- Corrective implementation or methodological assessment of the remaining 12 pipeline audit findings is pending.
+- Bootstrap exception logging, strict completion validation and safe result publication have been implemented and validated (AUD-08).
+- Individual bootstrap estimate export remains pending.
+- Dashboard communication of failed or stale bootstrap execution results remains a future enhancement.
+- Corrective implementation or methodological assessment of the remaining 11 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 

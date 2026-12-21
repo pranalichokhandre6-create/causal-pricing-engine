@@ -432,8 +432,9 @@ that one estimator is more accurate than another.
 - ATT-specific bootstrap inference has not been implemented.
 - PLR and bootstrap original-sample estimation consistency
   was corrected and validated under AUD-07 on 21 December 2026.
-- Detailed bootstrap failure reporting and individual
-  bootstrap estimate export remain pending.
+- Detailed bootstrap failure reporting and strict
+  completion validation were implemented under AUD-08.
+- Individual bootstrap estimate export remains pending.
 - Separate spillover causal estimation and broader formal identification remain open research tasks.
 
 AUD-05 is technically resolved, but causal interpretation
@@ -505,9 +506,57 @@ but should not be presented as current results.
 
 AUD-07 is technically resolved.
 
-Individual bootstrap estimate export, exception
-reporting and broader methodological validation
-remain separate research tasks.
+Bootstrap exception reporting was subsequently
+corrected and validated under AUD-08.
+
+Individual bootstrap estimate export and broader
+methodological validation remain separate tasks.
+
+Refer to:
+
+- [DML Analysis Report](DML_ANALYSIS_REPORT.md)
+- [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+
+## Corrective Action Update: Bootstrap Execution Safety (AUD-08)
+
+On 21 December 2026, the PLR bootstrap implementation
+was revised to record detailed estimation failures,
+validate iteration completion and safely publish
+complete numerical outputs.
+
+The correction preserves the main PLR estimates,
+ATT-specific estimates and previous bootstrap
+distribution summary statistics.
+
+### Validation Results
+
+| Validation component | Result |
+|---|---|
+| Controlled failure-injection tests | 13/13 passed |
+| Actual bootstrap estimates | 600/600 successful |
+| Failed bootstrap estimates | 0 |
+| Full pipeline execution | 18/18 successful |
+| Existing numerical CSV files validated | 27/27 |
+| Bootstrap result CSV | Byte identical |
+| ATT result preservation | PASS |
+| JSON execution report | VALIDATED |
+| Dashboard compatibility | PASS |
+
+The new execution report is:
+
+`data/processed/dml_bootstrap_run_report.json`
+
+The report should be inspected before interpreting
+stored bootstrap outputs as results from the latest
+execution.
+
+AUD-08 is technically resolved.
+
+The improved execution safeguards do not independently
+establish the inferential validity of either SCM or DML.
+
+Individual bootstrap estimate export remains pending
+under AUD-15.
 
 Refer to:
 

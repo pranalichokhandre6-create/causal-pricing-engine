@@ -580,9 +580,12 @@ exported. The preservation of aggregate bootstrap
 statistics does not independently demonstrate
 individual-draw reproducibility.
 
-Detailed bootstrap failure reporting and individual
-estimate export remain open findings under AUD-08
-and AUD-15.
+Detailed bootstrap failure reporting and completion
+validation were subsequently corrected under AUD-08.
+Individual estimate export remains open under AUD-15.
+
+Refer to Section 16 for the latest bootstrap execution
+validation and result-publication safeguards.
 
 The correction does not independently establish
 causal identification or the validity of every
@@ -590,3 +593,114 @@ bootstrap uncertainty assumption.
 
 Refer to [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete AUD-07 implementation and validation evidence.
+
+## 16. Bootstrap Failure Handling and Execution Validation
+
+**Corrective action:** AUD-08
+
+**Correction and validation date:** 21 December 2026
+
+### 16.1 Implementation Improvements
+
+The previous bootstrap implementation suppressed
+detailed iteration exception information and could
+save incomplete outcome results.
+
+The corrected implementation records failed iteration
+details, validates input and output data, rejects
+non-finite estimates and enforces strict completion.
+
+For the current reference analysis, each outcome must
+complete all 300 requested bootstrap iterations
+successfully before new results are published.
+
+Validated numerical outputs are published using
+atomic file replacement.
+
+Failed executions return a non-zero exit status
+and retain previously validated results when
+failure occurs before publication.
+
+### 16.2 Structured Execution Report
+
+The execution report is generated at:
+
+`data/processed/dml_bootstrap_run_report.json`
+
+The report contains UTC timestamps, execution status,
+estimator information, per-outcome iteration accounting,
+failure records, fatal error details and result
+publication status.
+
+The validated reference run recorded:
+
+| Outcome | Attempted | Successful | Failed |
+|---|---:|---:|---:|
+| Revenue change | 300 | 300 | 0 |
+| Units sold change | 300 | 300 | 0 |
+
+The execution status was SUCCESS.
+
+The result publication status was true.
+
+### 16.3 Numerical Result Preservation
+
+The existing PLR bootstrap result CSV remained
+byte identical after the correction.
+
+| Outcome | Original effect | Bootstrap mean | Bootstrap SE | 95% interval |
+|---|---:|---:|---:|---|
+| Revenue change | 33,289.64 | 34,316.87 | 5,701.58 | 23,381.03 to 45,838.07 |
+| Units sold change | 24.3224 | 24.8402 | 1.5969 | 21.5153 to 27.7644 |
+
+The main PLR and ATT-specific estimates remained
+unchanged.
+
+### 16.4 Technical Validation
+
+| Validation | Result |
+|---|---|
+| Controlled failure-injection tests | 13/13 passed |
+| Actual bootstrap estimates | 600/600 successful |
+| Failed bootstrap estimates | 0 |
+| Targeted execution time | 72.17 seconds |
+| Full pipeline execution | 18/18 successful |
+| Full pipeline execution time | 103.85 seconds |
+| Pipeline exit code | 0 |
+| Existing CSV validation | 27/27 |
+| Byte-identical CSV files | 20 |
+| Numerically equivalent CSV files | 7 |
+| New JSON report validation | PASS |
+| Dashboard compatibility | PASS |
+
+### 16.5 Remaining Limitations
+
+The strict completion policy is a technical
+quality-control requirement for this project.
+
+It does not independently establish the statistical
+validity of the bootstrap design.
+
+Existing PLR bootstrap intervals must not be treated
+as ATT-specific bootstrap intervals.
+
+Individual successful bootstrap estimates are not
+currently exported. AUD-15 remains open.
+
+The JSON report represents the latest execution
+snapshot rather than a historical execution archive.
+
+The existing dashboard may continue displaying
+previous validated CSV results after a failed run.
+Users should inspect the latest JSON execution status.
+
+Abrupt termination, concurrent execution and
+multi-file transactional guarantees were not
+comprehensively validated.
+
+AUD-08 is technically resolved with respect to
+the documented exception logging and incomplete
+result validation issues.
+
+Refer to [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for complete validation and failure-injection evidence.
