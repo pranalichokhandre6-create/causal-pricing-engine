@@ -1,6 +1,16 @@
 
 # Double Machine Learning (DML) Analysis Report
 
+> **Corrective Action Update (21 December 2026 - AUD-05):**
+> Sections 1-13 preserve the original partially linear
+> regression (PLR) analysis and its historical results.
+> Section 14 documents the newly implemented cross-fitted
+> doubly robust ATT estimator.
+>
+> Original PLR estimates, common-support sensitivity
+> results and bootstrap intervals must not be interpreted
+> as ATT-specific estimates or inference.
+
 ## 1. Objective
 
 The objective of this analysis is to estimate the impact of an algorithmic pricing intervention on product revenue and units sold in a simulated Indian multi-marketplace e-commerce environment.
@@ -40,7 +50,10 @@ Two outcome variables are analysed:
 2. Units Sold Change:
    Difference between average post-treatment units sold and average pre-treatment units sold.
 
-The analysis estimates the average treatment effect on these product-level changes.
+The original PLR analysis estimates an adjusted
+treatment-effect coefficient for these product-level changes.
+
+This coefficient is not explicitly an ATT-specific estimand.
 
 ## 4. Covariates
 
@@ -55,7 +68,7 @@ The following observed characteristics are used as model features:
 
 Post-treatment variables are excluded from the feature set to reduce the risk of controlling for treatment-affected variables.
 
-## 5. DML Methodology
+## 5. Original PLR DML Methodology
 
 The implementation uses an orthogonalized Double Machine Learning estimation approach.
 
@@ -139,7 +152,7 @@ The estimates remain numerically stable after restricting the sample to the comm
 
 This stability does not eliminate potential selection bias.
 
-## 9. Bootstrap Inference
+## 9. Original PLR Bootstrap Inference
 
 A stratified product-level bootstrap procedure was used to assess the variability of DML estimates.
 
@@ -157,7 +170,7 @@ Sampling was performed separately within treatment and control groups.
 
 Repeated copies of the same original product were kept in the same cross-fitting group to avoid product-level leakage between training and testing folds.
 
-## 10. Bootstrap Results
+## 10. Original PLR Bootstrap Results
 
 ### Revenue Change
 
@@ -193,7 +206,8 @@ The common-support analysis shows that the estimates are numerically stable afte
 
 The bootstrap analysis further indicates that the estimated effects remain positive across the resampled datasets.
 
-However, treatment and control products have observable baseline differences. Treatment assignment is not randomized, and the dataset is simulated.
+However, treatment and control products have observable baseline differences. Treatment assignment follows a covariate-dependent
+weighted random assignment mechanism, and the dataset is simulated.
 
 Therefore, the estimates should be interpreted as model-based exploratory causal estimates within the simulated environment rather than verified real-world marketplace effects.
 
@@ -202,7 +216,7 @@ Therefore, the estimates should be interpreted as model-based exploratory causal
 The analysis has the following limitations:
 
 1. The dataset is synthetic and does not represent actual marketplace transactions.
-2. Treatment assignment is non-random.
+2. Treatment assignment is covariate-dependent and does not follow uniform random allocation.
 3. Baseline differences exist between treated and control products.
 4. Common support is incomplete.
 5. The sample contains only 100 products.
@@ -211,7 +225,7 @@ The analysis has the following limitations:
 8. The bootstrap procedure does not capture every possible source of model uncertainty.
 9. Revenue represents gross sales value, not profit.
 
-## 13. Conclusion
+## 13. Historical PLR Conclusion
 
 The Double Machine Learning analysis estimates positive changes in revenue and units sold following the simulated pricing intervention.
 
@@ -221,4 +235,233 @@ Common-support sensitivity analysis and product-level bootstrap inference provid
 
 The results demonstrate the application of Double Machine Learning in a simulated multi-marketplace pricing environment.
 
-Further interpretation should consider the non-random treatment assignment, baseline imbalance, incomplete common support and synthetic nature of the dataset.
+Further interpretation should consider the covariate-dependent
+treatment assignment, baseline imbalance, incomplete common support
+and synthetic nature of the dataset.
+
+## 14. ATT-Specific Doubly Robust DML Estimation
+
+**Corrective action:** AUD-05
+
+**Technical validation date:** 20 December 2026
+
+**Documentation update:** 21 December 2026
+
+### 14.1 Objective and Estimand
+
+The new estimator explicitly targets the average treatment
+effect on the treated (ATT) for directly treated Flipkart products.
+
+ATT is defined as:
+
+\[
+ATT = E[Y(1)-Y(0)\mid T=1]
+\]
+
+The implementation uses changes in average daily realized
+revenue and average daily units sold as its outcome variables.
+
+The original PLR estimator is retained as a separate
+analytical baseline.
+
+### 14.2 Analysis Configuration
+
+| Parameter | Configuration |
+|---|---|
+| Marketplace | Flipkart |
+| Products | 100 |
+| Treated products | 20 |
+| Control products | 80 |
+| Intervention | 10% price reduction |
+| Pre-treatment days | 1-239 |
+| Post-treatment days | 240-365 |
+| Cross-fitting folds | 5 |
+| Random seed | 42 |
+| Outcome model | Ridge regression, alpha = 10 |
+| Propensity model | Logistic regression, C = 0.1 |
+| Propensity clipping | 0.01 to 0.99 |
+
+Only baseline and pre-treatment covariates are used.
+
+The untreated outcome model is trained using control
+observations within each training fold.
+
+The propensity model is trained using both treatment
+groups within each training fold.
+
+Preprocessing is fitted using the corresponding training
+data to prevent leakage into held-out observations.
+
+Every product receives out-of-fold predictions.
+
+### 14.3 Doubly Robust ATT Score
+
+The implemented estimator is:
+
+\[
+\widehat{ATT} =
+\frac{
+\sum_i
+\left[
+T_i-(1-T_i)\frac{\hat e(X_i)}{1-\hat e(X_i)}
+\right]
+\left[
+\Delta Y_i-\hat g_0(X_i)
+\right]
+}{
+\sum_i T_i
+}
+\]
+
+Where:
+
+- T is the binary treatment indicator.
+- Delta Y is the change in average daily outcome.
+- e(X) is the estimated treatment propensity.
+- g0(X) is the estimated untreated outcome change.
+
+The denominator is the observed treated sample size.
+
+Control observations receive inverse-odds weights.
+
+Control-weight normalization is used for balance diagnostics,
+not for the primary ATT point estimate.
+
+Doubly robust estimation does not remove the need for
+valid causal identification assumptions.
+
+### 14.4 ATT Estimation Results
+
+| Outcome | Estimated ATT | Standard error | Lower 95% bound | Upper 95% bound |
+|---|---:|---:|---:|---:|
+| Daily revenue per treated product (INR) | 32,208.22 | 4,636.22 | 23,121.22 | 41,295.22 |
+| Daily units sold per treated product | 24.95 | 1.39 | 22.22 | 27.68 |
+
+The intervals are exploratory influence-function-based
+normal-approximation intervals.
+
+They are not ATT-specific bootstrap confidence intervals.
+
+### 14.5 Comparison with Original PLR Estimates
+
+| Outcome | Original PLR | New ATT | ATT minus PLR |
+|---|---:|---:|---:|
+| Daily revenue change (INR) | 33,289.64 | 32,208.22 | -1,081.42 |
+| Daily units sold change | 24.32 | 24.95 | 0.63 |
+
+The estimators may target different causal quantities.
+
+Their numerical differences are descriptive comparisons,
+not measures of estimation error.
+
+The historical bootstrap baseline also differs from the
+original PLR point estimator. Cross-fitting consistency
+remains a separate audit finding (AUD-07).
+
+### 14.6 Propensity and Weight Diagnostics
+
+| Diagnostic | Value |
+|---|---:|
+| Minimum out-of-fold propensity | 0.032162 |
+| Maximum out-of-fold propensity | 0.531510 |
+| Mean out-of-fold propensity | 0.198823 |
+| Clipped propensity scores | 0 |
+| Sum of control weights | 18.667987 |
+| Maximum control weight | 0.941404 |
+| Effective control sample size | 46.38 |
+| Empirical common-support lower bound | 0.099019 |
+| Empirical common-support upper bound | 0.484909 |
+| Treated products within support | 16/20 |
+| Control products within support | 57/80 |
+
+No products were excluded from the primary ATT estimator.
+
+Four treated products remain outside the empirical
+common-support interval, creating extrapolation concerns.
+
+### 14.7 Covariate Balance
+
+| Covariate | Original SMD | Weighted SMD |
+|---|---:|---:|
+| Base price | -0.7518 | -0.3014 |
+| Base demand | 0.9440 | 0.3135 |
+| Pre-treatment average price | -0.7526 | -0.3021 |
+| Pre-treatment average units sold | 0.9485 | 0.3225 |
+| Pre-treatment average revenue | -0.1392 | -0.1177 |
+
+All five continuous covariates show improved absolute
+standardized mean differences after weighting.
+
+However, none of the five covariates satisfies the
+absolute SMD threshold of 0.1 after weighting.
+
+Residual baseline imbalance therefore remains an
+important research limitation.
+
+### 14.8 Technical Validation
+
+| Validation component | Result |
+|---|---|
+| Controlled ATT estimator tests | 10/10 passed |
+| Independent ATT score reconstruction | 2/2 passed |
+| Product-outcome diagnostic records | 200/200 validated |
+| Product fold assignments | 100/100 verified |
+| Propensity prediction replay | 100/100 matched |
+| Untreated outcome prediction replay | 200/200 matched |
+| Pipeline execution | 18/18 successful |
+| Pipeline exit code | 0 |
+| Total processed CSV validation | 27/27 |
+| Existing processed CSV validation | 25/25 |
+| New ATT CSV validation | 2/2 |
+| Raw datasets unchanged | 3/3 |
+| Dashboard runtime exceptions | 0 |
+| Dashboard smoke test | PASS |
+
+### 14.9 Implementation and Output Files
+
+- `dml/dml_att_model.py`
+- `data/processed/dml_att_results.csv`
+- `data/processed/dml_att_diagnostics.csv`
+
+The results file contains two outcome-level records.
+
+The diagnostics file contains 200 product-outcome records
+with cross-fitted predictions and ATT score components.
+
+The ATT model is integrated into the automated analysis
+pipeline and Streamlit research dashboard.
+
+### 14.10 Research Limitations
+
+The ATT estimates remain conditional on:
+
+1. Conditional parallel trends for untreated outcome changes.
+2. Valid treatment definition and appropriate interference assumptions.
+3. No anticipation of treatment.
+4. Sufficient propensity overlap.
+5. Adequate nuisance model estimation.
+
+Additional limitations include the small treated sample,
+residual covariate imbalance and exploratory uncertainty
+quantification.
+
+The existing bootstrap analysis cannot be reused as
+ATT-specific inference.
+
+The simulation's expected-revenue ground truth is not
+an inventory-constrained realized-revenue ATT benchmark.
+
+### 14.11 Updated Conclusion
+
+The new estimator explicitly targets the ATT for treated
+Flipkart products and produces positive estimated effects
+for realized revenue and units sold.
+
+AUD-05 is technically resolved through implementation
+and validation of the explicit ATT estimator.
+
+This does not independently establish causal identification
+or demonstrate real-world marketplace effectiveness.
+
+Refer to [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for complete corrective action and validation evidence.

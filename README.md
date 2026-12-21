@@ -110,7 +110,14 @@ Expected-revenue approaches use simulated expected demand and are intended as sy
 
 Used to estimate treatment effects while accounting for observed confounding variables through machine learning-based nuisance models.
 
-The current implementation uses partially linear residualization, five-fold cross-fitting, Ridge regression and logistic regression. It is not explicitly an ATT-specific estimator.
+The project implements two separate DML estimators:
+
+- **Original partially linear regression (PLR):** Five-fold cross-fitting with Ridge regression and logistic regression. Retained as the original analytical baseline.
+- **ATT-specific DML:** Cross-fitted doubly robust estimation of the average treatment effect on treated Flipkart products, using changes in average daily revenue and units sold.
+
+The ATT-specific estimator uses untreated outcome regression, propensity score estimation and five-fold cross-fitting.
+
+Existing bootstrap and common support sensitivity analyses relate to the original PLR estimator. ATT confidence intervals currently use an exploratory normal approximation.
 
 **Causal DAGs**
 
@@ -175,6 +182,8 @@ causal-pricing-engine/
 │   │   └── ground_truth_effects.csv
 │   │
 │   ├── processed/
+│   │   ├── dml_att_diagnostics.csv
+│   │   ├── dml_att_results.csv
 │   │   ├── dml_bootstrap_results.csv
 │   │   ├── dml_common_support_results.csv
 │   │   ├── dml_product_level_data.csv
@@ -213,6 +222,7 @@ causal-pricing-engine/
 ├── dml/
 │   ├── dml_data_preparation.py
 │   ├── dml_model.py
+│   ├── dml_att_model.py
 │   ├── dml_propensity_diagnostics.py
 │   ├── dml_common_support_analysis.py
 │   └── dml_bootstrap_inference.py
@@ -342,7 +352,11 @@ Refer to `reports/DATA_VALIDATION_REPORT.md` for details.
 - High pre-treatment trend correlation does not independently establish parallel trends.
 - Weighted Monte Carlo reassignment reproduces the simulated treatment assignment mechanism. Inference remains conditional on the assumed sharp no-effect null, assignment validity and interference assumptions; it is not exhaustive randomization inference.
 - SCM sensitivity specifications use untreated training windows and actual post-treatment evaluation windows. Different evaluation horizons must be interpreted separately.
-- The current DML estimator is not explicitly ATT-specific.
+- The original PLR estimator is retained separately from the ATT-specific estimator.
+- ATT inference currently relies on exploratory normal-approximation intervals rather than ATT-specific bootstrap inference.
+- Four of the 20 treated products fall outside the empirical common-support interval.
+- ATT weighting improves measured covariate balance but does not eliminate baseline imbalance.
+- Causal interpretation of outcome-change estimates depends on conditional parallel trends, overlap, no anticipation and appropriate interference assumptions.
 - Expected-revenue SCM uses synthetic generator information and must be interpreted as a simulation benchmark.
 - Limited propensity score overlap and small treated sample size require careful interpretation of causal estimates.
 
@@ -361,10 +375,13 @@ The following components have been implemented and tested:
 - SCM donor screening and category-level synthetic control implementation
 - Placebo-in-time and placebo-in-space analysis
 - SCM statistical significance and robustness checks
-- Double Machine Learning implementation for direct treatment effects
+- Original partially linear DML implementation for direct treatment effects
+- Cross-fitted doubly robust ATT-specific DML estimation
+- ATT propensity, overlap and weight diagnostics
+- Dashboard comparison of original PLR and ATT-specific estimates
 - Propensity score diagnostics and common support analysis
-- Bootstrap inference with 300 successful iterations
-- Automated analysis pipeline containing 17 scripts with failure exit-status handling
+- Original PLR bootstrap inference with 300 successful iterations
+- Automated analysis pipeline containing 18 scripts with failure exit-status handling
 - Research reports and system architecture documentation
 - Independent expected-revenue SCM implementation
 - Expected-revenue ground-truth comparison
@@ -460,7 +477,7 @@ Different evaluation windows must not be interpreted as identical
 causal estimands. Successful execution and numerical reproducibility
 do not independently establish causal validity.
 
-### Latest Pipeline Validation
+### Third Corrective Action Validation
 
 The third corrective action cycle addressed AUD-03 on
 20 December 2026.
@@ -562,6 +579,115 @@ The original pipeline validation and causal research review reports
 are retained as historical assessments. Their earlier placebo
 findings should not be interpreted as the latest results.
 
+### Latest Pipeline Validation
+
+The fourth corrective action cycle addressed AUD-05 on
+20 December 2026. Documentation was updated on
+21 December 2026.
+
+An explicit cross-fitted doubly robust ATT estimator was
+implemented while preserving the original PLR baseline
+and its existing analysis outputs.
+
+#### ATT-Specific DML Results
+
+| Outcome | Estimated ATT | Standard error | Exploratory 95% interval |
+|---|---:|---:|---|
+| Daily revenue per treated product (INR) | 32,208.22 | 4,636.22 | 23,121.22 to 41,295.22 |
+| Daily units sold per treated product | 24.95 | 1.39 | 22.22 to 27.68 |
+
+The estimator uses product-level changes in average daily
+realized outcomes, with Days 1-239 as the pre-treatment
+period and Days 240-365 as the post-treatment period.
+
+#### Original PLR and ATT Comparison
+
+| Outcome | Original PLR | Doubly robust ATT | ATT minus PLR |
+|---|---:|---:|---:|
+| Daily revenue change (INR) | 33,289.64 | 32,208.22 | -1,081.42 |
+| Daily units sold change | 24.32 | 24.95 | 0.63 |
+
+The numerical differences are descriptive comparisons
+between estimators that may target different causal parameters.
+They are not measures of estimation error.
+
+#### ATT Overlap and Balance Diagnostics
+
+| Diagnostic | Result |
+|---|---|
+| Total products | 100 |
+| Treated products | 20 |
+| Control products | 80 |
+| Cross-fitting folds | 5 |
+| Treated products within empirical common support | 16/20 |
+| Control products within empirical common support | 57/80 |
+| Empirical common-support interval | 0.099019 to 0.484909 |
+| Effective control sample size | 46.38 |
+| Clipped propensity scores | 0 |
+| Continuous covariates with improved balance | 5/5 |
+| Continuous covariates within absolute SMD of 0.1 | 0/5 |
+
+No products were removed from the primary ATT estimator.
+
+Residual covariate imbalance and limited empirical overlap
+remain important methodological limitations.
+
+#### Technical Validation Results
+
+| Validation component | Result |
+|---|---|
+| Controlled ATT estimator tests | 10/10 passed |
+| Independent ATT score reconstruction | 2/2 passed |
+| Product-outcome diagnostic records validated | 200/200 |
+| Independent propensity prediction replay | 100/100 matched |
+| Independent untreated outcome prediction replay | 200/200 matched |
+| Automated analysis scripts | 18/18 successful |
+| Full pipeline execution time | 186.76 seconds |
+| Pipeline exit code | 0 |
+| Existing processed CSV files validated | 25/25 |
+| Byte-identical existing CSV files | 18 |
+| Numerically equivalent existing CSV files | 7 |
+| New validated ATT output files | 2/2 |
+| Total processed CSV validation | 27/27 |
+| Targeted and full pipeline ATT outputs | 2/2 matched |
+| Raw datasets unchanged | 3/3 |
+| Existing propensity overlap plot | Byte identical |
+| Unexpected output differences under applied checks | 0 |
+| Dashboard smoke test | PASS |
+| Dashboard visual verification | PASS |
+| Dashboard runtime exceptions | 0 |
+| Technically resolved audit findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05 |
+| Remaining audit findings | 13 |
+| Audit correction progress | 27.78% |
+
+Validation was conducted in an isolated Git worktree.
+
+Numerical comparisons used relative tolerance 1e-9
+and absolute tolerance 1e-6.
+
+The dashboard now presents ATT-specific estimates,
+exploratory confidence intervals, overlap diagnostics
+and comparisons with the original PLR baseline.
+
+The existing bootstrap inference remains specific to PLR.
+
+ATT confidence intervals are exploratory normal-approximation
+intervals and do not independently establish formal
+causal identification or account for every source of uncertainty.
+
+Limited overlap, residual covariate imbalance, small treated
+sample size and interference assumptions require further assessment.
+
+AUD-05 is technically resolved with respect to implementation
+of an explicit ATT-specific estimator. Other methodological
+and inference findings remain open.
+
+The audit correction percentage is not an overall project
+completion percentage.
+
+Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for complete implementation and validation evidence.
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -570,7 +696,7 @@ From the project root, activate the virtual environment and run:
 python run_analysis_pipeline.py
 ```
 
-The automated pipeline executes all 17 analysis scripts, including the three additional SCM analyses.
+The automated pipeline executes all 18 analysis scripts, including the three additional SCM analyses and the ATT-specific DML estimator.
 
 The pipeline returns exit code 0 on successful completion and exit code 1 if a script is missing or execution fails.
 
@@ -592,7 +718,9 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - Pipeline failure exit-status handling has been implemented and validated (AUD-02).
 - SCM robustness training contamination has been corrected and validated (AUD-04).
 - The placebo assignment-mechanism and donor-pool mismatch has been technically corrected and validated (AUD-03).
-- Corrective implementation or methodological assessment of the remaining 14 pipeline audit findings is pending.
+- Explicit ATT-specific DML estimation has been implemented and technically validated (AUD-05).
+- ATT-specific inference, covariate balance and limited overlap require further methodological assessment.
+- Corrective implementation or methodological assessment of the remaining 13 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 

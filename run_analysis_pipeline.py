@@ -33,6 +33,7 @@ SCRIPTS = [
     # DML analysis
     "dml/dml_data_preparation.py",
     "dml/dml_model.py",
+    "dml/dml_att_model.py",
     "dml/dml_propensity_diagnostics.py",
     "dml/dml_common_support_analysis.py",
     "dml/dml_bootstrap_inference.py"

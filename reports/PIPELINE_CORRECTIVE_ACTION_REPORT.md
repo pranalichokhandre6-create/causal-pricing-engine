@@ -8,11 +8,13 @@
 
 **Latest Correction Date:** 20 December 2026
 
+**Latest Documentation Update:** 21 December 2026
+
 **Baseline Commit:** 157d841
 
 **Review Type:** Internal Technical Corrective Action and Validation
 
-**Status:** PASS - AUD-01, AUD-02, AUD-03 AND AUD-04 TECHNICALLY RESOLVED
+**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04 AND AUD-05 TECHNICALLY RESOLVED
 
 ---
 
@@ -360,7 +362,7 @@ The following table records the cumulative corrective action status of all
 | AUD-02 | Failure exit status not explicitly returned | Medium | RESOLVED |
 | AUD-03 | Actual and placebo assignments not exchangeable | High | RESOLVED |
 | AUD-04 | Day-250 training includes treated observations | High | RESOLVED |
-| AUD-05 | DML estimator not explicitly ATT-specific | High | OPEN |
+| AUD-05 | DML estimator not explicitly ATT-specific | High | RESOLVED |
 | AUD-06 | Expected SCM depends on generator information | High | OPEN |
 | AUD-07 | Main DML and bootstrap cross-fitting differ | Medium | OPEN |
 | AUD-08 | Bootstrap exceptions insufficiently logged and validated | High | OPEN |
@@ -380,9 +382,9 @@ The following table records the cumulative corrective action status of all
 | Metric | Result |
 |---|---:|
 | Original audit findings | 18 |
-| Technically resolved findings | 4 |
-| Remaining open findings | 14 |
-| Audit findings resolved | 22.22% |
+| Technically resolved findings | 5 |
+| Remaining open findings | 13 |
+| Audit findings resolved | 27.78% |
 
 This percentage represents the proportion of identified audit
 findings resolved.
@@ -399,8 +401,8 @@ The following areas require further development:
 
 1. Continue assessing the assumptions underlying the corrected weighted randomization inference.
 2. Preserve the corrected SCM training and evaluation safeguards.
-3. Clarify the DML estimand and implement ATT-specific estimation
-   where appropriate.
+3. Preserve the distinction between PLR and ATT estimands and
+   strengthen ATT-specific inference and sensitivity analysis.
 4. Improve consistency between main DML and bootstrap cross-fitting.
 5. Strengthen bootstrap failure logging and validation.
 6. Export individual bootstrap estimates for reproducibility.
@@ -944,10 +946,484 @@ The original pipeline validation report, causal research review
 and previous corrective action cycle results are retained
 as historical evidence.
 
-The cumulative tracker and this third corrective action
-cycle represent the latest audit correction status.
+This third corrective action cycle records the audit status
+at the completion of AUD-03. The cumulative tracker reflects
+subsequent corrective action cycles.
 
 **AUD-03 Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+**Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
+
+---
+
+
+## 13. Fourth Corrective Action Cycle: AUD-05
+
+**Implementation and Validation Date:** 20 December 2026
+
+**Documentation Update:** 21 December 2026
+
+**Baseline Commit:** d9327ac
+
+**Priority:** High
+
+**Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+### 13.1 Original Audit Finding
+
+The original DML implementation used partially linear
+residualization with cross-fitted outcome and propensity
+regression models.
+
+The original coefficient was not explicitly constructed
+to estimate the Average Treatment Effect on the Treated
+(ATT).
+
+Under heterogeneous treatment effects, the partially
+linear coefficient and ATT need not identify the same
+causal parameter.
+
+The original implementation therefore required an
+explicit ATT-specific extension.
+
+### 13.2 Corrective Implementation
+
+A separate ATT-specific estimation script was implemented:
+
+- dml/dml_att_model.py
+
+The original partially linear regression (PLR) implementation
+was preserved without changing its results.
+
+The new estimator uses a cross-fitted doubly robust ATT
+score applied to product-level changes in average daily
+realized revenue and units sold.
+
+The target population consists of the treated Flipkart
+products.
+
+The outcome change is defined as the average post-treatment
+outcome minus the average pre-treatment outcome.
+
+The estimator uses the following components:
+
+- Treatment indicator T.
+- Product-level outcome change Delta Y.
+- Estimated propensity score e(X).
+- Estimated untreated outcome change g0(X).
+
+For each product, define:
+
+    residual_i = Delta_Y_i - g0(X_i)
+
+    control_weight_i = (1 - T_i) * e(X_i) / (1 - e(X_i))
+
+The ATT estimator is:
+
+    ATT = sum[(T_i - control_weight_i) * residual_i]
+          / sum[T_i]
+
+The denominator is the observed treated product count.
+
+The control weights are not independently normalized in
+the estimation equation.
+
+Normalized control weights are used only for separate
+covariate balance diagnostics.
+
+The implementation follows an ATT-specific orthogonal
+score framework.
+
+The use of outcome changes supports a difference-in-differences
+interpretation under appropriate identification assumptions,
+including conditional parallel trends.
+
+### 13.3 Data and Model Configuration
+
+| Configuration | Value |
+|---|---|
+| Marketplace | Flipkart |
+| Total products | 100 |
+| Treated products | 20 |
+| Control products | 80 |
+| Categories | 5 |
+| Treated products per category | 4 |
+| Control products per category | 16 |
+| Pre-treatment period | Day 1-239 |
+| Post-treatment period | Day 240-365 |
+| Outcome model | Ridge regression |
+| Ridge alpha | 10.0 |
+| Propensity model | Logistic regression |
+| Logistic regression C | 0.1 |
+| Cross-fitting strategy | StratifiedKFold |
+| Cross-fitting folds | 5 |
+| Random seed | 42 |
+| Propensity clipping bounds | 0.01-0.99 |
+
+The nuisance models use the following pre-treatment and
+baseline covariates:
+
+- Base price.
+- Base demand.
+- Pre-treatment average selling price.
+- Pre-treatment average units sold.
+- Pre-treatment average revenue.
+- Product category.
+
+For each cross-fitting fold, the propensity model is trained
+on the training sample, while the untreated outcome model
+is trained exclusively on training control products.
+
+Preprocessing is fitted separately within each nuisance
+model and training sample.
+
+The held-out products receive out-of-fold predictions.
+
+### 13.4 Controlled Mathematical Validation
+
+Ten controlled mathematical and input-validation tests
+were executed before actual dataset estimation.
+
+| Test | Result |
+|---|---|
+| Constant treatment effect | PASS |
+| Heterogeneous treatment effects | PASS |
+| Exact untreated outcome model | PASS |
+| Balanced propensity adjustment | PASS |
+| Non-uniform propensity weighting | PASS |
+| Propensity clipping | PASS |
+| No treated observations | PASS |
+| Non-finite outcome values | PASS |
+| Invalid propensity probabilities | PASS |
+| Mismatched vector lengths | PASS |
+
+All 10 controlled tests passed.
+
+The weighted score reconstruction test independently
+verified the ATT estimate, control weights, influence
+scores and exploratory standard error.
+
+These controlled examples establish mathematical
+consistency for the specified test cases. They do not
+establish general finite-sample statistical validity.
+
+### 13.5 ATT Estimation Results
+
+The corrected estimator was executed using the original
+validated product-level dataset.
+
+| Outcome | Estimated ATT | Standard Error | Exploratory 95% Lower | Exploratory 95% Upper |
+|---|---:|---:|---:|---:|
+| Revenue change | 32208.218131 | 4636.224333 | 23121.218439 | 41295.217823 |
+| Units sold change | 24.951879 | 1.392445 | 22.222687 | 27.681071 |
+
+Revenue estimates are expressed in rupees per treated
+product per day.
+
+Units-sold estimates are expressed in units per treated
+product per day.
+
+Both estimated effects are positive within the implemented
+synthetic analysis framework.
+
+The standard errors and intervals are based on an
+exploratory influence-score normal approximation.
+
+They are not ATT-specific bootstrap intervals.
+
+The approximation does not fully account for the fixed
+category treatment counts, assignment dependence, small
+treated sample or nuisance-model uncertainty.
+
+### 13.6 Original PLR and ATT Comparison
+
+| Outcome | Original PLR | New ATT | ATT Minus PLR | Difference Relative to PLR |
+|---|---:|---:|---:|---:|
+| Revenue change | 33289.635950 | 32208.218131 | -1081.417819 | -3.248512% |
+| Units sold change | 24.322370 | 24.951879 | 0.629509 | 2.588191% |
+
+Both estimators produce positive estimates, but their
+target parameters need not be identical.
+
+The numerical differences are descriptive comparisons
+and must not be interpreted as estimation errors.
+
+The existing PLR common-support analysis, propensity
+diagnostics and bootstrap inference remain available
+as historical baseline analyses.
+
+Their results are not relabeled as ATT-specific inference.
+
+### 13.7 Independent Numerical Reconstruction
+
+The ATT calculations were independently reconstructed
+from the exported product-level diagnostics.
+
+| Validation | Result |
+|---|---|
+| ATT result records | 2 |
+| Product-outcome diagnostic records | 200 |
+| Duplicate product-outcome keys | 0 |
+| Missing values | 0 |
+| Non-finite numeric values | 0 |
+| ATT estimates reconstructed | 2/2 |
+| Exploratory standard errors reconstructed | 2/2 |
+| Confidence interval calculations | PASS |
+| Propensity clipping calculations | PASS |
+| Control weight calculations | PASS |
+| ATT contribution calculations | PASS |
+| Influence-score calculations | PASS |
+| Effective sample-size calculations | PASS |
+
+Each observation received exactly one out-of-fold
+prediction for each outcome.
+
+The exported ATT contributions sum to the corresponding
+estimated ATT.
+
+### 13.8 Independent Nuisance Model Replay
+
+The nuisance models were reconstructed independently
+using the original dataset and documented model settings.
+
+| Validation | Result |
+|---|---|
+| Cross-fitting folds | 5/5 |
+| Training observations per fold | 80 |
+| Control-only outcome training observations per fold | 64 |
+| Held-out observations per fold | 20 |
+| Held-out treated products per fold | 4 |
+| Product fold assignments verified | 100/100 |
+| Unique propensity predictions verified | 100/100 |
+| Untreated outcome predictions verified | 200/200 |
+| Maximum propensity prediction difference | 0 |
+| Maximum untreated outcome prediction difference | 0 |
+| Control-only outcome training | PASS |
+
+The independent replay reproduced the stored
+out-of-fold predictions exactly.
+
+This establishes reproducibility of the implemented
+cross-fitting procedure.
+
+It does not independently demonstrate correct
+specification of the nuisance models.
+
+### 13.9 Propensity Overlap and Weight Diagnostics
+
+| Diagnostic | Result |
+|---|---:|
+| Minimum estimated propensity | 0.032162 |
+| Maximum estimated propensity | 0.531510 |
+| Mean estimated propensity | 0.198823 |
+| Clipped propensity scores | 0 |
+| Control weight sum | 18.667987 |
+| Maximum control weight | 0.941404 |
+| Effective control sample size | 46.379087 |
+
+The empirical common-support interval was approximately
+0.099019 to 0.484909.
+
+| Treatment Group | Within Support | Outside Support | Total |
+|---|---:|---:|---:|
+| Treated products | 16 | 4 | 20 |
+| Control products | 57 | 23 | 80 |
+| Total | 73 | 27 | 100 |
+
+The full-sample ATT estimate retains all 100 products.
+
+Four treated products fall outside the empirical
+common-support interval.
+
+The resulting estimate therefore remains subject to
+extrapolation and overlap limitations.
+
+Restricting the treated sample would change the target
+population and is retained as a separate sensitivity
+analysis task.
+
+### 13.10 Weighted Covariate Balance
+
+The weighted balance assessment used normalized control
+weights solely for diagnostic calculations.
+
+A fixed original pooled standard deviation was used
+for the unweighted and weighted standardized mean
+differences.
+
+| Feature | Unweighted SMD | Weighted SMD | Balance Improved |
+|---|---:|---:|---|
+| Base price | -0.7518 | -0.3014 | Yes |
+| Base demand | 0.9440 | 0.3135 | Yes |
+| Pre-treatment average price | -0.7526 | -0.3021 | Yes |
+| Pre-treatment average units sold | 0.9485 | 0.3225 | Yes |
+| Pre-treatment average revenue | -0.1392 | -0.1177 | Yes |
+
+All five numerical covariates show improved balance.
+
+However, none of the five covariates satisfy the
+absolute SMD threshold of 0.1.
+
+Category proportions remain approximately balanced
+after weighting.
+
+The results demonstrate partial improvement rather
+than complete covariate balance.
+
+AUD-13 and AUD-14 therefore remain open.
+
+### 13.11 Pipeline Integration and Output Validation
+
+The ATT estimation script was integrated immediately
+after the original PLR model in the automated pipeline.
+
+The pipeline now contains 18 analysis scripts.
+
+Two additional processed CSV files were introduced:
+
+| Output File | Validated Shape |
+|---|---|
+| dml_att_results.csv | 2 x 21 |
+| dml_att_diagnostics.csv | 200 x 13 |
+
+The complete analysis pipeline was executed in an
+isolated Git worktree.
+
+| Validation | Result |
+|---|---|
+| Targeted ATT execution time | 3.06 seconds |
+| Full pipeline execution time | 186.76 seconds |
+| Total pipeline scripts | 18 |
+| Successful scripts | 18 |
+| Failed scripts | 0 |
+| Process exit code | 0 |
+| Targeted and full ATT outputs | 2/2 matched |
+| Existing processed CSV files | 25 |
+| Byte-identical existing CSV files | 18 |
+| Numerically equivalent existing CSV files | 7 |
+| New ATT outputs validated | 2 |
+| Total processed CSV validation | 27/27 |
+| Raw datasets unchanged | 3/3 |
+| Existing propensity overlap plot | Byte identical |
+| Unexpected output differences under applied checks | 0 |
+
+Numerical equivalence was assessed using relative
+tolerance 1e-9 and absolute tolerance 1e-6.
+
+The previously corrected AUD-03 and AUD-04 output
+files remained byte identical.
+
+Only the two validated new ATT CSV files were
+transferred to the original repository.
+
+The corrected pipeline, new model script and two
+new CSV files were verified before temporary
+worktree cleanup.
+
+### 13.12 Dashboard Integration and Testing
+
+The Project Overview dashboard now includes the
+estimated daily revenue ATT.
+
+The DML Analysis section was expanded to display:
+
+- ATT-specific revenue and units-sold estimates.
+- Exploratory ATT intervals.
+- Separate PLR and ATT comparison charts.
+- Out-of-fold ATT propensity overlap.
+- Empirical common-support counts.
+- Effective control sample size.
+- Explicit ATT inference limitations.
+- Separately labeled legacy PLR results and diagnostics.
+
+| Dashboard Validation | Result |
+|---|---|
+| Python syntax compilation | PASS |
+| Project Overview ATT metrics | PASS |
+| DML section navigation | PASS |
+| Expected DML headings | 8/8 |
+| ATT metrics | PASS |
+| ATT overlap diagnostics | PASS |
+| PLR and ATT separation | PASS |
+| Exploratory inference warning | PASS |
+| Common-support warning | PASS |
+| Runtime exceptions | 0 |
+| Streamlit error messages | 0 |
+| Plotly charts | 6 |
+| Dataframes | 5 |
+| Project Overview visual check | PASS |
+| ATT estimate visual check | PASS |
+| PLR versus ATT chart visual check | PASS |
+| ATT overlap chart visual check | PASS |
+
+Existing Streamlit parameter deprecation warnings
+remain a maintenance consideration.
+
+Visual verification covered the supplied screenshots.
+It does not constitute comprehensive interactive testing
+of every dashboard component.
+
+### 13.13 Methodological Limitations
+
+The ATT-specific estimator addresses the original
+estimand implementation finding.
+
+Its causal interpretation remains conditional on
+appropriate assumptions, including:
+
+- Conditional parallel trends for untreated outcome changes.
+- No anticipation of the simulated price intervention.
+- Adequate overlap for the target treated population.
+- Valid treatment and outcome definitions.
+- Appropriate assumptions concerning interference.
+- Sufficient nuisance-model specification and estimation quality.
+
+The treatment assignment mechanism is category-stratified
+and covariate-dependent.
+
+The exploratory uncertainty calculation is not a formal
+design-based inference procedure for that mechanism.
+
+The sample contains only 20 treated products.
+
+Limited empirical overlap and residual baseline imbalance
+remain important limitations.
+
+Expected-revenue ground truth generated by the simulation
+is not an exactly matched realized-revenue counterfactual.
+
+The current ATT estimates therefore cannot be treated
+as independently verified realized causal ground truth.
+
+The correction does not establish real-world marketplace
+effects or resolve all causal identification questions.
+
+AUD-05 is technically resolved with respect to the
+implementation of an explicit ATT-specific estimator.
+
+Separate inference, overlap, balance and identification
+findings remain open.
+
+### 13.14 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Resolved findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05 |
+| Technically resolved findings | 5 |
+| Remaining open findings | 13 |
+| Proportion of audit findings resolved | 27.78% |
+
+This percentage measures corrective action progress
+against the original audit findings.
+
+It is not an overall project completion percentage
+or a measure of causal research validity.
+
+The previous corrective action cycles and original
+audit reports remain available as historical evidence.
+
+**AUD-05 Status:** TECHNICALLY RESOLVED AND VALIDATED
 
 **Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 

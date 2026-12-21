@@ -1,5 +1,12 @@
 # SCM and DML Comparative Analysis Report
 
+> **Corrective Action Update (21 December 2026 - AUD-05):**
+> The historical DML results in this report refer to the
+> original PLR estimator and related bootstrap analysis.
+> The new ATT-specific doubly robust estimator is documented
+> separately in the final corrective action update below.
+> Historical estimates are retained for comparison.
+
 ## 1. Introduction
 
 This report compares two causal inference approaches implemented in the Synthetic Control and Double Machine Learning components of the Algorithmic Pricing Engine.
@@ -203,7 +210,7 @@ All five categories showed positive mean post-treatment gaps across the tested d
 
 The results indicate directional stability under the tested specifications.
 
-## 6. DML Results
+## 6. Historical PLR DML Results
 
 The initial DML model produced:
 
@@ -221,7 +228,7 @@ The refined DML model produced:
 
 The refined estimates are used for the bootstrap comparison.
 
-## 7. DML Common-Support Analysis
+## 7. Original PLR Common-Support Analysis
 
 The propensity score analysis identified a common-support range of 0.1046 to 0.5008.
 
@@ -242,7 +249,7 @@ The estimates showed small numerical differences after common-support restrictio
 
 This indicates numerical stability under this particular sample restriction, not proof that all confounding has been removed.
 
-## 8. DML Bootstrap Inference
+## 8. Original PLR Bootstrap Inference
 
 A stratified product-level bootstrap with 300 iterations was performed.
 
@@ -272,7 +279,7 @@ Both bootstrap confidence intervals exclude zero.
 
 These intervals measure variability under the implemented resampling and modelling procedure. They do not eliminate potential bias from non-random treatment assignment or unobserved confounding.
 
-## 9. SCM and DML Comparison
+## 9. Historical SCM and PLR Comparison
 
 ### 9.1 Revenue Effect
 
@@ -351,3 +358,65 @@ SCM provides category-level counterfactual estimates, while DML provides pooled 
 The combined results demonstrate the usefulness of multiple causal inference approaches for analysing algorithmic pricing decisions.
 
 However, because the experiment uses synthetic data and non-random treatment assignment, the findings should be treated as methodological and simulation-based evidence rather than verified real-world causal effects.
+
+## Corrective Action Update: ATT-Specific DML (AUD-05)
+
+On 20 December 2026, an explicit cross-fitted doubly robust
+ATT estimator was implemented and technically validated.
+
+Documentation was updated on 21 December 2026.
+
+The original PLR results remain available as historical
+analytical baselines.
+
+### Updated DML Estimator Comparison
+
+| Outcome | Original PLR | Doubly robust ATT |
+|---|---:|---:|
+| Daily revenue change (INR) | 33,289.64 | 32,208.22 |
+| Daily units sold change | 24.32 | 24.95 |
+
+### ATT-Specific Exploratory Inference
+
+| Outcome | Estimated ATT | Standard error | Exploratory 95% interval |
+|---|---:|---:|---|
+| Daily revenue per treated product (INR) | 32,208.22 | 4,636.22 | 23,121.22 to 41,295.22 |
+| Daily units sold per treated product | 24.95 | 1.39 | 22.22 to 27.68 |
+
+These intervals use an exploratory normal approximation.
+
+The earlier bootstrap estimates and bootstrap confidence
+intervals relate to the original PLR analytical framework,
+not to the ATT-specific estimator.
+
+### Interpretation of SCM and ATT Comparisons
+
+SCM estimates category-level counterfactual outcome gaps.
+
+The ATT-specific DML estimator targets an average
+treatment effect on directly treated Flipkart products
+using product-level outcome changes.
+
+Comparisons between SCM and DML must account for outcome
+definitions, aggregation, weighting, evaluation periods
+and causal identification assumptions.
+
+Numerical differences between the methods do not establish
+that one estimator is more accurate than another.
+
+### Remaining Limitations
+
+- Only 16 of 20 treated products fall within the ATT empirical common-support interval.
+- The effective control sample size is approximately 46.38.
+- Weighting improves balance across five continuous covariates, but none achieves absolute SMD within 0.1.
+- ATT-specific bootstrap inference has not been implemented.
+- Existing PLR point estimation and bootstrap cross-fitting consistency remains under review.
+- Separate spillover causal estimation and broader formal identification remain open research tasks.
+
+AUD-05 is technically resolved, but causal interpretation
+remains conditional on the stated methodological assumptions.
+
+Refer to:
+
+- [DML Analysis Report](DML_ANALYSIS_REPORT.md)
+- [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)

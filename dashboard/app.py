@@ -84,8 +84,11 @@ if section == "Project Overview":
     treatment_df = load_data("treatment_control_comparison.csv")
     scm_df = load_data("scm_model_summary.csv")
     dml_df = load_data("dml_results.csv")
+    att_df = load_data("dml_att_results.csv")
 
-    if treatment_df is None or scm_df is None or dml_df is None:
+    if any(df is None for df in [
+        treatment_df, scm_df, dml_df, att_df
+    ]):
         st.error("Required project datasets are missing.")
     else:
         total_products = len(treatment_df)
@@ -98,8 +101,8 @@ if section == "Project Overview":
 
         control_count = total_products - treated_count
 
-        revenue_effect = dml_df.loc[
-            dml_df["outcome"] == "revenue_change",
+        revenue_effect = att_df.loc[
+            att_df["outcome"] == "revenue_change",
             "estimated_effect"
         ]
 
@@ -116,7 +119,7 @@ if section == "Project Overview":
 
         if not revenue_effect.empty:
             col4.metric(
-                "Estimated Revenue Effect",
+                "Estimated Daily Revenue ATT",
                 f"₹{revenue_effect.iloc[0]:,.2f}"
             )
 
@@ -131,9 +134,26 @@ if section == "Project Overview":
         - Spillover Assumption: 5% expected-demand reduction
         """)
 
-        st.subheader("DML Estimated Effects")
+        st.subheader("DML Estimator Comparison")
 
-        st.dataframe(dml_df, use_container_width=True)
+        overview_comparison = pd.concat([
+            dml_df[
+                ["outcome", "estimated_effect"]
+            ].assign(Estimator="Original PLR"),
+            att_df[
+                ["outcome", "estimated_effect"]
+            ].assign(Estimator="Doubly Robust ATT")
+        ], ignore_index=True)
+
+        st.dataframe(
+            overview_comparison,
+            use_container_width=True
+        )
+
+        st.caption(
+            "ATT targets treated products. PLR and ATT estimates "
+            "need not represent identical causal estimands."
+        )
 
         st.subheader("Synthetic Control Model Summary")
 
@@ -407,18 +427,268 @@ elif section == "Synthetic Control":
 elif section == "DML Analysis":
 
     dml_df = load_data("dml_results.csv")
+    att_df = load_data("dml_att_results.csv")
+    att_diag = load_data("dml_att_diagnostics.csv")
     bootstrap_df = load_data("dml_bootstrap_results.csv")
     support_df = load_data("dml_common_support_results.csv")
     propensity_df = load_data("dml_propensity_scores.csv")
 
     if any(df is None for df in [
-        dml_df, bootstrap_df, support_df, propensity_df
+        dml_df, att_df, att_diag,
+        bootstrap_df, support_df, propensity_df
     ]):
         st.error("One or more DML datasets are missing.")
 
     else:
+
+        # ATT-specific model
+
+        st.subheader("ATT-specific DML Estimates")
+
+        st.caption(
+            "Cross-fitted doubly robust estimation of the "
+            "average treatment effect on treated Flipkart "
+            "products, using changes in average daily outcomes."
+        )
+
+        att_columns = st.columns(2)
+
+        outcome_labels = {
+            "revenue_change": "Revenue ATT",
+            "units_sold_change": "Units Sold ATT"
+        }
+
+        for index, outcome in enumerate(
+            ["revenue_change", "units_sold_change"]
+        ):
+
+            row = att_df.loc[
+                att_df["outcome"] == outcome
+            ].iloc[0]
+
+            prefix = "₹" if outcome == "revenue_change" else ""
+
+            with att_columns[index]:
+
+                st.metric(
+                    outcome_labels[outcome],
+                    f"{prefix}{row['estimated_effect']:,.2f}"
+                )
+
+                st.caption(
+                    "Per treated product per day"
+                )
+
+                st.caption(
+                    f"Exploratory 95% interval: "
+                    f"{prefix}{row['ci_lower']:,.2f} to "
+                    f"{prefix}{row['ci_upper']:,.2f}"
+                )
+
+        st.dataframe(
+            att_df[[
+                "outcome",
+                "estimand",
+                "estimated_effect",
+                "standard_error",
+                "ci_lower",
+                "ci_upper",
+                "inference_type"
+            ]],
+            use_container_width=True
+        )
+
+        st.warning(
+            "ATT intervals use an exploratory normal approximation. "
+            "They are not ATT-specific bootstrap intervals and do not "
+            "fully account for assignment dependence or small-sample "
+            "model uncertainty."
+        )
+
+        # Separate plots preserve revenue and units-sold scales.
+
+        st.subheader("PLR vs ATT Comparison")
+
+        comparison = pd.concat([
+            dml_df[
+                ["outcome", "estimated_effect"]
+            ].assign(Estimator="Original PLR"),
+
+            att_df[
+                ["outcome", "estimated_effect"]
+            ].assign(Estimator="Doubly Robust ATT")
+
+        ], ignore_index=True)
+
+        revenue_comparison = comparison[
+            comparison["outcome"] == "revenue_change"
+        ]
+
+        units_comparison = comparison[
+            comparison["outcome"] == "units_sold_change"
+        ]
+
+        plot_col1, plot_col2 = st.columns(2)
+
+        revenue_fig = px.bar(
+            revenue_comparison,
+            x="Estimator",
+            y="estimated_effect",
+            color="Estimator",
+            title="Daily Revenue Effect",
+            labels={
+                "estimated_effect": "Revenue Effect (₹)"
+            }
+        )
+
+        revenue_fig.update_layout(
+            showlegend=False
+        )
+
+        units_fig = px.bar(
+            units_comparison,
+            x="Estimator",
+            y="estimated_effect",
+            color="Estimator",
+            title="Daily Units Sold Effect",
+            labels={
+                "estimated_effect": "Units Sold Effect"
+            }
+        )
+
+        units_fig.update_layout(
+            showlegend=False
+        )
+
+        plot_col1.plotly_chart(
+            revenue_fig,
+            use_container_width=True
+        )
+
+        plot_col2.plotly_chart(
+            units_fig,
+            use_container_width=True
+        )
+
+        st.caption(
+            "PLR and ATT may target different causal parameters. "
+            "Their numerical difference is not a measure of "
+            "estimation error."
+        )
+
+        # ATT-specific overlap diagnostics
+
+        st.subheader("ATT Overlap and Weight Diagnostics")
+
+        propensity = att_diag.loc[
+            att_diag["outcome"] == "revenue_change",
+            ["product_id", "treatment", "propensity_score"]
+        ].copy()
+
+        treated_scores = propensity.loc[
+            propensity["treatment"] == 1,
+            "propensity_score"
+        ]
+
+        control_scores = propensity.loc[
+            propensity["treatment"] == 0,
+            "propensity_score"
+        ]
+
+        lower = max(
+            treated_scores.min(),
+            control_scores.min()
+        )
+
+        upper = min(
+            treated_scores.max(),
+            control_scores.max()
+        )
+
+        propensity["Within Support"] = (
+            propensity["propensity_score"].between(
+                lower,
+                upper
+            )
+        )
+
+        treated_within = int(
+            propensity.loc[
+                propensity["treatment"] == 1,
+                "Within Support"
+            ].sum()
+        )
+
+        control_within = int(
+            propensity.loc[
+                propensity["treatment"] == 0,
+                "Within Support"
+            ].sum()
+        )
+
+        propensity["Treatment Status"] = (
+            propensity["treatment"].map({
+                0: "Control",
+                1: "Treated"
+            })
+        )
+
+        diagnostics_row = att_df.iloc[0]
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Treated Within Support",
+            f"{treated_within}/{len(treated_scores)}"
+        )
+
+        col2.metric(
+            "Controls Within Support",
+            f"{control_within}/{len(control_scores)}"
+        )
+
+        col3.metric(
+            "Effective Control Sample Size",
+            f"{diagnostics_row['effective_control_sample_size']:.2f}"
+        )
+
+        st.caption(
+            f"Empirical common support: "
+            f"{lower:.6f} to {upper:.6f}. "
+            f"Clipped propensity scores: "
+            f"{int(diagnostics_row['clipped_propensity_count'])}."
+        )
+
+        overlap_fig = px.histogram(
+            propensity,
+            x="propensity_score",
+            color="Treatment Status",
+            nbins=20,
+            barmode="overlay",
+            title="ATT Out-of-Fold Propensity Scores"
+        )
+
+        st.plotly_chart(
+            overlap_fig,
+            use_container_width=True
+        )
+
+        st.warning(
+            "The full-sample ATT estimate includes products outside "
+            "the empirical common-support interval. Weighted covariate "
+            "balance and causal identification require further assessment."
+        )
+
+        st.divider()
+
+        st.caption(
+            "The following sections preserve the original PLR analyses. "
+            "Their bootstrap and common-support results must not be "
+            "interpreted as ATT-specific inference."
+        )
+
         # 1. Estimated treatment effects
-        st.subheader("DML Estimated Treatment Effects")
+        st.subheader("Original PLR Baseline Estimates")
 
         for _, row in dml_df.iterrows():
             st.markdown(f"**Outcome: {row['outcome']}**")
@@ -441,20 +711,20 @@ elif section == "DML Analysis":
             )
 
             st.caption(
-                f"95% Confidence Interval: "
+                f"Exploratory PLR 95% Interval: "
                 f"{row['ci_lower']:,.2f} to {row['ci_upper']:,.2f}"
             )
 
         st.dataframe(dml_df, use_container_width=True)
 
         # 2. Bootstrap inference
-        st.subheader("Bootstrap Inference")
+        st.subheader("PLR Bootstrap Inference")
 
         fig1 = px.bar(
             bootstrap_df,
             x="outcome",
             y="bootstrap_mean",
-            title="Original vs Bootstrap Estimated Effects",
+            title="Original vs Bootstrap PLR Estimates",
             barmode="group"
         )
 
@@ -469,14 +739,14 @@ elif section == "DML Analysis":
         st.dataframe(bootstrap_df, use_container_width=True)
 
         # 3. Common support analysis
-        st.subheader("Common Support Analysis")
+        st.subheader("PLR Common Support Sensitivity")
 
         fig2 = px.bar(
             support_df,
             x="outcome",
             y=["full_sample_effect", "common_support_effect"],
             barmode="group",
-            title="Full Sample vs Common Support Effects"
+            title="PLR Full Sample vs Common Support Estimates"
         )
 
         st.plotly_chart(fig2, use_container_width=True)
@@ -484,7 +754,7 @@ elif section == "DML Analysis":
         st.dataframe(support_df, use_container_width=True)
 
         # 4. Propensity score distribution
-        st.subheader("Propensity Score Distribution")
+        st.subheader("Legacy PLR Propensity Score Distribution")
 
         propensity_df["Treatment Status"] = (
             propensity_df["treatment"]
@@ -503,7 +773,7 @@ elif section == "DML Analysis":
         st.plotly_chart(fig3, use_container_width=True)
 
         # 5. Common support counts
-        st.subheader("Common Support Sample")
+        st.subheader("Legacy PLR Common Support Sample")
 
         support_counts = (
             propensity_df.groupby(
