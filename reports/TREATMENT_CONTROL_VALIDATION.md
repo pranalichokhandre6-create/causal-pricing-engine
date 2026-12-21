@@ -486,6 +486,21 @@ Bootstrap inference was performed to evaluate the uncertainty and stability of t
 
 ### Results
 
+> **Corrective Action Update (21 December 2026 - AUD-07):**
+> The original DML estimate row in the following table
+> records the historical bootstrap baseline.
+> The corrected PLR bootstrap baseline is 33,289.64 for
+> daily revenue change and 24.3224 for daily units sold change.
+> These values exactly match the original main PLR estimates.
+>
+> Bootstrap means, standard errors, confidence intervals
+> and iteration counts remain unchanged.
+> The separately implemented ATT estimates are not covered
+> by these PLR bootstrap confidence intervals.
+>
+> Refer to [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+> for the complete correction and validation evidence.
+
 | Metric | Revenue Change | Units Sold Change |
 |---|---:|---:|
 | Original DML estimate | 33,829.39 | 24.49 |

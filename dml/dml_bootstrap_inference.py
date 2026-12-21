@@ -1,16 +1,20 @@
-
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from sklearn.base import clone
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
-from sklearn.pipeline import Pipeline
-from sklearn.linear_model import Ridge, LogisticRegression
-from sklearn.model_selection import StratifiedGroupKFold
+if __package__:
+    from .dml_plr_core import (
+        estimate_plr,
+        OUTCOMES,
+        RANDOM_SEED
+    )
+else:
+    from dml_plr_core import (
+        estimate_plr,
+        OUTCOMES,
+        RANDOM_SEED
+    )
 
 
 # --------------------------------------------------
@@ -31,8 +35,6 @@ OUTPUT_FILE = OUTPUT_DIR / "dml_bootstrap_results.csv"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 N_BOOTSTRAPS = 300
-N_SPLITS = 5
-RANDOM_SEED = 42
 
 
 # --------------------------------------------------
@@ -47,129 +49,25 @@ print("Products:", len(df))
 
 
 # --------------------------------------------------
-# 3. DEFINE VARIABLES
+# 3. DEFINE OUTCOMES
 # --------------------------------------------------
 
-numeric_features = [
-    "base_price",
-    "base_demand",
-    "pre_avg_price",
-    "pre_avg_units_sold",
-    "pre_avg_revenue"
-]
-
-categorical_features = ["category"]
-
-feature_columns = numeric_features + categorical_features
-
-outcomes = [
-    "revenue_change",
-    "units_sold_change"
-]
+outcomes = OUTCOMES
 
 
 # --------------------------------------------------
-# 4. PREPROCESSING AND MODELS
-# --------------------------------------------------
-
-numeric_transformer = Pipeline([
-    ("imputer", SimpleImputer(strategy="median")),
-    ("scaler", StandardScaler())
-])
-
-categorical_transformer = Pipeline([
-    ("imputer", SimpleImputer(strategy="most_frequent")),
-    ("encoder", OneHotEncoder(handle_unknown="ignore"))
-])
-
-preprocessor = ColumnTransformer([
-    ("numeric", numeric_transformer, numeric_features),
-    ("categorical", categorical_transformer, categorical_features)
-])
-
-outcome_model = Pipeline([
-    ("preprocessor", clone(preprocessor)),
-    ("regressor", Ridge(alpha=10.0))
-])
-
-propensity_model = Pipeline([
-    ("preprocessor", clone(preprocessor)),
-    ("classifier", LogisticRegression(
-        C=0.1,
-        max_iter=5000
-    ))
-])
-
-
-# --------------------------------------------------
-# 5. CROSS-FITTED DML ESTIMATOR
+# 4-5. SHARED CROSS-FITTED PLR ESTIMATOR
 # --------------------------------------------------
 
 def estimate_dml(data, outcome_name, seed):
 
-    data = data.reset_index(drop=True)
-
-    X = data[feature_columns].copy()
-
-    T = data["treatment"].to_numpy()
-
-    Y = data[outcome_name].to_numpy()
-
-    groups = data["product_id"].to_numpy()
-
-    predicted_y = np.zeros(len(data))
-    predicted_t = np.zeros(len(data))
-
-    cv = StratifiedGroupKFold(
-        n_splits=N_SPLITS,
-        shuffle=True,
-        random_state=seed
+    result, strategy = estimate_plr(
+        data,
+        outcome_name,
+        seed=seed
     )
 
-    for train_idx, test_idx in cv.split(X, T, groups):
-
-        X_train = X.iloc[train_idx]
-        X_test = X.iloc[test_idx]
-
-        model_y = clone(outcome_model)
-        model_t = clone(propensity_model)
-
-        model_y.fit(
-            X_train,
-            Y[train_idx]
-        )
-
-        model_t.fit(
-            X_train,
-            T[train_idx]
-        )
-
-        predicted_y[test_idx] = model_y.predict(X_test)
-
-        predicted_t[test_idx] = (
-            model_t.predict_proba(X_test)[:, 1]
-        )
-
-    predicted_t = np.clip(
-        predicted_t,
-        0.01,
-        0.99
-    )
-
-    y_residual = Y - predicted_y
-
-    t_residual = T - predicted_t
-
-    denominator = np.sum(t_residual ** 2)
-
-    if denominator < 1e-10:
-        raise ValueError("Insufficient treatment variation.")
-
-    effect = np.sum(
-        t_residual * y_residual
-    ) / denominator
-
-    return effect
+    return result["estimated_effect"]
 
 
 # --------------------------------------------------

@@ -222,6 +222,7 @@ causal-pricing-engine/
 ├── dml/
 │   ├── dml_data_preparation.py
 │   ├── dml_model.py
+│   ├── dml_plr_core.py
 │   ├── dml_att_model.py
 │   ├── dml_propensity_diagnostics.py
 │   ├── dml_common_support_analysis.py
@@ -381,6 +382,9 @@ The following components have been implemented and tested:
 - Dashboard comparison of original PLR and ATT-specific estimates
 - Propensity score diagnostics and common support analysis
 - Original PLR bootstrap inference with 300 successful iterations
+- Shared PLR estimation framework for main and bootstrap analyses
+- Repeated-product grouped cross-fitting and leakage safeguards
+- Exact original-sample baseline consistency between main PLR and bootstrap analyses
 - Automated analysis pipeline containing 18 scripts with failure exit-status handling
 - Research reports and system architecture documentation
 - Independent expected-revenue SCM implementation
@@ -579,7 +583,7 @@ The original pipeline validation and causal research review reports
 are retained as historical assessments. Their earlier placebo
 findings should not be interpreted as the latest results.
 
-### Latest Pipeline Validation
+### Fourth Corrective Action Validation
 
 The fourth corrective action cycle addressed AUD-05 on
 20 December 2026. Documentation was updated on
@@ -688,6 +692,119 @@ completion percentage.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete implementation and validation evidence.
 
+### Latest Pipeline Validation
+
+The fifth corrective action cycle addressed AUD-07 on
+21 December 2026.
+
+The original main PLR and bootstrap estimation scripts
+now use the shared estimator module
+`dml/dml_plr_core.py`.
+
+The shared estimator retains StratifiedKFold for
+unique-product samples and uses StratifiedGroupKFold
+for samples containing repeated product identifiers.
+
+This preserves the original main PLR estimation path
+and grouped bootstrap leakage safeguards.
+
+#### Corrected PLR Bootstrap Baseline
+
+| Outcome | Previous bootstrap baseline | Corrected bootstrap baseline | Main PLR |
+|---|---:|---:|---:|
+| Daily revenue change (INR) | 33,829.39 | 33,289.64 | 33,289.64 |
+| Daily units sold change | 24.4947 | 24.3224 | 24.3224 |
+
+Both corrected bootstrap original-sample estimates
+exactly match the main PLR estimates.
+
+The original main PLR results remain byte identical.
+
+#### Preserved Bootstrap Distribution Statistics
+
+| Outcome | Bootstrap mean | Standard error | Lower 95% bound | Upper 95% bound |
+|---|---:|---:|---:|---:|
+| Revenue change | 34,316.87 | 5,701.58 | 23,381.03 | 45,838.07 |
+| Units sold change | 24.8402 | 1.5969 | 21.5153 | 27.7644 |
+
+The bootstrap distribution summary statistics and
+iteration counts remain unchanged.
+
+Only the two original_effect entries in the
+bootstrap results CSV were intentionally corrected.
+
+#### Technical Validation Results
+
+| Validation component | Result |
+|---|---|
+| Controlled shared PLR estimator tests | 12/12 passed |
+| Original cross-fitting fold compatibility | 5/5 matched |
+| Tested grouped bootstrap fold compatibility | 5/5 matched |
+| Repeated-product leakage in tested folds | 0 |
+| Main PLR output | Byte identical |
+| Main and bootstrap baseline consistency | 2/2 exact matches |
+| Maximum baseline difference | 0 |
+| Valid bootstrap iterations per outcome | 300/300 |
+| Failed bootstrap iterations per outcome | 0 |
+| Bootstrap distribution summary preservation | PASS |
+| Automated analysis scripts | 18/18 successful |
+| Full pipeline execution time | 129.50 seconds |
+| Pipeline exit code | 0 |
+| Targeted and full pipeline DML outputs | 2/2 matched |
+| Total processed CSV validation | 27/27 |
+| Byte-identical CSV files | 19 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally corrected CSV files | 1 |
+| ATT outputs unchanged | 2/2 byte identical |
+| Raw datasets unchanged | 3/3 |
+| Propensity overlap plot | Byte identical |
+| Unexpected output differences under applied checks | 0 |
+| Dashboard smoke test | PASS |
+| Corrected bootstrap dashboard table | PASS |
+| ATT dashboard metric preservation | 5/5 |
+| Dashboard runtime exceptions | 0 |
+| Technically resolved audit findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07 |
+| Remaining audit findings | 12 |
+| Audit correction progress | 33.33% |
+
+Validation was conducted in an isolated Git worktree
+based on commit b5ea81f.
+
+Numerical comparisons used relative tolerance 1e-9
+and absolute tolerance 1e-6.
+
+Only the corrected bootstrap results CSV was
+transferred from the regenerated analysis outputs.
+
+The existing dashboard correctly displays the updated
+bootstrap baseline without source-code modifications.
+
+The shared estimator is an imported module rather than
+an additional pipeline stage. The pipeline continues
+to contain 18 executed analysis scripts and 27
+processed CSV outputs.
+
+The ATT-specific estimator and its outputs remain
+unchanged.
+
+Individual bootstrap estimates are not currently
+exported. Aggregate distribution summary preservation
+does not independently verify every bootstrap draw.
+
+Bootstrap failure reporting, individual estimate
+export, limited overlap and formal causal identification
+remain separate research and corrective action tasks.
+
+AUD-07 is technically resolved with respect to the
+documented main and bootstrap original-sample
+estimation inconsistency.
+
+The audit correction percentage does not represent
+overall project completion or causal research validity.
+
+Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for full implementation and validation evidence.
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -720,7 +837,9 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - The placebo assignment-mechanism and donor-pool mismatch has been technically corrected and validated (AUD-03).
 - Explicit ATT-specific DML estimation has been implemented and technically validated (AUD-05).
 - ATT-specific inference, covariate balance and limited overlap require further methodological assessment.
-- Corrective implementation or methodological assessment of the remaining 13 pipeline audit findings is pending.
+- Main PLR and bootstrap original-sample estimation consistency has been corrected and validated (AUD-07).
+- Detailed bootstrap failure logging and individual bootstrap estimate export remain pending.
+- Corrective implementation or methodological assessment of the remaining 12 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 

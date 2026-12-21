@@ -170,7 +170,17 @@ Sampling was performed separately within treatment and control groups.
 
 Repeated copies of the same original product were kept in the same cross-fitting group to avoid product-level leakage between training and testing folds.
 
-## 10. Original PLR Bootstrap Results
+## 10. Historical PLR Bootstrap Results
+
+> **Corrective Action Update (21 December 2026 - AUD-07):**
+> The original-sample bootstrap baseline values below
+> belong to the historical estimation implementation.
+> They have subsequently been corrected to match the
+> original main PLR estimates.
+>
+> The bootstrap means, standard errors, confidence intervals
+> and iteration counts remain unchanged.
+> Refer to Section 15 for the current corrected results.
 
 ### Revenue Change
 
@@ -354,9 +364,12 @@ The estimators may target different causal quantities.
 Their numerical differences are descriptive comparisons,
 not measures of estimation error.
 
-The historical bootstrap baseline also differs from the
-original PLR point estimator. Cross-fitting consistency
-remains a separate audit finding (AUD-07).
+The historical bootstrap baseline differed from the
+original PLR point estimator. This original-sample
+cross-fitting inconsistency was corrected and technically
+validated under AUD-07 on 21 December 2026.
+
+Refer to Section 15 for the corrected PLR bootstrap results.
 
 ### 14.6 Propensity and Weight Diagnostics
 
@@ -465,3 +478,115 @@ or demonstrate real-world marketplace effectiveness.
 
 Refer to [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete corrective action and validation evidence.
+
+## 15. Shared PLR Estimation and Bootstrap Consistency
+
+**Corrective action:** AUD-07
+
+**Correction and validation date:** 21 December 2026
+
+### 15.1 Original Implementation Issue
+
+The original main PLR estimator used StratifiedKFold,
+while the original bootstrap estimator used
+StratifiedGroupKFold for both the original sample
+and bootstrap resamples.
+
+The different cross-fitting assignments resulted in
+inconsistent original-sample point estimates.
+
+### 15.2 Shared Estimator Implementation
+
+The corrected scripts use the shared estimation module:
+
+`dml/dml_plr_core.py`
+
+The shared implementation centralizes preprocessing,
+nuisance models, cross-fitting, propensity clipping
+and residualized PLR estimation.
+
+Unique-product samples use StratifiedKFold.
+
+Samples containing repeated product identifiers use
+StratifiedGroupKFold to prevent repeated-product
+leakage between training and testing folds.
+
+Both original-sample estimation procedures now use
+the same shared PLR estimation path.
+
+### 15.3 Corrected Original-Sample Estimates
+
+| Outcome | Historical bootstrap baseline | Corrected bootstrap baseline | Original main PLR |
+|---|---:|---:|---:|
+| Daily revenue change (INR) | 33,829.39 | 33,289.64 | 33,289.64 |
+| Daily units sold change | 24.4947 | 24.3224 | 24.3224 |
+
+The corrected bootstrap baseline estimates exactly
+match the original main PLR estimates.
+
+The original main PLR output remains byte identical.
+
+### 15.4 Current PLR Bootstrap Results
+
+| Outcome | Original effect | Bootstrap mean | Bootstrap SE | Lower 95% bound | Upper 95% bound |
+|---|---:|---:|---:|---:|---:|
+| Revenue change | 33,289.64 | 34,316.87 | 5,701.58 | 23,381.03 | 45,838.07 |
+| Units sold change | 24.3224 | 24.8402 | 1.5969 | 21.5153 | 27.7644 |
+
+Both outcomes retain 300 valid bootstrap iterations
+and zero failed iterations in the validated run.
+
+Only the original_effect values were corrected.
+
+The existing bootstrap distribution summary
+statistics remain unchanged.
+
+### 15.5 Technical Validation
+
+| Validation | Result |
+|---|---|
+| Controlled shared estimator tests | 12/12 passed |
+| Original main PLR numerical preservation | PASS |
+| Main and bootstrap baseline consistency | 2/2 exact matches |
+| Maximum baseline difference | 0 |
+| Repeated-product leakage in tested folds | 0 |
+| Full pipeline execution | 18/18 successful |
+| Full pipeline execution time | 129.50 seconds |
+| Processed CSV validation | 27/27 |
+| Byte-identical CSV files | 19 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally corrected CSV files | 1 |
+| ATT output preservation | 2/2 byte identical |
+| Raw datasets preserved | 3/3 |
+| Dashboard smoke test | PASS |
+| Corrected dashboard bootstrap table | PASS |
+
+### 15.6 Interpretation and Remaining Limitations
+
+The corrected bootstrap baseline resolves the
+documented original-sample estimation inconsistency.
+
+The original PLR estimator and ATT-specific estimator
+remain separate analytical methods.
+
+The ATT estimates and exploratory normal-approximation
+intervals remain unchanged.
+
+Existing PLR bootstrap intervals must not be interpreted
+as ATT-specific bootstrap inference.
+
+Individual bootstrap estimates are not currently
+exported. The preservation of aggregate bootstrap
+statistics does not independently demonstrate
+individual-draw reproducibility.
+
+Detailed bootstrap failure reporting and individual
+estimate export remain open findings under AUD-08
+and AUD-15.
+
+The correction does not independently establish
+causal identification or the validity of every
+bootstrap uncertainty assumption.
+
+Refer to [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for complete AUD-07 implementation and validation evidence.

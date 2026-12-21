@@ -6,7 +6,7 @@
 
 **Initial Correction Date:** 19 December 2026
 
-**Latest Correction Date:** 20 December 2026
+**Latest Correction Date:** 21 December 2026
 
 **Latest Documentation Update:** 21 December 2026
 
@@ -14,7 +14,7 @@
 
 **Review Type:** Internal Technical Corrective Action and Validation
 
-**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04 AND AUD-05 TECHNICALLY RESOLVED
+**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05 AND AUD-07 TECHNICALLY RESOLVED
 
 ---
 
@@ -364,7 +364,7 @@ The following table records the cumulative corrective action status of all
 | AUD-04 | Day-250 training includes treated observations | High | RESOLVED |
 | AUD-05 | DML estimator not explicitly ATT-specific | High | RESOLVED |
 | AUD-06 | Expected SCM depends on generator information | High | OPEN |
-| AUD-07 | Main DML and bootstrap cross-fitting differ | Medium | OPEN |
+| AUD-07 | Main DML and bootstrap cross-fitting differ | Medium | RESOLVED |
 | AUD-08 | Bootstrap exceptions insufficiently logged and validated | High | OPEN |
 | AUD-09 | Absolute difference column stores signed differences | Low | OPEN |
 | AUD-10 | Noticeable placebo-in-time gaps | Medium | OPEN |
@@ -382,9 +382,9 @@ The following table records the cumulative corrective action status of all
 | Metric | Result |
 |---|---:|
 | Original audit findings | 18 |
-| Technically resolved findings | 5 |
-| Remaining open findings | 13 |
-| Audit findings resolved | 27.78% |
+| Technically resolved findings | 6 |
+| Remaining open findings | 12 |
+| Audit findings resolved | 33.33% |
 
 This percentage represents the proportion of identified audit
 findings resolved.
@@ -403,7 +403,9 @@ The following areas require further development:
 2. Preserve the corrected SCM training and evaluation safeguards.
 3. Preserve the distinction between PLR and ATT estimands and
    strengthen ATT-specific inference and sensitivity analysis.
-4. Improve consistency between main DML and bootstrap cross-fitting.
+4. Preserve the shared PLR estimation framework and
+   product-level leakage safeguards during future
+   bootstrap and inference improvements.
 5. Strengthen bootstrap failure logging and validation.
 6. Export individual bootstrap estimates for reproducibility.
 7. Improve covariate balance and overlap diagnostics.
@@ -1424,6 +1426,372 @@ The previous corrective action cycles and original
 audit reports remain available as historical evidence.
 
 **AUD-05 Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+**Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
+
+
+## 14. Fifth Corrective Action Cycle: AUD-07
+
+**Correction Date:** 21 December 2026
+
+**Baseline Commit:** b5ea81f
+
+**Finding:** Main DML and bootstrap cross-fitting differ.
+
+**Priority:** Medium
+
+**Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+### 14.1 Objective
+
+The objective of this corrective action was to reconcile
+the original partially linear regression (PLR) estimator
+with the original-sample estimation procedure used by
+the PLR bootstrap analysis.
+
+The correction was required to preserve the original
+main PLR estimates, existing bootstrap resampling
+configuration and repeated-product leakage safeguards.
+
+The separately implemented ATT-specific estimator
+was excluded from the scope of this correction.
+
+### 14.2 Root Cause
+
+The original main DML implementation used StratifiedKFold
+for five-fold cross-fitting.
+
+The original bootstrap implementation used
+StratifiedGroupKFold for both the original sample and
+bootstrap resamples.
+
+Although the two implementations used equivalent
+nuisance model configurations, the different fold
+assignments produced different out-of-fold predictions
+and original-sample treatment-effect estimates.
+
+Repeated-product grouping was necessary for bootstrap
+resamples but was not necessary for the original dataset,
+which contained one record per product.
+
+| Component | Main PLR before correction | Bootstrap PLR before correction |
+|---|---|---|
+| Cross-fitting | StratifiedKFold | StratifiedGroupKFold |
+| Folds | 5 | 5 |
+| Baseline seed | 42 | 42 |
+| Outcome model | Ridge regression | Ridge regression |
+| Ridge alpha | 10 | 10 |
+| Propensity model | Logistic regression | Logistic regression |
+| Logistic regression C | 0.1 | 0.1 |
+| Propensity clipping | 0.01-0.99 | 0.01-0.99 |
+
+### 14.3 Corrective Implementation
+
+A shared PLR estimator module was implemented:
+
+- `dml/dml_plr_core.py`
+
+The main PLR and bootstrap scripts were updated to import
+and use the shared implementation:
+
+- `dml/dml_model.py`
+- `dml/dml_bootstrap_inference.py`
+
+The shared module centralizes:
+
+1. Covariate selection.
+2. Preprocessing.
+3. Nuisance model configuration.
+4. Cross-fitting strategy selection.
+5. Out-of-fold predictions.
+6. Propensity clipping.
+7. Residualized PLR effect estimation.
+8. Exploratory residual-based standard errors.
+9. Input and prediction validation.
+
+Cross-fitting strategy is selected according to product
+identifier uniqueness.
+
+| Sample structure | Selected cross-fitting strategy |
+|---|---|
+| All product identifiers unique | StratifiedKFold |
+| Repeated product identifiers | StratifiedGroupKFold |
+
+The original-sample estimation path now uses identical
+shared logic in both main PLR and bootstrap analyses.
+
+Grouped cross-fitting remains in use for bootstrap
+samples containing repeated products.
+
+The shared implementation checks that training and
+testing folds do not contain overlapping product IDs.
+
+The implementation also checks complete out-of-fold
+prediction coverage and adequate treatment variation.
+
+### 14.4 Controlled Estimator Testing
+
+Twelve controlled tests were executed before integrating
+the shared estimator into the analysis scripts.
+
+| Test | Description | Result |
+|---:|---|---|
+| 1 | Original revenue PLR numerical results | PASS |
+| 2 | Original units-sold PLR numerical results | PASS |
+| 3 | Original unique-product fold assignments | PASS |
+| 4 | Grouped bootstrap product leakage safeguards | PASS |
+| 5 | Legacy grouped bootstrap fold compatibility | PASS |
+| 6 | Finite bootstrap estimates for both outcomes | PASS |
+| 7 | Deterministic estimator replay | PASS |
+| 8 | Missing required feature rejection | PASS |
+| 9 | Non-finite outcome rejection | PASS |
+| 10 | Invalid treatment value rejection | PASS |
+| 11 | Single treatment group rejection | PASS |
+| 12 | Missing product identifier rejection | PASS |
+
+All twelve controlled tests passed.
+
+Original unique-product fold assignments matched
+the reference StratifiedKFold implementation.
+
+The tested repeated-product bootstrap sample matched
+the legacy StratifiedGroupKFold fold assignments.
+
+No product leakage was observed in the tested folds.
+
+### 14.5 Targeted Integration Testing
+
+The corrected main and bootstrap scripts were executed
+in an isolated Git worktree based on commit b5ea81f.
+
+| Validation component | Result |
+|---|---|
+| Shared script integrity | PASS |
+| DML input integrity | PASS |
+| Main PLR execution exit code | 0 |
+| Main PLR execution time | 4.11 seconds |
+| Bootstrap execution exit code | 0 |
+| Bootstrap execution time | 116.26 seconds |
+| Main PLR results | Byte identical |
+| Main and bootstrap baseline consistency | 2/2 exact matches |
+| Valid bootstrap iterations per outcome | 300/300 |
+| Failed bootstrap iterations per outcome | 0 |
+| Existing bootstrap summary preservation | PASS |
+
+### 14.6 Corrected Bootstrap Baseline Results
+
+| Outcome | Previous bootstrap baseline | Corrected bootstrap baseline | Difference |
+|---|---:|---:|---:|
+| Daily revenue change (INR) | 33,829.390269 | 33,289.635950 | -539.754319 |
+| Daily units sold change | 24.494666 | 24.322370 | -0.172296 |
+
+The corrected bootstrap baseline estimates now match
+the original main PLR estimates.
+
+| Outcome | Main PLR | Corrected bootstrap baseline | Difference |
+|---|---:|---:|---:|
+| Revenue change | 33,289.635950 | 33,289.635950 | 0 |
+| Units sold change | 24.322370 | 24.322370 | 0 |
+
+The correction changes the reported original-sample
+bootstrap baseline, not the previously validated
+main PLR point estimates.
+
+### 14.7 Bootstrap Distribution Summary Preservation
+
+The bootstrap sampling procedure, iteration count and
+per-iteration seed configuration were preserved.
+
+Grouped cross-fitting for repeated-product samples
+was retained.
+
+| Outcome | Bootstrap mean | Standard error | Lower 95% bound | Upper 95% bound |
+|---|---:|---:|---:|---:|
+| Revenue change | 34,316.867104 | 5,701.584302 | 23,381.028733 | 45,838.074357 |
+| Units sold change | 24.840212 | 1.596911 | 21.515330 | 27.764400 |
+
+The previous and corrected bootstrap CSV files contain
+exactly matching values for all data fields except
+the two original_effect entries.
+
+The numerical preservation of aggregate bootstrap
+statistics does not independently verify every
+individual bootstrap estimate.
+
+Individual bootstrap estimates are not currently
+exported, and AUD-15 remains open.
+
+Bootstrap failure reporting and validation also remain
+separate corrective action requirements under AUD-08.
+
+### 14.8 Full Pipeline Integration
+
+The complete analysis pipeline was executed in the
+isolated corrective action worktree.
+
+| Validation component | Result |
+|---|---|
+| Configured analysis scripts | 18 |
+| Successful scripts | 18 |
+| Failed scripts | 0 |
+| Pipeline exit code | 0 |
+| Full pipeline execution time | 129.50 seconds |
+| Targeted and full pipeline DML output comparison | 2/2 matched |
+| Full pipeline integration | PASS |
+
+The shared estimator is an importable module rather
+than an additional independent pipeline execution
+stage.
+
+The automated pipeline therefore continues to contain
+18 analysis scripts.
+
+### 14.9 Complete Output Reproducibility Validation
+
+All 27 processed CSV files were compared with the
+previous validated repository outputs.
+
+| Validation component | Result |
+|---|---|
+| Total processed CSV files validated | 27/27 |
+| Byte-identical CSV files | 19 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally corrected CSV files | 1 |
+| Unchanged or numerically equivalent files | 26/27 |
+| Main PLR output | Byte identical |
+| ATT output files | 2/2 byte identical |
+| Raw datasets | 3/3 byte identical |
+| Propensity overlap visualization | Byte identical |
+| Unexpected differences under applied checks | 0 |
+
+Numerical comparisons used a relative tolerance of
+1e-9 and an absolute tolerance of 1e-6.
+
+The only intentionally corrected CSV file was:
+
+`data/processed/dml_bootstrap_results.csv`
+
+The seven numerically equivalent outputs were related
+to expected-revenue SCM and three-model SCM comparisons.
+
+These seven regenerated outputs were not transferred
+to the original repository.
+
+### 14.10 ATT Estimator Preservation
+
+The ATT-specific estimator and its outputs were not
+modified during this corrective action.
+
+| Outcome | Preserved ATT estimate |
+|---|---:|
+| Daily revenue per treated product (INR) | 32,208.22 |
+| Daily units sold per treated product | 24.95 |
+
+Both ATT output files remained byte identical.
+
+The existing ATT-specific exploratory normal-approximation
+intervals and overlap diagnostics were preserved.
+
+The corrected PLR bootstrap confidence intervals must
+not be interpreted as ATT-specific bootstrap inference.
+
+### 14.11 Dashboard Compatibility
+
+The existing Streamlit dashboard was tested using
+the corrected bootstrap output.
+
+| Validation component | Result |
+|---|---|
+| Input CSV baseline consistency | PASS |
+| Initial dashboard execution | PASS |
+| DML section navigation | PASS |
+| Required DML section headings | 6/6 passed |
+| ATT metric preservation | 5/5 passed |
+| Corrected bootstrap table verification | PASS |
+| Plotly charts generated | 6 |
+| Dataframes generated | 5 |
+| Runtime exceptions | 0 |
+| Streamlit error messages | 0 |
+
+The corrected bootstrap values were verified directly
+from the displayed dashboard dataframe.
+
+No dashboard source-code modifications were required.
+
+Existing Streamlit deprecation warnings remain a
+maintenance consideration.
+
+This smoke test verifies the tested dashboard sections
+and displayed values. It does not represent comprehensive
+visual or interactive dashboard testing.
+
+### 14.12 Validated File Transfer and Cleanup
+
+The following four corrected implementation and output
+files were verified between the main repository and
+temporary review worktree:
+
+- `dml/dml_plr_core.py`
+- `dml/dml_model.py`
+- `dml/dml_bootstrap_inference.py`
+- `data/processed/dml_bootstrap_results.csv`
+
+All four file comparisons were byte identical.
+
+Only the corrected bootstrap CSV was transferred
+from the generated analysis outputs.
+
+The original raw datasets and unrelated baseline
+analysis outputs were preserved.
+
+The temporary review worktree was restored and
+successfully removed after final file verification.
+
+### 14.13 Interpretation and Remaining Limitations
+
+AUD-07 is technically resolved with respect to the
+documented inconsistency between main PLR estimation
+and bootstrap original-sample estimation.
+
+The shared implementation preserves appropriate
+grouped cross-fitting when repeated product records
+are present in bootstrap samples.
+
+The correction does not establish that the existing
+bootstrap design captures every relevant source
+of uncertainty or treatment-assignment dependence.
+
+The original PLR and ATT estimators remain distinct
+analytical approaches.
+
+The separate common-support sensitivity analysis
+retains its existing implementation.
+
+Further corrective actions remain necessary for
+bootstrap exception reporting, individual estimate
+export, covariate balance, limited overlap and formal
+causal identification.
+
+### 14.14 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Resolved findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07 |
+| Technically resolved findings | 6 |
+| Remaining open findings | 12 |
+| Proportion of audit findings resolved | 33.33% |
+
+This percentage represents progress against the
+original identified audit findings.
+
+It does not represent overall project completion
+or independently established causal research validity.
+
+Previous corrective action cycles and original audit
+reports are retained as historical evidence.
+
+**AUD-07 Status:** TECHNICALLY RESOLVED AND VALIDATED
 
 **Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 

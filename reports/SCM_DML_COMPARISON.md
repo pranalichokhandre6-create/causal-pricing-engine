@@ -212,6 +212,14 @@ The results indicate directional stability under the tested specifications.
 
 ## 6. Historical PLR DML Results
 
+> **Corrective Action Update (21 December 2026 - AUD-07):**
+> The historical bootstrap original-sample estimates
+> below were produced using a different cross-fitting
+> path from the main PLR model.
+> The corrected bootstrap baseline now exactly matches
+> the main PLR estimates.
+> Refer to the final AUD-07 corrective action update.
+
 The initial DML model produced:
 
 | Outcome | Estimated Treatment Effect |
@@ -249,7 +257,12 @@ The estimates showed small numerical differences after common-support restrictio
 
 This indicates numerical stability under this particular sample restriction, not proof that all confounding has been removed.
 
-## 8. Original PLR Bootstrap Inference
+## 8. Historical PLR Bootstrap Inference
+
+> The original-sample effect values in this historical
+> section were corrected under AUD-07.
+> The bootstrap means, standard errors, confidence intervals
+> and iteration counts remain unchanged.
 
 A stratified product-level bootstrap with 300 iterations was performed.
 
@@ -280,6 +293,13 @@ Both bootstrap confidence intervals exclude zero.
 These intervals measure variability under the implemented resampling and modelling procedure. They do not eliminate potential bias from non-random treatment assignment or unobserved confounding.
 
 ## 9. Historical SCM and PLR Comparison
+
+> The numerical comparisons in this section use the
+> historical bootstrap baseline.
+> For subsequent comparisons, use the corrected main PLR
+> baseline documented in the AUD-07 update.
+> Numerical differences between SCM and PLR do not
+> independently measure estimation accuracy.
 
 ### 9.1 Revenue Effect
 
@@ -410,11 +430,84 @@ that one estimator is more accurate than another.
 - The effective control sample size is approximately 46.38.
 - Weighting improves balance across five continuous covariates, but none achieves absolute SMD within 0.1.
 - ATT-specific bootstrap inference has not been implemented.
-- Existing PLR point estimation and bootstrap cross-fitting consistency remains under review.
+- PLR and bootstrap original-sample estimation consistency
+  was corrected and validated under AUD-07 on 21 December 2026.
+- Detailed bootstrap failure reporting and individual
+  bootstrap estimate export remain pending.
 - Separate spillover causal estimation and broader formal identification remain open research tasks.
 
 AUD-05 is technically resolved, but causal interpretation
 remains conditional on the stated methodological assumptions.
+
+Refer to:
+
+- [DML Analysis Report](DML_ANALYSIS_REPORT.md)
+- [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+
+## Corrective Action Update: PLR Bootstrap Consistency (AUD-07)
+
+On 21 December 2026, the main PLR and bootstrap
+estimation paths were reconciled through a shared
+cross-fitted PLR estimator.
+
+The original main PLR estimates were preserved,
+while the bootstrap original-sample baseline
+was corrected.
+
+### Current DML Estimation Results
+
+| Outcome | Main PLR | Corrected bootstrap baseline | Doubly robust ATT |
+|---|---:|---:|---:|
+| Daily revenue change (INR) | 33,289.64 | 33,289.64 | 32,208.22 |
+| Daily units sold change | 24.3224 | 24.3224 | 24.9519 |
+
+The corrected PLR bootstrap original-sample estimates
+exactly match the main PLR estimator.
+
+The ATT results remain unchanged.
+
+### Preserved PLR Bootstrap Inference
+
+| Outcome | Bootstrap mean | Standard error | 95% interval |
+|---|---:|---:|---|
+| Revenue change | 34,316.87 | 5,701.58 | 23,381.03 to 45,838.07 |
+| Units sold change | 24.8402 | 1.5969 | 21.5153 to 27.7644 |
+
+The previous bootstrap distribution summary statistics
+were preserved, with 300 valid iterations and zero
+failed iterations per outcome.
+
+### Comparison Interpretation
+
+The original main PLR and corrected bootstrap baseline
+represent the same original-sample estimation procedure.
+
+The separately implemented ATT estimator explicitly
+targets treated products.
+
+SCM gaps, pooled PLR coefficients and ATT estimates
+must be interpreted according to their respective
+outcome definitions, aggregation, weighting and
+causal identification assumptions.
+
+Historical comparisons using the previous bootstrap
+baseline remain available as historical evidence
+but should not be presented as current results.
+
+### Technical Validation
+
+- Controlled estimator tests: 12/12 passed.
+- Automated analysis pipeline: 18/18 successful.
+- Processed CSV validation: 27/27.
+- Main and bootstrap baseline consistency: 2/2 exact matches.
+- ATT outputs preserved: 2/2 byte identical.
+- Dashboard corrected bootstrap table: PASS.
+
+AUD-07 is technically resolved.
+
+Individual bootstrap estimate export, exception
+reporting and broader methodological validation
+remain separate research tasks.
 
 Refer to:
 
