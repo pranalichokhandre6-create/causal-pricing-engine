@@ -1,5 +1,2 @@
-metric,value
-Direct treatment observations on Flipkart,2520.0
-Directly treated products,20.0
-Post-intervention days,126.0
-Mean selling price reduction vs untreated reference (%),10.00000080451484
+direct_treatment_rows,mean_selling_price,mean_untreated_price,observed_price_reduction_pct,expected_reduction_pct
+2520,2893.0109007936508,3214.456579365079,10.000000641941176,10.0

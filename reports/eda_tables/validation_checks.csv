@@ -1,15 +1,9 @@
-check,passed,details
-Required columns,True,All analysis columns present
-Total rows,True,"Actual 146,000; expected 146,000"
-Unique products,True,Actual 100; expected 100
-Marketplaces,True,Actual 4; expected 4
-Categories,True,Actual 5; expected 5
-Unique dates,True,Actual 365; expected 365
-Missing values,True,Total missing values: 0
-Duplicate full rows,True,Duplicate rows: 0
-Unique panel key,True,Duplicate date/product/marketplace keys: 0
-Revenue identity,True,Revenue mismatches: 0
-Inventory balance,True,Balance violations: 0
-Direct treatment count,True,"Actual 2,520; expected 2,520"
-Spillover treatment count,True,"Actual 7,560; expected 7,560"
-Post-treatment count,True,"Actual 50,400; expected 50,400"
+Check,Passed,Details,Result
+Required columns,True,All required columns present,PASS
+Total rows,True,"Actual: 146000, Expected: 146000",PASS
+Unique products,True,"Actual: 100, Expected: 100",PASS
+Marketplaces,True,"Actual: 4, Expected: 4",PASS
+Categories,True,"Actual: 5, Expected: 5",PASS
+Unique dates,True,"Actual: 365, Expected: 365",PASS
+Unique product-marketplace-date key,True,Duplicate keys: 0,PASS
+Date range,True,2025-01-01 to 2025-12-31,PASS

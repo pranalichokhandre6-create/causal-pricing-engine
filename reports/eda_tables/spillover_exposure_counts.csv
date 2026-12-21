@@ -1,4 +1,4 @@
-marketplace,exposed_observations,exposed_products,exposed_days
-Amazon India,2520,20,126
-Meesho,2520,20,126
-Myntra,2520,20,126
+marketplace,spillover_observations,affected_products,mean_demand,mean_expected_demand
+Amazon India,2520,20,125.84484126984127,125.68545952380953
+Meesho,2520,20,146.24444444444444,145.9433788095238
+Myntra,2520,20,105.125,105.21251321428572
