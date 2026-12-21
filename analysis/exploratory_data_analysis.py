@@ -288,7 +288,7 @@ def create_plots(df, market, category, daily, prepost, pretotal, treatment):
         data = pretotal.rename(columns={"period":"period"})
         plt.figure(figsize=(8, 5)); sns.barplot(data=data, x="period", y=col, order=order, palette="deep", color="steelblue"); plt.title(f"Pre vs Post {label} (Period-normalized)"); plt.xlabel(""); save_plot(fname)
     # 14-16 marketplace pre/post
-    for col, fname, label in [("revenue", "pre_post_marketplace_revenue.png", "Total Revenue"), ("units_sold", "pre_post_marketplace_units_sold.png", "Total Units Sold"), ("average_price", "pre_post_marketplace_average_price.png", "Average Selling Price")]:
+    for col, fname, label in [("average_daily_revenue", "pre_post_marketplace_revenue.png", "Average Daily Revenue"), ("average_daily_units_sold", "pre_post_marketplace_units_sold.png", "Average Daily Units Sold"), ("average_price", "pre_post_marketplace_average_price.png", "Average Selling Price")]:
         plt.figure(figsize=(11, 6)); sns.barplot(data=prepost, x="marketplace", y=col, hue="period", palette="deep", color="steelblue"); plt.title(f"Pre vs Post {label} by Marketplace"); plt.xticks(rotation=20); save_plot(fname)
     # 17-18 promotion/weekday
     pf = df.groupby(["promotion", "festival"], as_index=False).demand.mean()
@@ -343,8 +343,8 @@ def generate_report(df, validation, quality, market, pretotal, product_counts, t
         "pre_post_daily_revenue":"Daily revenue is used to account for the unequal number of days in the pre/post periods.",
         "pre_post_daily_units":"Daily units sold similarly normalize the unequal period lengths.",
         "pre_post_marketplace_average_price":"Marketplace-level pre/post averages are descriptive and may reflect multiple factors.",
-        "pre_post_marketplace_revenue":"Marketplace total revenues should be interpreted with period length in mind.",
-        "pre_post_marketplace_units_sold":"Marketplace unit totals should be interpreted with period length in mind.",
+        "pre_post_marketplace_revenue":"Average daily revenue accounts for unequal pre-treatment and post-treatment period lengths. Marketplace comparisons remain descriptive and do not establish causal effects.",
+        "pre_post_marketplace_units_sold":"Average daily units sold normalize unequal pre-treatment and post-treatment period lengths, enabling descriptive marketplace comparisons.",
         "promotion_festival_demand":"Groups summarize demand under simulated promotion and festival flags; group differences are not causal effects.",
         "weekday_demand":"Weekday averages are descriptive summaries of the synthetic data.",
         "treated_control_revenue_trends":"Treated/control trends are descriptive; treatment allocation is not stated to be completely randomized.",

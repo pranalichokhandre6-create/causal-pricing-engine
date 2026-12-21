@@ -164,13 +164,13 @@ Marketplace-level pre/post averages are descriptive and may reflect multiple fac
 
 ![pre_post_marketplace_revenue](eda_figures/pre_post_marketplace_revenue.png)
 
-Marketplace total revenues should be interpreted with period length in mind.
+Average daily revenue accounts for unequal pre-treatment and post-treatment period lengths. Marketplace comparisons remain descriptive and do not establish causal effects.
 
 ### Pre Post Marketplace Units Sold
 
 ![pre_post_marketplace_units_sold](eda_figures/pre_post_marketplace_units_sold.png)
 
-Marketplace unit totals should be interpreted with period length in mind.
+Average daily units sold normalize unequal pre-treatment and post-treatment period lengths, enabling descriptive marketplace comparisons.
 
 ### Promotion Festival Demand
 
