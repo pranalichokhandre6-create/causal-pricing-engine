@@ -11,3 +11,4 @@ econml>=0.15
 jupyter>=1.0
 streamlit==1.68.0
 plotly==7.2.0
+tabulate>=0.9

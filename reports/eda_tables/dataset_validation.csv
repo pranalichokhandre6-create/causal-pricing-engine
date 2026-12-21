@@ -1,0 +1,9 @@
+Check,Passed,Details,Result
+Required columns,True,All required columns present,PASS
+Total rows,True,"Actual: 146000, Expected: 146000",PASS
+Unique products,True,"Actual: 100, Expected: 100",PASS
+Marketplaces,True,"Actual: 4, Expected: 4",PASS
+Categories,True,"Actual: 5, Expected: 5",PASS
+Unique dates,True,"Actual: 365, Expected: 365",PASS
+Unique product-marketplace-date key,True,Duplicate keys: 0,PASS
+Date range,True,2025-01-01 to 2025-12-31,PASS
