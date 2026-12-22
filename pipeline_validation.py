@@ -1,3 +1,5 @@
+import project_config as cfg
+
 from pathlib import Path
 
 import json
@@ -812,7 +814,7 @@ def validate_output_values(name, frame):
     }:
 
         require(
-            frame["treatment"].sum() == 20,
+            frame["treatment"].sum() == cfg.TREATMENT["total_treated_products"],
             f"Unexpected DML treated count: {name}"
         )
 
@@ -889,13 +891,13 @@ def validate_output_values(name, frame):
             ]
 
             require(
-                set(group["iteration"]) == set(range(1, 301)),
+                set(group["iteration"]) == set(range(1, cfg.DML["bootstrap_iterations"] + 1)),
                 f"Incomplete bootstrap iterations: {outcome}"
             )
 
             require(
                 group["random_seed"].eq(
-                    group["iteration"] + 42
+                    group["iteration"] + cfg.DML["random_seed"]
                 ).all(),
                 f"Invalid bootstrap iteration seeds: {outcome}"
             )
@@ -903,7 +905,7 @@ def validate_output_values(name, frame):
     if name == "dml_bootstrap_results.csv":
 
         require(
-            frame["valid_bootstrap_runs"].eq(300).all(),
+            frame["valid_bootstrap_runs"].eq(cfg.DML["bootstrap_iterations"]).all(),
             "Incomplete bootstrap summary."
         )
 
@@ -975,13 +977,13 @@ def validate_bootstrap_report(path):
     )
 
     require(
-        report["random_seed"] == 42,
+        report["random_seed"] == cfg.DML["random_seed"],
         "Unexpected bootstrap seed."
     )
 
     require(
-        report["requested_iterations_per_outcome"] == 300
-        and report["minimum_successful_iterations_per_outcome"] == 300,
+        report["requested_iterations_per_outcome"] == cfg.DML["bootstrap_iterations"]
+        and report["minimum_successful_iterations_per_outcome"] == cfg.DML["bootstrap_iterations"],
         "Unexpected bootstrap completion requirements."
     )
 
@@ -997,7 +999,7 @@ def validate_bootstrap_report(path):
     )
 
     require(
-        report["individual_estimates_count"] == 600,
+        report["individual_estimates_count"] == cfg.DML["bootstrap_iterations"] * len(EXPECTED_DML_OUTCOMES),
         "Incorrect individual estimate count."
     )
 
@@ -1021,8 +1023,8 @@ def validate_bootstrap_report(path):
 
         require(
             counts == {
-                "attempted": 300,
-                "successful": 300,
+                "attempted": cfg.DML["bootstrap_iterations"],
+                "successful": cfg.DML["bootstrap_iterations"],
                 "failed": 0
             },
             f"Invalid bootstrap counts: {outcome}"
@@ -1189,6 +1191,102 @@ def validate_stage_outputs(root, script, contracts):
     return validated
 
 
+
+def validate_configuration_contracts(root, contracts):
+
+    config = cfg.load_config(root)
+
+    dataset = config["dataset"]
+    treatment = config["treatment"]
+
+    dml = config["analysis"]["dml"]
+    scm = config["analysis"]["scm"]
+
+    products = dataset["number_of_products"]
+    categories = len(config["categories"])
+
+    days = dataset["number_of_days"]
+
+    pre = treatment["intervention_day"] - 1
+    post = days - pre
+
+    controls = treatment["total_control_products"]
+
+    donor_pairs = (
+        categories
+        * treatment["treated_products_per_category"]
+        * treatment["control_products_per_category"]
+    )
+
+    expected = {
+        "treatment_control_comparison.csv": products,
+        "pre_treatment_trends.csv": pre,
+        "scm_donor_screening.csv": donor_pairs,
+        "scm_counterfactual_series.csv": categories * days,
+        "scm_model_summary.csv": categories,
+        "scm_optimized_weights.csv": controls,
+        "scm_placebo_in_time.csv": categories,
+        "scm_ground_truth_daily_comparison.csv": categories * post,
+        "scm_ground_truth_summary.csv": categories,
+        "scm_placebo_in_space.csv": (
+            categories * scm["placebo_space_iterations"]
+        ),
+        "scm_placebo_in_space_summary.csv": categories,
+        "scm_statistical_significance.csv": categories,
+        "scm_robustness_results.csv": (
+            categories * 2
+            * len(scm["robustness_intervention_days"])
+        ),
+        "expected_scm_counterfactual_series.csv": categories * days,
+        "expected_scm_model_summary.csv": categories,
+        "expected_scm_optimized_weights.csv": controls,
+        "expected_scm_ground_truth_daily_comparison.csv": categories * post,
+        "expected_scm_ground_truth_summary.csv": categories,
+        "three_model_scm_comparison.csv": (categories + 1) * 3,
+        "three_model_scm_daily_comparison.csv": categories * post,
+        "dml_product_level_data.csv": products,
+        "dml_results.csv": 2,
+        "dml_att_results.csv": 2,
+        "dml_att_diagnostics.csv": products * 2,
+        "dml_propensity_scores.csv": products,
+        "dml_common_support_results.csv": 2,
+        "dml_bootstrap_results.csv": 2,
+        "dml_bootstrap_individual_estimates.csv": (
+            dml["bootstrap_iterations"] * 2
+        )
+    }
+
+    require(
+        set(expected) == set(contracts["processed_csv"]),
+        "Configuration and CSV contract coverage differ."
+    )
+
+    for name, count in expected.items():
+
+        contract = contracts["processed_csv"][name]
+
+        require(
+            contract["expected_rows"] == count,
+            f"Configuration requires output contract review: {name}"
+        )
+
+        if "category_counts" in contract:
+
+            expected_categories = set(config["categories"])
+
+            if name == "three_model_scm_comparison.csv":
+
+                expected_categories.add("OVERALL")
+
+            require(
+                set(contract["category_counts"])
+                == expected_categories,
+                f"Configuration category contract mismatch: {name}"
+            )
+
+    return True
+
+
 def validate_pipeline_preflight(root, scripts, contracts):
 
     root = Path(root)
@@ -1225,6 +1323,8 @@ def validate_pipeline_preflight(root, scripts, contracts):
         set(names) == expected,
         "Pipeline output contract coverage is incomplete."
     )
+
+    validate_configuration_contracts(root, contracts)
 
     return validate_raw_datasets(root, contracts)
 

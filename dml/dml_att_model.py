@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 from pathlib import Path
 
 import numpy as np
@@ -23,8 +29,8 @@ RESULT_FILE = OUTPUT_DIR / "dml_att_results.csv"
 
 DIAGNOSTIC_FILE = OUTPUT_DIR / "dml_att_diagnostics.csv"
 
-N_SPLITS = 5
-RANDOM_SEED = 42
+N_SPLITS = cfg.DML["cross_fitting_folds"]
+RANDOM_SEED = cfg.DML["random_seed"]
 
 PROPENSITY_LOWER = 0.01
 PROPENSITY_UPPER = 0.99
@@ -76,7 +82,7 @@ def load_data():
     )
 
     require(
-        len(data) == 100,
+        len(data) == cfg.DATASET["number_of_products"],
         "Expected 100 products."
     )
 
@@ -96,7 +102,7 @@ def load_data():
     )
 
     require(
-        data["treatment"].sum() == 20,
+        data["treatment"].sum() == cfg.TREATMENT["total_treated_products"],
         "Expected 20 treated products."
     )
 
@@ -115,12 +121,12 @@ def load_data():
     )
 
     require(
-        data["pre_observations"].eq(239).all(),
+        data["pre_observations"].eq(cfg.PRE_END_DAY).all(),
         "Incorrect pre-treatment observation counts."
     )
 
     require(
-        data["post_observations"].eq(126).all(),
+        data["post_observations"].eq(cfg.POST_DAYS).all(),
         "Incorrect post-treatment observation counts."
     )
 
@@ -167,7 +173,7 @@ def create_outcome_model():
 
     return Pipeline([
         ("preprocessor", create_preprocessor()),
-        ("regressor", Ridge(alpha=10.0))
+        ("regressor", Ridge(alpha=cfg.DML["models"]["att"]["Ridge"]["alpha"]))
     ])
 
 
@@ -178,9 +184,9 @@ def create_propensity_model():
         (
             "classifier",
             LogisticRegression(
-                C=0.1,
-                max_iter=5000,
-                class_weight=None
+                C=cfg.DML["models"]["att"]["LogisticRegression"]["C"],
+                max_iter=cfg.DML["models"]["att"]["LogisticRegression"]["max_iter"],
+                class_weight=cfg.DML["models"]["att"]["LogisticRegression"]["class_weight"]
             )
         )
     ])

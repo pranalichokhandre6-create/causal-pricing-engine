@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 
 from pathlib import Path
 
@@ -15,10 +21,12 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 OUTPUT_PATH = OUTPUT_DIR / "scm_placebo_in_time.csv"
 
-MARKETPLACE = "Flipkart"
+MARKETPLACE = cfg.MARKETPLACE
 
-FAKE_INTERVENTION_DAY = 180
-ACTUAL_INTERVENTION_DAY = 240
+FAKE_INTERVENTION_DAY = cfg.SCM["placebo_time_intervention_day"]
+ACTUAL_INTERVENTION_DAY = cfg.INTERVENTION_DAY
+
+FAKE_POST_DAYS = cfg.SCM["placebo_time_post_days"]
 
 MIN_DONORS = 3
 
@@ -160,13 +168,13 @@ def run_placebo(panel):
 
         days = combined.index.get_level_values("day_number")
 
-        # Fake pre-period: days 1-179.
-        # Fake post-period: days 180-239.
-        # Actual intervention starts at day 240.
+        # Use the configured placebo evaluation window.
+        # Never include observations from the actual intervention.
         fake_pre = days < FAKE_INTERVENTION_DAY
 
         fake_post = (
             (days >= FAKE_INTERVENTION_DAY)
+            & (days < FAKE_INTERVENTION_DAY + FAKE_POST_DAYS)
             & (days < ACTUAL_INTERVENTION_DAY)
         )
 

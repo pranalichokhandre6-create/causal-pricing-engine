@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 """Shared partially linear DML estimator for main and bootstrap analyses."""
 
 import numpy as np
@@ -14,8 +20,8 @@ from sklearn.model_selection import (
 )
 
 
-N_SPLITS = 5
-RANDOM_SEED = 42
+N_SPLITS = cfg.DML["cross_fitting_folds"]
+RANDOM_SEED = cfg.DML["random_seed"]
 
 NUMERIC_FEATURES = [
     "base_price",
@@ -54,15 +60,15 @@ def create_models():
 
     outcome_model = Pipeline([
         ("preprocessor", clone(preprocessor)),
-        ("regressor", Ridge(alpha=10.0))
+        ("regressor", Ridge(alpha=cfg.DML["models"]["plr"]["Ridge"]["alpha"]))
     ])
 
     propensity_model = Pipeline([
         ("preprocessor", clone(preprocessor)),
         ("classifier", LogisticRegression(
-            C=0.1,
-            max_iter=5000,
-            class_weight=None
+            C=cfg.DML["models"]["plr"]["LogisticRegression"]["C"],
+            max_iter=cfg.DML["models"]["plr"]["LogisticRegression"]["max_iter"],
+            class_weight=cfg.DML["models"]["plr"]["LogisticRegression"]["class_weight"]
         ))
     ])
 

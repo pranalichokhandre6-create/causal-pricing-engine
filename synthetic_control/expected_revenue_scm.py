@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 
 from pathlib import Path
 
@@ -21,8 +27,8 @@ WEIGHTS_PATH = OUTPUT_DIR / "expected_scm_optimized_weights.csv"
 SERIES_PATH = OUTPUT_DIR / "expected_scm_counterfactual_series.csv"
 SUMMARY_PATH = OUTPUT_DIR / "expected_scm_model_summary.csv"
 
-MARKETPLACE = "Flipkart"
-INTERVENTION_DAY = 240
+MARKETPLACE = cfg.MARKETPLACE
+INTERVENTION_DAY = cfg.INTERVENTION_DAY
 PRE_TREATMENT_END = INTERVENTION_DAY - 1
 MIN_DONORS = 3
 

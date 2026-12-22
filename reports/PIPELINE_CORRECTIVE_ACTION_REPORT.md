@@ -14,7 +14,7 @@
 
 **Review Type:** Internal Technical Corrective Action and Validation
 
-**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-09, AUD-12 AND AUD-15 TECHNICALLY RESOLVED
+**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-09, AUD-12, AUD-15, AUD-16 AND AUD-17 TECHNICALLY RESOLVED
 
 ---
 
@@ -373,8 +373,8 @@ The following table records the cumulative corrective action status of all
 | AUD-13 | Baseline treatment-control imbalance | High | OPEN |
 | AUD-14 | Limited propensity score common support | Medium | OPEN |
 | AUD-15 | Individual bootstrap estimates not exported | Medium | RESOLVED |
-| AUD-16 | Hardcoded configuration and intervention parameters | Medium | OPEN |
-| AUD-17 | Some generator outputs saved before validation | Medium | OPEN |
+| AUD-16 | Hardcoded configuration and intervention parameters | Medium | RESOLVED |
+| AUD-17 | Some generator outputs saved before validation | Medium | RESOLVED |
 | AUD-18 | Separate spillover estimation and formal identification | High | OPEN |
 
 ### 8.1 Correction Summary
@@ -382,9 +382,9 @@ The following table records the cumulative corrective action status of all
 | Metric | Result |
 |---|---:|
 | Original audit findings | 18 |
-| Technically resolved findings | 10 |
-| Remaining open findings | 8 |
-| Audit findings resolved | 55.56% |
+| Technically resolved findings | 12 |
+| Remaining open findings | 6 |
+| Audit findings resolved | 66.67% |
 
 This percentage represents the proportion of identified audit
 findings resolved.
@@ -415,8 +415,8 @@ The following areas require further development:
    history retention and run-level provenance where necessary.
 7. Improve covariate balance and overlap diagnostics. Preserve the corrected distinction between absolute and signed percentage differences.
 8. Preserve centralized input and output validation, stage-level result restoration and regression tests. Strengthen concurrency protection and validation coverage as the project develops.
-9. Centralize intervention and model configuration parameters.
-10. Improve generator validation before saving datasets.
+9. Preserve centralized intervention and model configuration within the validated analysis and generator scope. Review validation contracts before changing the research design.
+10. Preserve generator validation before dataset publication and strengthen cross-file transaction and recovery safeguards.
 11. Develop separate spillover causal estimation.
 12. Implement formal causal identification and refutation workflows.
 13. Improve the distinction between expected and realized outcomes.
@@ -3014,5 +3014,223 @@ Historical corrective action evidence remains preserved.
 **Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 
 ---
+## 19. Tenth Corrective Action Cycle: AUD-16 and AUD-17
+
+**Correction date:** 22 December 2026
+
+**Baseline commit:** 6d22053
+
+**Corrective action scope:** Centralized research configuration
+and generator validation before dataset publication.
+
+### 19.1 Original Audit Findings
+
+AUD-16 identified hardcoded intervention and model configuration
+parameters distributed across analysis scripts.
+
+AUD-17 identified generator outputs being published before final
+dataset validation.
+
+The two findings were addressed together while preserving the
+existing research design and numerical results.
+
+### 19.2 Centralized Configuration Implementation
+
+The existing data_generation/generation_config.json was extended
+with analysis and simulation configuration parameters.
+
+The new project_config.py module provides shared configuration
+loading, validation and derived research-design values.
+
+The automated analysis scripts and data generators use the shared
+configuration for the migrated parameters.
+
+The current default research configuration is preserved.
+
+### 19.3 Preserved Research Design
+
+| Parameter | Value |
+|---|---|
+| Products | 100 |
+| Marketplaces | 4 |
+| Simulation days | 365 |
+| Treated products | 20 |
+| Control products | 80 |
+| Treatment marketplace | Flipkart |
+| Actual intervention day | 240 |
+| Pre-treatment days | 239 |
+| Post-treatment days | 126 |
+| DML random seed | 42 |
+| DML cross-fitting folds | 5 |
+| Bootstrap iterations | 300 |
+| Placebo-in-space iterations | 500 per category |
+| Placebo-in-time intervention day | 180 |
+| Placebo evaluation window | 60 days |
+| Robustness intervention days | 230, 240, 250 |
+
+### 19.4 Configuration and Contract Consistency
+
+The centralized configuration is validated against the existing
+pipeline validation contracts.
+
+Incompatible research-design settings are rejected rather than
+silently producing outputs inconsistent with the declared contracts.
+
+Changes to the research design may require corresponding updates
+to the versioned validation contracts.
+
+### 19.5 Generator Publication Safeguards
+
+The new generator_validation.py module provides validation and
+publication safeguards for generated datasets.
+
+Generated data is checked before publication.
+
+Serialized dataset validation is performed using staged outputs.
+
+The daily marketplace panel and ground-truth files are published
+with backup and rollback safeguards.
+
+Previously validated outputs are protected in the tested failure
+scenarios.
+
+The products dataset is published separately from the panel and
+ground-truth pair.
+
+### 19.6 Controlled Regression Testing
+
+| Test suite | Result |
+|---|---|
+| Existing pipeline validation tests | 24/24 PASS |
+| Configuration and generator tests | 17/17 PASS |
+| Total automated regression tests | 41/41 PASS |
+| Additional placebo-window tests | 3/3 PASS |
+| Invalid configuration rejection | PASS |
+| Invalid generated data rejection | PASS |
+| Multi-file publication rollback test | PASS |
+
+The placebo evaluation window is connected to the centralized
+configuration and excludes observations from the actual
+intervention period.
+
+### 19.7 Clean Dataset Regeneration
+
+All three raw datasets were regenerated in an isolated
+temporary environment.
+
+| Dataset | Observations | Validation |
+|---|---:|---|
+| products.csv | 100 | BYTE IDENTICAL |
+| daily_marketplace_panel.csv | 146000 | BYTE IDENTICAL |
+| ground_truth_effects.csv | 146000 | BYTE IDENTICAL |
+
+Dataset regeneration time: 12.99 seconds.
+
+The original raw datasets were preserved.
+
+### 19.8 Full Pipeline Integration
+
+| Validation component | Result |
+|---|---|
+| Raw dataset preflight | PASS |
+| Analysis stages | 18/18 successful |
+| Failed analysis stages | 0 |
+| Validated output artifacts | 30/30 |
+| Pipeline exit code | 0 |
+| Pipeline execution time | 116.04 seconds |
+
+The existing automated analysis stage order was preserved.
+
+### 19.9 Numerical Output Reproducibility
+
+| Validation component | Result |
+|---|---|
+| Processed CSV files validated | 28/28 |
+| Byte-identical CSV files | 21 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally changed numerical results | 0 |
+| Individual bootstrap estimates | 600/600 preserved |
+| Bootstrap JSON stable fields | PASS |
+| Propensity overlap visualization | BYTE IDENTICAL |
+| EDA tables preserved | 26/26 |
+| EDA figures preserved | 22/22 |
+| EDA report preserved | PASS |
+
+Numerical equivalence was assessed using relative tolerance 1e-9
+and absolute tolerance 1e-6.
+
+Execution timestamps were excluded from the stable bootstrap
+JSON field comparison.
+
+### 19.10 Dashboard Compatibility and File Transfer
+
+| Validation component | Result |
+|---|---|
+| Dashboard smoke test | PASS |
+| Required DML sections | 6/6 |
+| ATT metrics preserved | 5/5 |
+| Dashboard runtime exceptions | 0 |
+| Existing modified implementation files | 21/21 |
+| New implementation files | 3/3 |
+| Validated file transfer | 24/24 |
+| Post-transfer regression tests | 41/41 PASS |
+| Unexpected changes | 0 |
+
+Regenerated processed artifacts were not transferred to the
+main repository because the existing numerical results were
+preserved.
+
+### 19.11 Remaining Technical Limitations
+
+Configuration centralization covers the migrated parameters
+within the automated analysis pipeline and data generators.
+
+EDA and dashboard configuration migration is outside this
+corrective cycle. Some internal algorithm settings remain
+implementation-specific.
+
+Arbitrary configuration changes are not guaranteed to be
+compatible with the existing research design and validation
+contracts.
+
+Generator publication safeguards do not establish a complete
+three-file transactional guarantee across the products,
+panel and ground-truth datasets.
+
+Concurrent execution, abrupt process termination and all
+possible rollback failures have not been comprehensively
+validated.
+
+### 19.12 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Technically resolved findings | 12 |
+| Remaining open findings | 6 |
+| Proportion of audit findings resolved | 66.67% |
+
+Resolved findings:
+
+AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08,
+AUD-09, AUD-12, AUD-15, AUD-16 and AUD-17.
+
+Remaining findings:
+
+AUD-06, AUD-10, AUD-11, AUD-13, AUD-14 and AUD-18.
+
+The audit correction percentage measures progress against the
+original audit findings. It does not establish overall project
+completion or causal identification validity.
+
+**AUD-16 Status:** TECHNICALLY RESOLVED WITHIN DOCUMENTED SCOPE
+
+**AUD-17 Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+**Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND
+METHODOLOGICAL LIMITATIONS
+
+---
 
 **End of Report**
+

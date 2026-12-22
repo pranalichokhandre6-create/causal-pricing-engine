@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+from generator_validation import publish_products
+
 
 import csv
 import json
@@ -41,8 +47,7 @@ def weighted_sample_without_replacement(items, weights, count, rng):
 
 def main():
     # Load configuration
-    with open(CONFIG_PATH, "r", encoding="utf-8") as file:
-        config = json.load(file)
+    config = cfg.load_config(ROOT_DIR)
 
     rng = random.Random(config["random_seed"])
 
@@ -158,10 +163,12 @@ def main():
         "treated_in_flipkart"
     ]
 
-    with open(OUTPUT_PATH, "w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(products)
+    publish_products(
+        ROOT_DIR,
+        config,
+        products,
+        fieldnames
+    )
 
     # Print summary
     treated_count = sum(

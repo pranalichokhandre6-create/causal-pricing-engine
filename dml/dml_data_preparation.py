@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 
 from pathlib import Path
 
@@ -35,7 +41,7 @@ print("Total rows:", len(df))
 # 3. FILTER FLIPKART
 # --------------------------------------------------
 
-df = df[df["marketplace"] == "Flipkart"].copy()
+df = df[df["marketplace"] == cfg.MARKETPLACE].copy()
 
 print("Flipkart observations:", len(df))
 
@@ -44,8 +50,8 @@ print("Flipkart observations:", len(df))
 # 4. DIVIDE PRE-TREATMENT AND POST-TREATMENT
 # --------------------------------------------------
 
-PRE_END_DAY = 239
-POST_START_DAY = 240
+PRE_END_DAY = cfg.PRE_END_DAY
+POST_START_DAY = cfg.INTERVENTION_DAY
 
 pre_data = df[df["day_number"] <= PRE_END_DAY].copy()
 
@@ -156,9 +162,9 @@ print(dml_data.isnull().sum())
 
 print("\nDuplicate product IDs:", dml_data["product_id"].duplicated().sum())
 
-assert len(dml_data) == 100, "Expected exactly 100 products."
+assert len(dml_data) == cfg.DATASET["number_of_products"], "Expected exactly 100 products."
 
-assert dml_data["treatment"].sum() == 20, (
+assert dml_data["treatment"].sum() == cfg.TREATMENT["total_treated_products"], (
     "Expected exactly 20 treated products."
 )
 

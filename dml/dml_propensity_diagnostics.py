@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 
 from pathlib import Path
 
@@ -79,8 +85,8 @@ preprocessor = ColumnTransformer([
 model = Pipeline([
     ("preprocessor", preprocessor),
     ("classifier", LogisticRegression(
-        C=0.1,
-        max_iter=5000
+        C=cfg.DML["models"]["propensity_diagnostics"]["LogisticRegression"]["C"],
+        max_iter=cfg.DML["models"]["propensity_diagnostics"]["LogisticRegression"]["max_iter"]
     ))
 ])
 

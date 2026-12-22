@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 
 import pandas as pd
 import numpy as np
@@ -7,8 +13,8 @@ panel = pd.read_csv("data/raw/daily_marketplace_panel.csv")
 
 # Select Flipkart pre-treatment observations
 df = panel[
-    (panel["marketplace"] == "Flipkart") &
-    (panel["day_number"] <= 239)
+    (panel["marketplace"] == cfg.MARKETPLACE) &
+    (panel["day_number"] <= cfg.PRE_END_DAY)
 ].copy()
 
 # Daily average outcomes per product group

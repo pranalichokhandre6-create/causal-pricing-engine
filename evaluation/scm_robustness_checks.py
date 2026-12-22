@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 
 from pathlib import Path
 
@@ -16,13 +22,13 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 OUTPUT_PATH = OUTPUT_DIR / "scm_robustness_results.csv"
 
-MARKETPLACE = "Flipkart"
+MARKETPLACE = cfg.MARKETPLACE
 
 # Original intervention starts on Day 240.
-ORIGINAL_INTERVENTION_DAY = 240
+ORIGINAL_INTERVENTION_DAY = cfg.INTERVENTION_DAY
 
 # Alternative training cutoffs and evaluation windows for sensitivity analysis.
-INTERVENTION_DAYS = [230, 240, 250]
+INTERVENTION_DAYS = cfg.SCM["robustness_intervention_days"]
 
 # Test both revenue and units sold.
 OUTCOMES = ["revenue", "units_sold"]

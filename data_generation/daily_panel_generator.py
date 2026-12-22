@@ -1,3 +1,12 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+from generator_validation import (
+    validate_product_file,
+    publish_panel_and_truth
+)
+
 
 import json
 from pathlib import Path
@@ -16,10 +25,9 @@ CONFIG_PATH = ROOT / "data_generation" / "generation_config.json"
 PRODUCTS_PATH = ROOT / "data" / "raw" / "products.csv"
 OUTPUT_DIR = ROOT / "data" / "raw"
 
-with open(CONFIG_PATH, "r", encoding="utf-8") as file:
-    config = json.load(file)
+config = cfg.load_config(ROOT)
 
-products = pd.read_csv(PRODUCTS_PATH)
+products = validate_product_file(ROOT, config)
 
 rng = np.random.default_rng(config["random_seed"])
 
@@ -41,20 +49,10 @@ spillover_reduction = spillover_config["demand_reduction_pct"] / 100
 elasticity = product_config["price_elasticity"]
 
 # Simulated marketplace price differences
-marketplace_price_factor = {
-    "Amazon India": 1.03,
-    "Flipkart": 0.98,
-    "Meesho": 0.90,
-    "Myntra": 1.08
-}
+marketplace_price_factor = cfg.SIMULATION["marketplace_price_factors"]
 
 # Simulated marketplace baseline demand differences
-marketplace_demand_factor = {
-    "Amazon India": 1.00,
-    "Flipkart": 1.05,
-    "Meesho": 0.95,
-    "Myntra": 0.90
-}
+marketplace_demand_factor = cfg.SIMULATION["marketplace_demand_factors"]
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -94,14 +92,7 @@ panel_records = []
 ground_truth_records = []
 
 # Simulated festival calendar for the experiment
-festival_dates = {
-    "2025-01-14",
-    "2025-03-14",
-    "2025-08-15",
-    "2025-10-20",
-    "2025-10-21",
-    "2025-11-01"
-}
+festival_dates = set(cfg.SIMULATION["festival_dates"])
 
 promotion_effect = demand_config["promotion_effect"]
 festival_effect = demand_config["festival_effect"]
@@ -124,7 +115,7 @@ for _, product in products.iterrows():
         price_factor = marketplace_price_factor[marketplace]
         demand_factor = marketplace_demand_factor[marketplace]
 
-        target_inventory = max(50, int(base_demand * 3))
+        target_inventory = max(cfg.SIMULATION["minimum_target_inventory"], int(base_demand * cfg.SIMULATION["target_inventory_multiplier"]))
         current_inventory = target_inventory
 
         inventory_key = (product_id, marketplace)
@@ -149,7 +140,7 @@ for _, product in products.iterrows():
             )
 
             # Daily price variation
-            daily_price_noise = rng.normal(1.0, 0.02)
+            daily_price_noise = rng.normal(cfg.SIMULATION["price_noise_mean"], cfg.SIMULATION["price_noise_standard_deviation"])
 
             untreated_price = (
                 base_price * price_factor * daily_price_noise
@@ -161,17 +152,17 @@ for _, product in products.iterrows():
                 selling_price *= (1 - price_reduction)
 
             # Simulated promotions and seasonal factors
-            promotion = int(rng.random() < 0.10)
+            promotion = int(rng.random() < cfg.SIMULATION["promotion_probability"])
             festival = int(date.strftime("%Y-%m-%d") in festival_dates)
 
             seasonal_factor = (
-                1.0 + 0.15 * np.sin(
-                    2 * np.pi * (date.dayofyear / 365)
+                1.0 + cfg.SIMULATION["seasonal_amplitude"] * np.sin(
+                    2 * np.pi * (date.dayofyear / cfg.SIMULATION["seasonal_cycle_days"])
                 )
             )
 
             weekday_factor = (
-                1.08 if date.dayofweek >= 5 else 1.0
+                cfg.SIMULATION["weekend_demand_multiplier"] if date.dayofweek >= 5 else 1.0
             )
 
             # Expected demand without intervention
@@ -201,11 +192,11 @@ for _, product in products.iterrows():
                 expected_demand_actual *= (1 - spillover_reduction)
 
             expected_demand_actual = max(
-                0.01, expected_demand_actual
+                cfg.SIMULATION["minimum_expected_demand"], expected_demand_actual
             )
 
             expected_demand_no_intervention = max(
-                0.01, expected_demand_no_intervention
+                cfg.SIMULATION["minimum_expected_demand"], expected_demand_no_intervention
             )
 
             # Generate actual daily demand
@@ -309,8 +300,7 @@ panel["competitor_avg_price"] = (
 panel_file = OUTPUT_DIR / config["output"]["panel_file"]
 ground_truth_file = OUTPUT_DIR / config["output"]["ground_truth_file"]
 
-panel.to_csv(panel_file, index=False)
-ground_truth.to_csv(ground_truth_file, index=False)
+# Final publication occurs only after validation.
 
 
 # --------------------------------------------------
@@ -332,6 +322,13 @@ if panel.duplicated(
     subset=["date", "product_id", "marketplace"]
 ).any():
     raise ValueError("Duplicate product-marketplace-date records found.")
+
+panel_file, ground_truth_file = publish_panel_and_truth(
+    ROOT,
+    config,
+    panel,
+    ground_truth
+)
 
 print("\nDaily panel generation completed successfully!")
 print("Total observations:", len(panel))

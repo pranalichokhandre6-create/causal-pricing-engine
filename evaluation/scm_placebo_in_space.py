@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 
 from pathlib import Path
 import json
@@ -32,12 +38,12 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_PATH = OUTPUT_DIR / "scm_placebo_in_space.csv"
 SUMMARY_PATH = OUTPUT_DIR / "scm_placebo_in_space_summary.csv"
 
-MARKETPLACE = "Flipkart"
+MARKETPLACE = cfg.MARKETPLACE
 
-INTERVENTION_DAY = 240
+INTERVENTION_DAY = cfg.INTERVENTION_DAY
 PLACEBO_GROUP_SIZE = 4
-N_PLACEBO_RUNS = 500
-RANDOM_SEED = 314159
+N_PLACEBO_RUNS = cfg.SCM["placebo_space_iterations"]
+RANDOM_SEED = cfg.SCM["placebo_space_random_seed"]
 
 
 def load_data():

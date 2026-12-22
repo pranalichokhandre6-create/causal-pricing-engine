@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 
 from pathlib import Path
 
@@ -92,14 +98,14 @@ preprocessor = ColumnTransformer([
 
 outcome_model = Pipeline([
     ("preprocessor", clone(preprocessor)),
-    ("regressor", Ridge(alpha=10.0))
+    ("regressor", Ridge(alpha=cfg.DML["models"]["common_support"]["Ridge"]["alpha"]))
 ])
 
 propensity_model = Pipeline([
     ("preprocessor", clone(preprocessor)),
     ("classifier", LogisticRegression(
-        C=0.1,
-        max_iter=5000
+        C=cfg.DML["models"]["common_support"]["LogisticRegression"]["C"],
+        max_iter=cfg.DML["models"]["common_support"]["LogisticRegression"]["max_iter"]
     ))
 ])
 
@@ -117,9 +123,9 @@ def estimate_effect(data, outcome_name):
     y = data[outcome_name].to_numpy()
 
     cv = StratifiedKFold(
-        n_splits=5,
+        n_splits=cfg.DML["cross_fitting_folds"],
         shuffle=True,
-        random_state=42
+        random_state=cfg.DML["random_seed"]
     )
 
     predicted_y = np.zeros(len(data))

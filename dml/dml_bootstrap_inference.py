@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 """Validated product-level bootstrap inference for the PLR estimator."""
 
 from pathlib import Path
@@ -55,7 +61,7 @@ INDIVIDUAL_COLUMNS = [
     "status"
 ]
 
-N_BOOTSTRAPS = 300
+N_BOOTSTRAPS = cfg.DML["bootstrap_iterations"]
 
 RESULT_COLUMNS = [
     "outcome",

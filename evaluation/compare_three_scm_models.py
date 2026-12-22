@@ -1,3 +1,9 @@
+from pathlib import Path as _ConfigPath
+import sys as _config_sys
+_config_sys.path.insert(0, str(_ConfigPath(__file__).resolve().parents[1]))
+import project_config as cfg
+
+
 
 from pathlib import Path
 
@@ -91,13 +97,13 @@ ground_truth["date"] = pd.to_datetime(ground_truth["date"])
 # --------------------------------------------------
 
 treated_panel = panel[
-    (panel["marketplace"] == "Flipkart")
+    (panel["marketplace"] == cfg.MARKETPLACE)
     & (panel["treatment_group"] == "treated")
     & (panel["post_treatment"] == 1)
 ].copy()
 
 gt = ground_truth[
-    (ground_truth["marketplace"] == "Flipkart")
+    (ground_truth["marketplace"] == cfg.MARKETPLACE)
     & (ground_truth["effect_type"] == "direct_effect")
 ].copy()
 
@@ -141,7 +147,7 @@ original_daily = original_post[
 # --------------------------------------------------
 
 panel_all = panel[
-    (panel["marketplace"] == "Flipkart")
+    (panel["marketplace"] == cfg.MARKETPLACE)
     & (panel["post_treatment"] == 1)
 ].copy()
 

@@ -261,10 +261,13 @@ causal-pricing-engine/
 │   └── scm_weight_optimization.py
 │
 ├── main.py
+├── project_config.py
+├── generator_validation.py
 ├── pipeline_validation.py
 ├── validation_contracts.json
 ├── tests/
-│   └── test_pipeline_validation.py
+│   ├── test_pipeline_validation.py
+│   └── test_config_generator.py
 ├── run_analysis_pipeline.py
 ├── requirements.txt
 ├── README.md
@@ -1130,7 +1133,7 @@ overall project completion or causal research validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete implementation and validation evidence.
 
-### Latest Pipeline Validation
+### Ninth Corrective Action Validation
 
 The ninth corrective action cycle addressed AUD-12
 on 22 December 2026.
@@ -1239,6 +1242,64 @@ and execution safety, not independent causal validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for full implementation and validation evidence.
 
+### Latest Pipeline Validation
+
+The tenth corrective action cycle addressed AUD-16 and AUD-17
+on 22 December 2026.
+
+Research configuration was centralized for the migrated analysis
+and generator parameters. Dataset validation before publication
+was strengthened using staged output validation and rollback
+safeguards.
+
+#### Configuration and Generator Validation Files
+
+- `data_generation/generation_config.json`
+- `project_config.py`
+- `generator_validation.py`
+- `pipeline_validation.py`
+- `tests/test_config_generator.py`
+
+#### Latest Technical Validation Results
+
+| Validation component | Result |
+|---|---|
+| Existing pipeline regression tests | 24/24 PASS |
+| Configuration and generator tests | 17/17 PASS |
+| Total automated regression tests | 41/41 PASS |
+| Additional placebo-window tests | 3/3 PASS |
+| Regenerated raw datasets | 3/3 byte identical |
+| Automated analysis stages | 18/18 successful |
+| Validated output artifacts | 30/30 |
+| Processed CSV validation | 28/28 |
+| Byte-identical CSV files | 21 |
+| Numerically equivalent CSV files | 7 |
+| Bootstrap individual records | 600/600 preserved |
+| EDA tables preserved | 26/26 |
+| EDA figures preserved | 22/22 |
+| Dashboard compatibility | PASS |
+| Pipeline execution time | 116.04 seconds |
+| Pipeline exit code | 0 |
+| Technically resolved audit findings | 12/18 |
+| Remaining audit findings | 6 |
+| Audit correction progress | 66.67% |
+
+The original numerical outputs and research design were preserved.
+
+Configuration changes must remain compatible with the versioned
+validation contracts. EDA and dashboard configuration migration
+is outside the current corrective scope.
+
+Generator publication safeguards protect existing outputs in
+the tested scenarios but do not provide a complete three-file
+transactional guarantee.
+
+The correction percentage does not represent overall project
+completion or established causal research validity.
+
+Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for the complete validation evidence.
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -1278,7 +1339,9 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - Dashboard communication of failed or stale bootstrap execution results remains a future enhancement.
 - The absolute-difference reporting inconsistency in PLR common-support sensitivity analysis has been corrected and validated (AUD-09).
 - Centralized input and output validation, pipeline preflight checks and failed-stage output restoration have been implemented and validated (AUD-12).
-- Corrective implementation or methodological assessment of the remaining 8 pipeline audit findings is pending.
+- Centralized configuration for the migrated analysis and generator parameters has been implemented and validated (AUD-16).
+- Generator validation before dataset publication and tested rollback safeguards have been implemented and validated (AUD-17).
+- Corrective implementation or methodological assessment of the remaining 6 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 
