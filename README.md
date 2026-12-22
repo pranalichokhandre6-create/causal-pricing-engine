@@ -934,7 +934,7 @@ overall project completion or causal research validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete implementation and validation evidence.
 
-### Latest Pipeline Validation
+### Seventh Corrective Action Validation
 
 The seventh corrective action cycle addressed AUD-15 on
 22 December 2026.
@@ -1046,6 +1046,86 @@ completion percentage or a demonstration of causal validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for the complete implementation and validation evidence.
 
+### Latest Pipeline Validation
+
+The eighth corrective action cycle addressed AUD-09
+on 22 December 2026.
+
+The PLR common-support sensitivity analysis now
+correctly distinguishes absolute effect differences
+from signed percentage differences.
+
+#### Corrected Common-Support Sensitivity Results
+
+| Outcome | Full-sample PLR | Common-support PLR | Absolute difference | Signed percentage difference |
+|---|---:|---:|---:|---:|
+| Revenue change | 33289.635950 | 33334.948934 | 45.312984 | +0.136117% |
+| Units sold change | 24.322370 | 24.124986 | 0.197384 | -0.811533% |
+
+The previous absolute difference of -0.197384 for
+units sold was corrected to 0.197384.
+
+The negative percentage difference is preserved
+because the common-support estimate remains lower
+than the full-sample estimate.
+
+The correction does not modify the underlying
+PLR estimator or common-support sample selection.
+
+#### Technical Validation Results
+
+| Validation component | Result |
+|---|---|
+| Controlled calculation tests | 6/6 passed |
+| Targeted execution time | 3.61 seconds |
+| Targeted integration test | PASS |
+| Automated analysis scripts | 18/18 successful |
+| Full pipeline execution time | 170.98 seconds |
+| Pipeline exit code | 0 |
+| Total processed CSV files validated | 28/28 |
+| Byte-identical CSV files | 20 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally corrected CSV files | 1 |
+| Intentionally corrected numerical cells | 1 |
+| Bootstrap individual estimates preserved | 600/600 |
+| Bootstrap JSON stable fields | PASS |
+| ATT outputs unchanged | 2/2 |
+| Raw datasets unchanged | 3/3 |
+| Propensity overlap visualization | Byte identical |
+| Dashboard smoke test | PASS |
+| Dashboard runtime exceptions | 0 |
+| Unexpected differences under applied checks | 0 |
+| Technically resolved audit findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-09, AUD-15 |
+| Remaining audit findings | 9 |
+| Audit correction progress | 50.00% |
+
+Validation was conducted in an isolated Git worktree
+based on commit 38896ef.
+
+Numerical comparisons used relative tolerance 1e-9
+and absolute tolerance 1e-6.
+
+The automated pipeline retains 18 executed analysis
+scripts, 28 processed CSV files and one bootstrap
+JSON execution report.
+
+Only the validated common-support analysis script
+and corrected results CSV were transferred
+to the main repository.
+
+The existing dashboard correctly displays the
+corrected absolute difference without source changes.
+
+The correction does not resolve limited propensity
+overlap, residual covariate imbalance or broader
+causal identification limitations.
+
+The audit correction percentage does not represent
+overall project completion or causal research validity.
+
+Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for complete implementation and validation evidence.
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -1083,7 +1163,8 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - Individual PLR bootstrap estimate export and independent summary reconstruction have been implemented and validated (AUD-15).
 - ATT-specific bootstrap inference and complete run-history retention remain future work.
 - Dashboard communication of failed or stale bootstrap execution results remains a future enhancement.
-- Corrective implementation or methodological assessment of the remaining 10 pipeline audit findings is pending.
+- The absolute-difference reporting inconsistency in PLR common-support sensitivity analysis has been corrected and validated (AUD-09).
+- Corrective implementation or methodological assessment of the remaining 9 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 

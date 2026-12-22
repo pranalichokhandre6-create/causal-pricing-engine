@@ -616,3 +616,49 @@ Refer to:
 
 - [DML Analysis Report](DML_ANALYSIS_REPORT.md)
 - [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+
+## Corrective Action Update: Common-Support Difference Reporting (AUD-09)
+
+On 22 December 2026, the PLR common-support
+sensitivity analysis was corrected to store
+non-negative absolute differences.
+
+Signed percentage differences remain unchanged.
+
+| Outcome | Previous absolute difference | Corrected absolute difference | Signed percentage difference |
+|---|---:|---:|---:|
+| Revenue change | 45.312984 | 45.312984 | +0.136117% |
+| Units sold change | -0.197384 | 0.197384 | -0.811533% |
+
+The correction preserves the full-sample and
+common-support PLR estimates.
+
+SCM estimates, ATT-specific estimates, bootstrap
+distribution summaries and individual bootstrap
+estimates were also preserved.
+
+### Validation Results
+
+| Validation component | Result |
+|---|---|
+| Controlled calculation tests | 6/6 |
+| Full pipeline execution | 18/18 |
+| Processed CSV validation | 28/28 |
+| Intentionally corrected numerical cells | 1 |
+| ATT output preservation | PASS |
+| Individual bootstrap estimates preserved | 600/600 |
+| Dashboard compatibility | PASS |
+
+AUD-09 is technically resolved.
+
+The corrected sensitivity comparisons do not
+establish that PLR, ATT or SCM estimates target
+identical causal parameters.
+
+Limited overlap, residual covariate imbalance
+and broader causal identification concerns remain open.
+
+Refer to:
+
+- [DML Analysis Report](DML_ANALYSIS_REPORT.md)
+- [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)

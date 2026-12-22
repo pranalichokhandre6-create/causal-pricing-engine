@@ -14,7 +14,7 @@
 
 **Review Type:** Internal Technical Corrective Action and Validation
 
-**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08 AND AUD-15 TECHNICALLY RESOLVED
+**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-09 AND AUD-15 TECHNICALLY RESOLVED
 
 ---
 
@@ -366,7 +366,7 @@ The following table records the cumulative corrective action status of all
 | AUD-06 | Expected SCM depends on generator information | High | OPEN |
 | AUD-07 | Main DML and bootstrap cross-fitting differ | Medium | RESOLVED |
 | AUD-08 | Bootstrap exceptions insufficiently logged and validated | High | RESOLVED |
-| AUD-09 | Absolute difference column stores signed differences | Low | OPEN |
+| AUD-09 | Absolute difference column stores signed differences | Low | RESOLVED |
 | AUD-10 | Noticeable placebo-in-time gaps | Medium | OPEN |
 | AUD-11 | Expected ground truth differs from realized revenue | High | OPEN |
 | AUD-12 | Input and output validation safeguards | Medium | OPEN |
@@ -382,9 +382,9 @@ The following table records the cumulative corrective action status of all
 | Metric | Result |
 |---|---:|
 | Original audit findings | 18 |
-| Technically resolved findings | 8 |
-| Remaining open findings | 10 |
-| Audit findings resolved | 44.44% |
+| Technically resolved findings | 9 |
+| Remaining open findings | 9 |
+| Audit findings resolved | 50.00% |
 
 This percentage represents the proportion of identified audit
 findings resolved.
@@ -413,7 +413,7 @@ The following areas require further development:
 6. Preserve the validated individual bootstrap estimate export
    and independent summary reconstruction. Improve execution
    history retention and run-level provenance where necessary.
-7. Improve covariate balance and overlap diagnostics.
+7. Improve covariate balance and overlap diagnostics. Preserve the corrected distinction between absolute and signed percentage differences.
 8. Strengthen input and output validation.
 9. Centralize intervention and model configuration parameters.
 10. Improve generator validation before saving datasets.
@@ -2496,6 +2496,224 @@ Previous corrective action cycles and original audit
 reports remain preserved as historical evidence.
 
 **AUD-15 Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+**Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
+
+---
+
+## 17. Eighth Corrective Action Cycle: AUD-09
+
+**Correction and validation date:** 22 December 2026
+
+**Pre-correction baseline commit:** 38896ef
+
+**Audit priority:** Low
+
+**Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+### 17.1 Original Audit Finding
+
+The PLR common-support sensitivity analysis stored
+signed effect differences in the column named
+absolute_difference.
+
+This produced a negative absolute difference for
+the units sold outcome.
+
+### 17.2 Corrective Implementation
+
+The correction was implemented in
+`dml/dml_common_support_analysis.py`.
+
+The revised calculations are:
+
+- Signed difference = common-support effect minus full-sample effect.
+- Absolute difference = absolute value of signed difference.
+- Percentage difference = signed difference divided by the absolute
+  full-sample effect, multiplied by 100.
+
+The existing denominator threshold of 1e-10 is preserved.
+Zero and near-zero denominators produce an undefined
+percentage represented by NaN.
+
+Both signed and absolute differences are printed
+in the script console output.
+
+### 17.3 Preserved Estimation Framework
+
+The correction does not change nuisance models,
+propensity scores, cross-fitting, treatment assignment,
+common-support selection, PLR estimates, ATT estimates
+or bootstrap inference.
+
+The seven-column output schema is preserved.
+
+### 17.4 Controlled Validation
+
+| Test scenario | Result |
+|---|---|
+| Positive difference | PASS |
+| Negative difference | PASS |
+| Zero difference | PASS |
+| Negative baseline | PASS |
+| Zero baseline | PASS |
+| Near-zero baseline | PASS |
+
+Controlled tests passed: 6/6.
+
+The tests executed calculation statements extracted
+from the corrected source without modifying analysis outputs.
+
+### 17.5 Targeted Integration Validation
+
+| Validation component | Result |
+|---|---|
+| Input integrity | PASS |
+| Process exit code | 0 |
+| Execution time | 3.61 seconds |
+| Output shape | 2 rows, 7 columns |
+| Missing values | 0 |
+| Duplicate outcomes | 0 |
+| Absolute difference validation | 2/2 |
+| Signed percentage validation | PASS |
+| Main PLR baseline consistency | 2/2 |
+| Related outputs preserved | 8/8 |
+| Intentionally corrected cells | 1 |
+
+### 17.6 Corrected Common-Support Results
+
+| Outcome | Full-sample PLR | Common-support PLR | Absolute difference | Signed percentage difference |
+|---|---:|---:|---:|---:|
+| Revenue change | 33289.635950 | 33334.948934 | 45.312984 | +0.136117% |
+| Units sold change | 24.322370 | 24.124986 | 0.197384 | -0.811533% |
+
+The full sample contains 100 products.
+The common-support sample contains 68 products,
+including 16 treated and 52 control products.
+
+### 17.7 Numerical Correction Scope
+
+| Outcome | Previous absolute difference | Corrected absolute difference |
+|---|---:|---:|
+| Revenue change | 45.312984 | 45.312984 |
+| Units sold change | -0.197384 | 0.197384 |
+
+Exactly one numerical cell was corrected.
+The remaining six columns were preserved.
+
+### 17.8 Full Pipeline Integration
+
+| Validation component | Result |
+|---|---:|
+| Total scripts | 18 |
+| Successful scripts | 18 |
+| Failed scripts | 0 |
+| Exit code | 0 |
+| Execution time in seconds | 170.98 |
+
+Targeted and full pipeline common-support outputs
+were byte identical.
+
+### 17.9 Complete Output Reproducibility
+
+| Validation component | Result |
+|---|---|
+| Total processed CSV files validated | 28/28 |
+| Byte-identical CSV files | 20 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally corrected CSV files | 1 |
+| Intentionally corrected cells | 1 |
+| Bootstrap individual estimates preserved | 600/600 |
+| Bootstrap JSON stable fields | PASS |
+| ATT outputs preserved | 2/2 |
+| Raw datasets unchanged | 3/3 |
+| Propensity overlap visualization | Byte identical |
+| Unexpected differences under applied checks | 0 |
+
+Numerical comparisons used relative tolerance 1e-9
+and absolute tolerance 1e-6.
+
+Bootstrap execution timestamps changed as expected,
+while stable JSON fields were preserved.
+
+### 17.10 Dashboard Compatibility
+
+| Validation component | Result |
+|---|---|
+| Initial execution | PASS |
+| DML navigation | PASS |
+| Required DML sections | 6/6 |
+| ATT metrics preserved | 5/5 |
+| Corrected common-support table | PASS |
+| Signed percentage display | PASS |
+| Plotly charts | 6 |
+| Dataframes | 5 |
+| Runtime exceptions | 0 |
+| Streamlit errors | 0 |
+
+The corrected absolute difference and preserved
+signed percentage were verified directly in the
+dashboard table using Streamlit application testing.
+
+Existing deprecation warnings remain outside
+the scope of this correction.
+
+No dashboard source-code changes were required.
+
+### 17.11 Validated File Transfer
+
+Only the following files were transferred
+from the isolated review worktree:
+
+- `dml/dml_common_support_analysis.py`
+- `data/processed/dml_common_support_results.csv`
+
+Both transfers were verified as byte identical.
+
+Regenerated SCM outputs and bootstrap execution
+metadata were not transferred.
+
+The temporary review worktree was removed successfully.
+
+### 17.12 Interpretation
+
+Absolute difference measures the magnitude of the
+change between full-sample and common-support PLR estimates.
+
+Signed percentage difference preserves the direction
+and relative magnitude of that change.
+
+These are descriptive sensitivity comparisons,
+not independent measures of estimation error
+or ATT-specific sensitivity estimates.
+
+### 17.13 Remaining Methodological Limitations
+
+This correction addresses numerical reporting only.
+
+Residual covariate imbalance, limited propensity overlap,
+unobserved confounding, interference and formal causal
+identification remain separate methodological concerns.
+
+AUD-13, AUD-14 and broader identification findings remain open.
+
+### 17.14 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Resolved findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-09, AUD-15 |
+| Technically resolved findings | 9 |
+| Remaining open findings | 9 |
+| Proportion of audit findings resolved | 50.00% |
+
+This percentage measures corrective action progress
+against the original findings, not overall project
+completion or independently established causal validity.
+
+Historical corrective action cycles remain preserved.
+
+**AUD-09 Status:** TECHNICALLY RESOLVED AND VALIDATED
 
 **Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 

@@ -215,11 +215,13 @@ for outcome in ["revenue_change", "units_sold_change"]:
         outcome
     )
 
-    difference = support_effect - full_effect
+    signed_difference = support_effect - full_effect
+
+    absolute_difference = abs(signed_difference)
 
     if abs(full_effect) > 1e-10:
         percentage_difference = (
-            difference / abs(full_effect)
+            signed_difference / abs(full_effect)
         ) * 100
     else:
         percentage_difference = np.nan
@@ -228,7 +230,7 @@ for outcome in ["revenue_change", "units_sold_change"]:
         "outcome": outcome,
         "full_sample_effect": full_effect,
         "common_support_effect": support_effect,
-        "absolute_difference": difference,
+        "absolute_difference": absolute_difference,
         "percentage_difference": percentage_difference,
         "full_sample_n": len(full_sample),
         "common_support_n": len(common_support_sample)
@@ -238,7 +240,9 @@ for outcome in ["revenue_change", "units_sold_change"]:
 
     print("Common support effect:", round(support_effect, 4))
 
-    print("Difference:", round(difference, 4))
+    print("Signed difference:", round(signed_difference, 4))
+
+    print("Absolute difference:", round(absolute_difference, 4))
 
     print(
         "Percentage difference:",

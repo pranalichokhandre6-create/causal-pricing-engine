@@ -787,3 +787,80 @@ AUD-15 is technically resolved and validated.
 
 Refer to the [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete implementation and validation evidence.
+
+## 18. Common-Support Difference Reporting Correction
+
+**Corrective action:** AUD-09
+
+**Correction and validation date:** 22 December 2026
+
+### 18.1 Implementation
+
+The common-support sensitivity analysis previously
+stored signed differences in the absolute_difference
+column.
+
+The corrected implementation stores the absolute
+magnitude of the difference while preserving
+signed percentage differences.
+
+The percentage calculation retains the existing
+denominator threshold of 1e-10.
+
+This reporting correction does not modify nuisance
+models, cross-fitting, propensity scores, sample
+selection or treatment-effect estimates.
+
+### 18.2 Corrected Results
+
+| Outcome | Full-sample PLR | Common-support PLR | Absolute difference | Signed percentage difference |
+|---|---:|---:|---:|---:|
+| Revenue change | 33289.635950 | 33334.948934 | 45.312984 | +0.136117% |
+| Units sold change | 24.322370 | 24.124986 | 0.197384 | -0.811533% |
+
+The full-sample analysis contains 100 products.
+The common-support analysis retains 68 products,
+including 16 treated and 52 control products.
+
+Exactly one numerical cell was intentionally corrected.
+
+The original negative difference of -0.197384
+for units sold now has a correctly reported
+absolute magnitude of 0.197384.
+
+The negative signed percentage remains unchanged.
+
+### 18.3 Validation Evidence
+
+| Validation component | Result |
+|---|---|
+| Controlled tests | 6/6 passed |
+| Targeted execution | PASS |
+| Full pipeline execution | 18/18 successful |
+| Targeted vs full pipeline output | Byte identical |
+| Total processed CSV validation | 28/28 |
+| Existing PLR point estimates | Preserved |
+| ATT outputs | 2/2 byte identical |
+| Individual bootstrap estimates | 600/600 preserved |
+| Dashboard corrected table | PASS |
+| Dashboard runtime exceptions | 0 |
+
+### 18.4 Interpretation and Limitations
+
+The absolute difference describes the magnitude
+of sensitivity to common-support restriction.
+
+The signed percentage difference describes the
+direction and relative magnitude of the change.
+
+These comparisons concern the PLR estimator.
+They should not be interpreted as ATT-specific
+sensitivity results or independent estimation errors.
+
+The correction does not improve empirical overlap
+or eliminate remaining covariate imbalance.
+
+AUD-09 is technically resolved and validated.
+
+Refer to the [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for complete validation evidence.
