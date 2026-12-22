@@ -662,3 +662,32 @@ Refer to:
 
 - [DML Analysis Report](DML_ANALYSIS_REPORT.md)
 - [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+
+## SCM Methodology Assessment: AUD-06, AUD-10 and AUD-11
+
+**Assessment date:** 22 December 2026
+
+The observed-revenue SCM and generator-assisted expected-revenue
+SCM variants are now explicitly distinguished.
+
+Multiple placebo windows were evaluated at days 120, 150 and 180.
+Non-zero pre-intervention prediction gaps remain a limitation.
+
+An analytical inventory-constrained expected-revenue benchmark
+was validated under daily inventory replenishment.
+
+The overall unconstrained expected gap is 27332.8805 and the
+conditional inventory benchmark is 27332.8770.
+
+Existing SCM, PLR and ATT numerical outputs remain preserved.
+
+All 27 SCM methodology regression tests passed.
+
+The dashboard displays the new diagnostics and methodological
+limitations.
+
+AUD-06, AUD-10 and AUD-11 remain formally open with documented
+and validated mitigations.
+
+Refer to PIPELINE_CORRECTIVE_ACTION_REPORT.md, Section 20,
+for the full validation evidence.

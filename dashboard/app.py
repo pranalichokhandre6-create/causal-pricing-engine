@@ -305,6 +305,74 @@ elif section == "Treatment vs Control":
 
 elif section == "Synthetic Control":
 
+    st.subheader("SCM Methodology and Benchmark Diagnostics")
+
+    from pathlib import Path as DiagnosticPath
+
+    diagnostic_dir = (
+        DiagnosticPath(__file__).resolve().parents[1]
+        / "reports"
+        / "scm_diagnostics"
+    )
+
+    classification_file = (
+        diagnostic_dir / "scm_model_classification.csv"
+    )
+
+    benchmark_file = (
+        diagnostic_dir
+        / "scm_ground_truth_diagnostic_summary.csv"
+    )
+
+    if classification_file.exists() and benchmark_file.exists():
+
+        classification = pd.read_csv(classification_file)
+
+        benchmark = pd.read_csv(benchmark_file)
+
+        st.info(
+            "The realized-revenue SCM uses observed revenue. "
+            "Expected-revenue SCM variants use generator-provided "
+            "expected demand and are simulation-assisted diagnostics, "
+            "not independent real-world causal estimates."
+        )
+
+        st.dataframe(
+            classification,
+            width="stretch",
+            hide_index=True
+        )
+
+        st.subheader("Ground-Truth Benchmark Comparison")
+
+        st.dataframe(
+            benchmark.round(4),
+            width="stretch",
+            hide_index=True
+        )
+
+        st.caption(
+            "Revenue gaps are category-level average revenue per "
+            "treated product. The inventory-constrained benchmark "
+            "uses stored Poisson demand rates and verified daily "
+            "inventory replenishment."
+        )
+
+        st.warning(
+            "Expected revenue is not an individual realized "
+            "counterfactual outcome. Benchmark comparisons do not "
+            "independently establish causal identification."
+        )
+
+    else:
+
+        st.info(
+            "Run evaluation/scm_methodology_diagnostics.py "
+            "to generate the SCM methodology diagnostics."
+        )
+
+
+
     scm_df = load_data("scm_counterfactual_series.csv")
     summary_df = load_data("scm_model_summary.csv")
 
@@ -786,6 +854,70 @@ elif section == "DML Analysis":
         st.dataframe(support_counts, use_container_width=True)
 
 elif section == "Spillover & Robustness":
+
+    st.subheader("Multiple Pre-Intervention Placebo Windows")
+
+    from pathlib import Path as DiagnosticPath
+
+    multiple_placebo_file = (
+        DiagnosticPath(__file__).resolve().parents[1]
+        / "reports"
+        / "scm_diagnostics"
+        / "scm_multiple_placebo_windows.csv"
+    )
+
+    if multiple_placebo_file.exists():
+
+        multiple_placebo = pd.read_csv(
+            multiple_placebo_file
+        )
+
+        placebo_window_figure = px.line(
+            multiple_placebo,
+            x="fake_intervention_day",
+            y="mean_placebo_gap",
+            color="category",
+            markers=True,
+            labels={
+                "fake_intervention_day": "Fake intervention day",
+                "mean_placebo_gap": "Mean placebo revenue gap",
+                "category": "Product category"
+            },
+            title="Pre-Intervention Placebo Gap Sensitivity"
+        )
+
+        placebo_window_figure.add_hline(
+            y=0,
+            line_dash="dash"
+        )
+
+        st.plotly_chart(
+            placebo_window_figure,
+            width="stretch",
+            key="multiple_placebo_window_diagnostics"
+        )
+
+        st.dataframe(
+            multiple_placebo.round(4),
+            width="stretch",
+            hide_index=True
+        )
+
+        st.warning(
+            "Non-zero placebo gaps indicate pre-intervention "
+            "prediction discrepancies. Overlapping evaluation "
+            "windows are descriptive sensitivity checks and "
+            "must not be treated as independent statistical tests."
+        )
+
+    else:
+
+        st.info(
+            "Multiple placebo-window diagnostics are not available. "
+            "Run evaluation/scm_methodology_diagnostics.py."
+        )
+
+
 
     robustness_df = load_data("scm_robustness_results.csv")
     placebo_space_df = load_data("scm_placebo_in_space_summary.csv")

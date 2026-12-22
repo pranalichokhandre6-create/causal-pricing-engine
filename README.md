@@ -1242,7 +1242,7 @@ and execution safety, not independent causal validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for full implementation and validation evidence.
 
-### Latest Pipeline Validation
+### Tenth Corrective Action Validation
 
 The tenth corrective action cycle addressed AUD-16 and AUD-17
 on 22 December 2026.
@@ -1299,6 +1299,46 @@ completion or established causal research validity.
 
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for the complete validation evidence.
+
+### Latest Pipeline Validation
+
+On 22 December 2026, SCM methodology diagnostics were
+implemented for AUD-06, AUD-10 and AUD-11.
+
+| Validation component | Result |
+|---|---|
+| Total regression tests | 68/68 PASS |
+| SCM methodology tests | 27/27 PASS |
+| Daily replenishment records | 146000 |
+| Placebo-window evaluations | 15 |
+| New diagnostic artifacts | 4/4 |
+| Existing analysis stages | 18/18 PASS |
+| Existing processed CSV files | 28/28 preserved |
+| Dashboard integration | PASS |
+| Formally resolved findings | 12/18 |
+| Additional assessed findings | 3 |
+| Formal audit resolution | 66.67% |
+| Correction or assessment coverage | 83.33% |
+
+Expected-revenue SCM models are generator-assisted diagnostics.
+Non-zero placebo gaps remain methodological limitations.
+
+The inventory-constrained benchmark is conditional on the
+current verified daily replenishment configuration.
+
+The three assessed findings remain formally open.
+
+Run the standalone methodology diagnostics using:
+
+    python evaluation/scm_methodology_diagnostics.py
+    python tests/test_scm_methodology.py
+
+Outputs are stored in reports/scm_diagnostics/.
+
+The existing validated 18-stage pipeline remains unchanged.
+
+See reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md, Section 20,
+for complete validation evidence.
 
 ### Running the Analysis Pipeline
 

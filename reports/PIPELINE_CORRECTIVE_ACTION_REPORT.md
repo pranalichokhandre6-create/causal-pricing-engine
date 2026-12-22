@@ -3232,5 +3232,120 @@ METHODOLOGICAL LIMITATIONS
 
 ---
 
-**End of Report**
+## 20. Eleventh Corrective Action Cycle: SCM Methodology Assessment
 
+**Assessment Date:** 22 December 2026
+
+**Baseline Commit:** ceb5801
+
+**Findings:** AUD-06, AUD-10 and AUD-11
+
+### 20.1 SCM Model Classification
+
+The observed-revenue SCM is distinguished from the two
+generator-assisted expected-revenue SCM variants.
+
+Lower error against expected ground truth does not establish
+superior real-world causal estimation performance.
+
+### 20.2 Multiple Placebo Windows
+
+Three fake intervention days, 120, 150 and 180, were evaluated
+using 60-day windows across five categories.
+
+All 15 evaluations exclude the actual intervention period.
+
+The original day-180 placebo results were reproduced.
+Non-zero placebo gaps remain a methodological limitation.
+
+Overlapping placebo windows are descriptive sensitivity checks,
+not independent statistical tests.
+
+### 20.3 Inventory-Constrained Benchmark
+
+An analytical benchmark based on inventory-constrained Poisson
+demand was implemented.
+
+Daily replenishment consistency was validated across 146000
+panel records. Unsupported replenishment configurations are
+rejected.
+
+| Metric | Result |
+|---|---:|
+| Category-day observations | 630 |
+| Mean realized SCM gap | 28088.2050 |
+| Unconstrained expected gap | 27332.8805 |
+| Conditional inventory gap | 27332.8770 |
+| Mean benchmark difference | -0.0036 |
+| MAE against original benchmark | 29491.5043 |
+| MAE against conditional benchmark | 29491.4986 |
+| Observed stock limitation rate | 0.00% |
+
+The conditional benchmark uses stored, rounded demand and price
+values under verified daily inventory replenishment.
+
+It does not reconstruct individual realized counterfactuals
+or independently evolving inventory paths.
+
+### 20.4 Technical Validation
+
+| Validation component | Result |
+|---|---|
+| Existing pipeline tests | 24/24 PASS |
+| Configuration and generator tests | 17/17 PASS |
+| SCM methodology tests | 27/27 PASS |
+| Total regression tests | 68/68 PASS |
+| Existing pipeline stages | 18/18 PASS |
+| Existing validated artifacts | 30/30 |
+| New diagnostic artifacts | 4/4 byte identical |
+| Processed CSV validation | 28/28 |
+| Raw datasets preserved | 3/3 |
+| Bootstrap estimates preserved | 600/600 |
+| EDA artifacts preserved | PASS |
+| Dashboard methodology integration | PASS |
+| Existing ATT metrics preserved | 5/5 |
+| Dashboard runtime exceptions | 0 |
+
+### 20.5 New Deliverables
+
+The methodology script and its regression tests are available
+in evaluation/ and tests/.
+
+The four new diagnostic CSV files are stored in
+reports/scm_diagnostics/.
+
+The diagnostics execute separately from the existing validated
+18-stage pipeline and are not covered by its publication
+rollback contracts.
+
+### 20.6 Final Audit Status
+
+| Audit | Status |
+|---|---|
+| AUD-06 | OPEN - ASSESSED WITH MITIGATION |
+| AUD-10 | OPEN - ASSESSED WITH MITIGATION |
+| AUD-11 | OPEN - ASSESSED WITH MITIGATION |
+
+The methodological limitations remain explicitly documented.
+
+### 20.7 Cumulative Progress
+
+| Metric | Result |
+|---|---|
+| Original findings | 18 |
+| Technically resolved | 12 |
+| Additional open findings assessed | 3 |
+| Pending new assessment | 3 |
+| Total formally open findings | 6 |
+| Formal audit resolution | 66.67% |
+| Correction or assessment coverage | 83.33% |
+
+These percentages do not represent overall project completion
+or independently established causal validity.
+
+**Batch 2 Status:** TECHNICALLY VALIDATED WITH RETAINED
+METHODOLOGICAL LIMITATIONS
+
+---
+
+**End of Report**
