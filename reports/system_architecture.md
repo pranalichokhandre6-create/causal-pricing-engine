@@ -1,226 +1,327 @@
-
 # System Architecture
 
-## 1. Overview
+## 1. System Overview
 
-The Causal Inference and Synthetic Control Engine for Algorithmic Pricing is a Python-based research framework designed to study the direct and cross-marketplace effects of simulated pricing interventions.
+The Causal Inference and Synthetic Control Engine for
+Algorithmic Pricing is a Python-based research platform
+for studying simulated pricing interventions across
+interconnected e-commerce marketplaces.
 
-The system uses synthetic e-commerce data and applies Synthetic Control Method (SCM), Double Machine Learning (DML), and multiple validation techniques.
+The system combines synthetic data generation, data
+validation, descriptive analytics, causal estimation,
+methodological diagnostics and interactive reporting.
 
 ## 2. Technology Stack
 
-- Programming Language: Python 3.12
-- Data Processing: Pandas, NumPy
-- Statistical Analysis: SciPy, Statsmodels
-- Machine Learning: Scikit-learn
-- Causal Inference Dependencies: DoWhy, EconML
-- Visualization: Matplotlib, Seaborn
-- Version Control: Git and GitHub
+| Component | Technology |
+|---|---|
+| Programming language | Python 3.12 |
+| Data processing | Pandas, NumPy |
+| Statistical analysis | SciPy, Statsmodels |
+| Machine learning | Scikit-learn |
+| Causal identification | DoWhy |
+| Additional causal dependency | EconML |
+| Static visualization | Matplotlib, Seaborn |
+| Interactive dashboard | Streamlit, Plotly |
+| Causal graph visualization | Graphviz |
+| Version control | Git and GitHub |
 
 ## 3. High-Level Architecture
 
-The system consists of the following layers:
+    Research Configuration
+            |
+    Explicit Dataset Generation
+            |
+    Validated Raw Datasets
+            |
+    Complete Project Execution Runner
+            |
+            +-- Exploratory Data Analysis
+            |
+            +-- Validated 18-Stage Analysis Pipeline
+            |       |
+            |       +-- Synthetic Control Analysis
+            |       +-- Double Machine Learning
+            |       +-- ATT Estimation
+            |       +-- Bootstrap Inference
+            |
+            +-- SCM Methodology Diagnostics
+            +-- DML Balance and Overlap Diagnostics
+            +-- Separate Spillover Estimation
+            +-- DoWhy Formal Identification
+            +-- Automated Regression Tests
+            |
+    Analytical Artifacts and Execution Reports
+            |
+    Interactive Streamlit Dashboard
 
-1. Data Generation Layer
-2. Data Storage Layer
-3. Data Validation and Preparation Layer
-4. Synthetic Control Analysis Layer
-5. Double Machine Learning Layer
-6. Evaluation and Validation Layer
-7. Reporting Layer
+Dataset generation is separate from routine complete
+analytical execution.
 
-## 4. Data Generation Layer
-
-The data generation layer creates a simulated Indian multi-marketplace e-commerce environment.
+## 4. Configuration and Data Generation
 
 Main files:
 
-- `data_generation/generation_config.json`
-- `data_generation/product_generator.py`
-- `data_generation/daily_panel_generator.py`
+- project_config.py
+- data_generation/generation_config.json
+- data_generation/product_generator.py
+- data_generation/daily_panel_generator.py
+- generator_validation.py
 
-The generated datasets include:
+The generation framework centralizes research parameters
+and validates generated artifacts before publication.
 
-- Product metadata
-- Daily product-marketplace observations
-- Theoretical expected-outcome benchmarks
+The current synthetic dataset contains:
 
-The generated data is stored in `data/raw/`.
+- 100 products.
+- Four marketplaces.
+- Five product categories.
+- 365 days.
+- 146000 marketplace-panel observations.
+- 20 assigned products and 80 controls.
 
-## 5. Data Storage Layer
+The simulation uses a configured random seed of 42.
 
-The system maintains separate directories for raw and processed data.
+## 5. Data Storage
 
-### Raw Data
+Raw datasets:
 
-Location: `data/raw/`
+- data/raw/products.csv
+- data/raw/daily_marketplace_panel.csv
+- data/raw/ground_truth_effects.csv
 
-Files:
+Processed analytical outputs are stored in data/processed/.
 
-- `products.csv`
-- `daily_marketplace_panel.csv`
-- `ground_truth_effects.csv`
+Supporting artifacts are stored in:
 
-### Processed Data
+- reports/eda_tables/
+- reports/eda_figures/
+- reports/scm_diagnostics/
+- reports/dml_balance_diagnostics/
+- reports/spillover_diagnostics/
 
-Location: `data/processed/`
+The complete execution runner does not regenerate raw data.
 
-This directory stores analysis outputs, including:
+## 6. Input and Output Validation
 
-- Treatment-control comparisons
-- Pre-treatment trends
-- SCM donor screening results
-- Synthetic counterfactual series
-- Optimized SCM weights
-- Placebo test results
-- Robustness results
-- DML estimates
-- Propensity score diagnostics
-- Bootstrap inference results
+The core pipeline uses:
 
-## 6. Data Validation and Preparation Layer
+- pipeline_validation.py
+- validation_contracts.json
 
-This layer evaluates the treatment-control structure and prepares datasets for causal analysis.
+Validation covers required input datasets, schemas,
+record counts, numerical restrictions, analysis-stage
+output consistency and output regeneration.
 
-Main scripts:
+Previous stage outputs are protected through controlled
+failed-stage rollback.
 
-- `evaluation/treatment_control_validation.py`
-- `evaluation/pre_treatment_trend_analysis.py`
-- `dml/dml_data_preparation.py`
+The additional complete-project validation uses
+complete_project_contracts.json.
 
-The validation process checks treatment allocation, baseline characteristics, pre-treatment trends, and data consistency.
+These contracts describe current standalone artifact
+schemas and expected record counts.
 
-## 7. Synthetic Control Analysis Layer
+## 7. Synthetic Control Analysis
 
-The SCM layer constructs synthetic counterfactual outcomes using weighted combinations of untreated products.
+The SCM framework includes:
 
-Main script:
+- Treatment-control validation.
+- Pre-intervention trend checks.
+- Donor screening.
+- Constrained synthetic-control weight optimization.
+- Placebo-in-time assessments.
+- Weighted randomization assessments.
+- Robustness checks.
+- Expected-revenue diagnostic comparisons.
+- Conditional inventory benchmark assessments.
 
-- `synthetic_control/scm_weight_optimization.py`
+Generator-informed expected-revenue models are explicitly
+distinguished from observed-outcome SCM estimates.
 
-Supporting evaluation scripts:
+## 8. Double Machine Learning
 
-- `evaluation/scm_donor_screening.py`
-- `evaluation/scm_placebo_in_time.py`
-- `evaluation/scm_placebo_in_space.py`
-- `evaluation/scm_ground_truth_comparison.py`
-- `evaluation/scm_statistical_significance.py`
-- `evaluation/scm_robustness_checks.py`
+The DML framework includes:
 
-The current SCM implementation estimates category-level effects using aggregated treated-product revenue and eligible control products.
+- Product-level data preparation.
+- Shared cross-fitted PLR estimation.
+- ATT-specific estimation.
+- Propensity and overlap diagnostics.
+- Common-support sensitivity analysis.
+- Individual bootstrap estimate export.
+- Alternative covariate balancing diagnostics.
 
-## 8. Double Machine Learning Layer
+PLR and ATT estimands and their associated uncertainty
+summaries are retained as separate analytical results.
 
-The DML layer estimates direct treatment effects using product-level pre-treatment and post-treatment outcome changes.
+## 9. Existing Core Pipeline
 
-Main scripts:
+The run_analysis_pipeline.py entry point executes
+18 validated SCM and DML analysis stages.
 
-- `dml/dml_data_preparation.py`
-- `dml/dml_model.py`
-- `dml/dml_propensity_diagnostics.py`
-- `dml/dml_common_support_analysis.py`
-- `dml/dml_bootstrap_inference.py`
+It preflights raw datasets, validates each stage's
+declared outputs and stops on execution or validation
+failure.
 
-The implementation uses cross-fitting, outcome modelling, propensity modelling, common-support diagnostics, and bootstrap inference.
+The pipeline manages:
 
-The current DML analysis estimates direct effects using Flipkart observations. A separate spillover DML model is not yet implemented.
+- 28 CSV files.
+- One PNG visualization.
+- One bootstrap execution JSON report.
 
-## 9. Automated Analysis Pipeline
+The original 18-stage core pipeline remains unchanged
+by the consolidated workflow.
 
-The main analysis execution script is:
+## 10. Extended Research Diagnostics
 
-`run_analysis_pipeline.py`
+Separate modules provide:
 
-It executes 14 analysis scripts sequentially.
+- EDA.
+- Multiple SCM placebo-window diagnostics.
+- Synthetic inventory benchmark comparison.
+- DML balance and overlap analysis.
+- Separate cross-marketplace spillover estimates.
+- DoWhy graph-based identification and refutation.
 
-Execution order:
+DoWhy formal identification remains conditional on
+the assumed causal graph and model specification.
 
-1. Treatment-control validation
-2. Pre-treatment trend analysis
-3. SCM donor screening
-4. SCM weight optimization
-5. Placebo-in-time analysis
-6. Ground-truth comparison
-7. Placebo-in-space analysis
-8. Statistical significance testing
-9. SCM robustness checks
-10. DML data preparation
-11. DML model estimation
-12. Propensity diagnostics
-13. Common-support analysis
-14. Bootstrap inference
+Spillover inference remains exploratory because
+cross-marketplace exposure and treatment assignments
+are dependent.
 
-The pipeline uses the currently active Python interpreter and stops when a script fails.
+## 11. Consolidated Execution Layer
 
-The data-generation scripts are executed separately before running the analysis pipeline.
+Main file: run_complete_project.py
 
-## 10. Reporting Layer
+Entry point:
 
-The system stores research documentation and analysis reports in `reports/`.
+    python run_complete_project.py
 
-Important files include:
+| Execution group | Artifacts |
+|---|---:|
+| Exploratory data analysis | 49 |
+| Existing 18-stage core pipeline | 30 |
+| SCM methodology diagnostics | 4 |
+| DML balance and overlap diagnostics | 5 |
+| Separate spillover estimation | 5 |
+| DoWhy formal identification | 2 |
+| Total | 95 |
 
-- `research_design.md`
-- `causal_dag.md`
-- `DATA_VALIDATION_REPORT.md`
-- `TREATMENT_CONTROL_VALIDATION.md`
-- `DML_ANALYSIS_REPORT.md`
-- `SCM_DML_COMPARISON.md`
-- `system_architecture.md`
+The runner executes seven automated regression suites
+containing 156 tests.
 
-These documents describe the research assumptions, methodology, validation results, limitations, and system design.
+The complete runner uses the invoking Python interpreter.
 
-## 11. Dashboard Layer
+Execution failure produces a non-zero process exit code.
 
-The `dashboard/` directory is reserved for future dashboard development.
+## 12. Execution Protection and Reporting
 
-An interactive dashboard is not currently integrated into the automated analysis pipeline.
+The consolidated framework includes:
 
-## 12. Execution Workflow
+- Preflight validation.
+- Standalone artifact schema validation.
+- Missing and stale output rejection.
+- Controlled failed-stage rollback.
+- Raw dataset preservation checks.
+- Per-run execution logs.
+- Atomic JSON status report replacement.
+- Artifact and raw dataset SHA-256 fingerprints.
+- A lock preventing overlapping complete-run invocations.
 
-The overall execution workflow is:
+The original core pipeline retains its own stage-level
+validation and failure-reporting behavior.
 
-1. Configure the synthetic data generation parameters.
-2. Generate product metadata.
-3. Generate the daily marketplace panel and ground-truth benchmarks.
-4. Store generated datasets in the raw data directory.
-5. Run the automated analysis pipeline.
-6. Perform SCM and DML analyses.
-7. Execute validation and robustness checks.
-8. Store processed results.
-9. Review reports and interpret the estimated effects.
+The complete workflow is not a single atomic transaction.
 
-## 13. Reproducibility and Version Control
+Abrupt process termination may require manual recovery.
+The lock does not prevent independently launched
+standalone analysis scripts.
 
-The project uses a fixed random seed of 42 in the simulation design.
+Runtime logs and reports are stored locally under:
 
-Git tracks source code, configuration files, research documentation, and selected analysis outputs.
+    .complete_project_runs/
 
-The GitHub repository provides version control and collaboration support.
+The runtime directory is excluded from Git.
 
-## 14. Current Implementation Status
+## 13. Dashboard and Execution Status
 
-Implemented:
+Main dashboard file: dashboard/app.py
 
-- Synthetic product and marketplace data generation
-- Treatment and spillover simulation
-- Data validation
-- Category-level Synthetic Control analysis
-- Product-level direct-effect DML analysis
-- Placebo and robustness evaluation
-- Bootstrap inference
-- Automated analysis execution pipeline
-- Research and analysis documentation
+Dashboard launch:
 
-Not yet implemented:
+    python -m streamlit run dashboard/app.py
 
-- Separate spillover DML estimation
-- Interactive dashboard
-- Full DoWhy estimation and refutation workflow
-- Paired realized counterfactual simulation paths
+Dashboard sections include:
 
-## 15. Conclusion
+- Project Overview.
+- Treatment vs Control.
+- Synthetic Control.
+- DML Analysis.
+- Spillover and Robustness.
+- Model Diagnostics.
 
-The architecture provides a modular and reproducible framework for studying algorithmic pricing interventions in a simulated multi-marketplace e-commerce environment.
+The Project Overview includes System Execution Status.
 
-The separation of data generation, causal analysis, evaluation, and reporting supports maintainability, experimentation, and future extensions.
+project_run_status.py verifies the latest local run report
+against recorded analytical artifact and raw dataset
+fingerprints.
+
+Supported status conditions include:
+
+- NOT_RUN.
+- SUCCESS.
+- FAILED.
+- RUNNING.
+- ACTIVE_OR_INTERRUPTED.
+- INVALID_REPORT.
+
+File integrity is displayed separately as MATCH, CHANGED
+or UNVERIFIED.
+
+A repository clone without a local execution report
+displays NOT_RUN.
+
+Fingerprint matches verify file consistency but do not
+independently verify model source-code provenance or
+causal validity.
+
+## 14. Automated Testing
+
+| Test suite | Tests |
+|---|---:|
+| Pipeline validation | 24 |
+| Configuration and generator | 17 |
+| SCM methodology | 27 |
+| DML balance and overlap | 21 |
+| Spillover analysis | 33 |
+| Complete project integration | 22 |
+| Execution-status verification | 12 |
+| Total | 156 |
+
+All 156 regression tests passed in the validated
+complete execution environment using Python 3.12.10.
+
+## 15. Remaining Limitations
+
+- Synthetic data are not observed marketplace evidence.
+- Treatment assignment is dependent.
+- Empirical propensity overlap remains limited.
+- Residual and unobserved confounding cannot be ruled out.
+- Spillover uncertainty is not fully interference-aware.
+- Independent paired realized counterfactual simulations
+  are not implemented.
+- Complete crash recovery and multi-file transactional
+  publication are not comprehensively established.
+- Independent installation and methodological verification
+  remain necessary.
+
+## 16. Conclusion
+
+The modular architecture integrates validated data,
+analytical pipelines, research diagnostics and interactive
+reporting within one complete execution workflow.
+
+The technical integration preserves existing analytical
+results and improves reproducibility while retaining
+explicit research and operational limitations.

@@ -1378,7 +1378,7 @@ Diagnostic outputs are stored in reports/dml_balance_diagnostics/.
 Refer to Section 21 of the Pipeline Corrective Action Report
 for complete implementation and validation evidence.
 
-### Latest Pipeline Validation
+### Batch 4 Validation: Spillover and Formal Identification
 
 On 22 December 2026, separate exploratory spillover
 estimation and DoWhy formal identification workflows
@@ -1433,6 +1433,98 @@ Refer to:
 - [Spillover Analysis Report](reports/SPILLOVER_ANALYSIS_REPORT.md)
 - [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 
+### Latest System Integration Validation
+
+On 22 December 2026, the complete project execution
+workflow was implemented and technically validated.
+
+The consolidated runner coordinates EDA, the existing
+18-stage analytical pipeline, SCM methodology diagnostics,
+DML balance diagnostics, separate spillover estimation
+and DoWhy formal identification.
+
+| Validation component | Result |
+|---|---|
+| Complete execution stages | 6/6 |
+| Core analysis stages | 18/18 |
+| Existing core artifacts | 30/30 |
+| Standalone analytical artifacts | 65/65 |
+| Total analytical artifacts | 95/95 |
+| Automated regression test suites | 7/7 |
+| Regression tests | 156/156 |
+| Artifact SHA-256 verification | 95/95 |
+| Raw dataset SHA-256 verification | 3/3 |
+| Byte-identical analytical artifacts | 86 |
+| Numerically equivalent analytical artifacts | 8 |
+| Execution metadata updates | 1 |
+| Complete execution duration | 231.624 seconds |
+| Complete execution exit code | 0 |
+| Dashboard execution-status metrics | 6/6 |
+| Failed execution handling | PASS |
+| Missing report handling | PASS |
+| Changed artifact detection | PASS |
+| Existing dashboard navigation | PASS |
+
+#### Running the Complete Project
+
+From the project root, use the project virtual environment:
+
+    python run_complete_project.py
+
+For Windows Git Bash, the virtual environment interpreter
+can also be invoked explicitly:
+
+    ./.venv/Scripts/python.exe run_complete_project.py
+
+The runner automatically performs the complete analytical
+workflow and executes all seven regression test suites.
+
+Existing raw datasets are preserved. Data generation
+remains a separate explicitly requested workflow.
+
+The original 18-stage pipeline remains independently
+available through run_analysis_pipeline.py.
+
+#### Integrated Execution Files
+
+- run_complete_project.py: complete workflow orchestration.
+- complete_project_contracts.json: standalone artifact contracts.
+- project_run_status.py: execution and fingerprint verification.
+- tests/test_complete_project.py: 22 integration tests.
+- tests/test_project_run_status.py: 12 execution-status tests.
+
+#### Execution Reports and Dashboard
+
+Run-specific logs, execution reports and the latest
+execution status are stored locally in:
+
+    .complete_project_runs/
+
+These machine-specific runtime files are excluded from Git.
+
+The dashboard Project Overview includes System Execution
+Status and SHA-256 fingerprint verification.
+
+A fresh repository without a local execution report shows
+NOT_RUN. Failed, interrupted, missing-report or changed-file
+states do not establish current successful results.
+
+Successful fingerprint comparisons verify stored output
+and raw dataset consistency, not model source-code
+provenance or causal research validity.
+
+Standalone stages support controlled failed-stage rollback.
+The complete workflow is not a single atomic transaction.
+
+The formal audit resolution remains 66.67%, with all
+18 audit findings corrected or initially assessed.
+
+See the following documentation for details:
+
+- [Complete Project Execution Report](reports/COMPLETE_PROJECT_EXECUTION_REPORT.md)
+- [System Architecture](reports/system_architecture.md)
+- [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -1451,7 +1543,7 @@ The pipeline returns exit code 0 on successful completion and exit code 1 if a s
 python -m streamlit run dashboard/app.py
 ```
 
-The dashboard is an initial implementation. Full integration of analysis outputs and final system testing remain pending.
+The dashboard has been integrated with the validated analytical outputs and local execution-status reporting. Independent installation and external verification remain pending.
 
 ### Current Limitations and Future Work
 

@@ -159,6 +159,136 @@ if section == "Project Overview":
 
         st.dataframe(scm_df, use_container_width=True)
 
+
+
+    st.divider()
+
+    st.header("System Execution Status")
+
+    import sys as _status_sys
+
+    if str(PROJECT_ROOT) not in _status_sys.path:
+
+        _status_sys.path.insert(0, str(PROJECT_ROOT))
+
+    from project_run_status import read_status
+
+    execution = read_status(PROJECT_ROOT)
+
+    run_report = execution["report"]
+
+    st.caption(
+        "Local complete-project execution and file-integrity status."
+    )
+
+    if (
+        execution["status"] == "SUCCESS"
+        and execution["integrity"] == "MATCH"
+    ):
+
+        st.success(execution["message"])
+
+    elif execution["status"] == "NOT_RUN":
+
+        st.info(execution["message"])
+
+    else:
+
+        st.warning(execution["message"])
+
+    if run_report is not None:
+
+        if execution["status"] != "INVALID_REPORT":
+
+            s1, s2, s3 = st.columns(3)
+
+            s1.metric(
+                "Latest Execution",
+                execution["status"]
+            )
+
+            s2.metric(
+                "Recorded Validated Artifacts",
+                run_report.get("validated_artifacts", 0)
+            )
+
+            s3.metric(
+                "Recorded Regression Tests",
+                run_report.get("tests_passed", 0)
+            )
+
+            s4, s5, s6 = st.columns(3)
+
+            s4.metric(
+                "File Integrity",
+                execution["integrity"]
+            )
+
+            s5.metric(
+                "Artifacts Checked",
+                f'{execution["checked_artifacts"]}/95'
+            )
+
+            s6.metric(
+                "Raw Datasets Checked",
+                f'{execution["checked_raw_datasets"]}/3'
+            )
+
+            st.write(
+                "Execution finished (UTC):",
+                run_report.get("finished_at_utc")
+                or "Not completed"
+            )
+
+            if run_report.get("duration_seconds") is not None:
+
+                st.write(
+                    "Execution duration:",
+                    f'{run_report["duration_seconds"]:.2f} seconds'
+                )
+
+            if run_report.get("stages"):
+
+                with st.expander("Complete Execution Stage Details"):
+
+                    st.dataframe(
+                        pd.DataFrame(run_report["stages"]),
+                        width="stretch"
+                    )
+
+            if execution["changed_files"]:
+
+                with st.expander("Missing or Changed Files"):
+
+                    st.dataframe(
+                        pd.DataFrame({
+                            "File": execution["changed_files"]
+                        }),
+                        width="stretch"
+                    )
+
+            if run_report.get("error"):
+
+                st.caption(
+                    "The latest run reports an error. "
+                    "Inspect local execution logs for details."
+                )
+
+    if st.button(
+        "Refresh Execution Status",
+        key="refresh_complete_execution_status"
+    ):
+
+        st.rerun()
+
+    st.caption(
+        "File integrity checks compare recorded outputs "
+        "and raw datasets against SHA-256 fingerprints. "
+        "They do not establish causal validity or "
+        "independently verify changes to model source code."
+    )
+
+
 elif section == "Treatment vs Control":
 
     treatment_df = load_data("treatment_control_comparison.csv")

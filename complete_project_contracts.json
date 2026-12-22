@@ -1,0 +1,1498 @@
+{
+  "schema_version": 1,
+  "description": "Complete execution contracts for the current validated synthetic research configuration.",
+  "raw_data_generation_enabled": false,
+  "raw_datasets": [
+    "data/raw/products.csv",
+    "data/raw/daily_marketplace_panel.csv",
+    "data/raw/ground_truth_effects.csv"
+  ],
+  "stages": [
+    {
+      "id": "eda",
+      "name": "Exploratory Data Analysis",
+      "script": "analysis/exploratory_data_analysis.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/eda_tables/category_performance.csv",
+        "reports/eda_tables/correlation_matrix.csv",
+        "reports/eda_tables/daily_marketplace_trends.csv",
+        "reports/eda_tables/data_quality_checks.csv",
+        "reports/eda_tables/data_quality_summary.csv",
+        "reports/eda_tables/dataset_validation.csv",
+        "reports/eda_tables/descriptive_statistics.csv",
+        "reports/eda_tables/flipkart_intervention_summary.csv",
+        "reports/eda_tables/flipkart_treatment_verification.csv",
+        "reports/eda_tables/inventory_summary.csv",
+        "reports/eda_tables/marketplace_category_summary.csv",
+        "reports/eda_tables/marketplace_inventory.csv",
+        "reports/eda_tables/marketplace_performance.csv",
+        "reports/eda_tables/marketplace_summary.csv",
+        "reports/eda_tables/monthly_demand_summary.csv",
+        "reports/eda_tables/pre_post_analysis.csv",
+        "reports/eda_tables/pre_post_summary.csv",
+        "reports/eda_tables/promotion_festival_summary.csv",
+        "reports/eda_tables/spillover_descriptive_comparison.csv",
+        "reports/eda_tables/spillover_exposure_counts.csv",
+        "reports/eda_tables/treated_control_product_counts.csv",
+        "reports/eda_tables/treated_control_summary.csv",
+        "reports/eda_tables/treatment_counts.csv",
+        "reports/eda_tables/treatment_group_summary.csv",
+        "reports/eda_tables/validation_checks.csv",
+        "reports/eda_tables/weekday_demand_summary.csv",
+        "reports/eda_figures/category_revenue.png",
+        "reports/eda_figures/category_units_sold.png",
+        "reports/eda_figures/correlation_heatmap.png",
+        "reports/eda_figures/flipkart_price_trend.png",
+        "reports/eda_figures/marketplace_category_heatmap.png",
+        "reports/eda_figures/marketplace_daily_revenue_trends.png",
+        "reports/eda_figures/marketplace_revenue.png",
+        "reports/eda_figures/marketplace_revenue_contribution.png",
+        "reports/eda_figures/marketplace_units_sold.png",
+        "reports/eda_figures/monthly_demand.png",
+        "reports/eda_figures/pre_post_average_price.png",
+        "reports/eda_figures/pre_post_daily_revenue.png",
+        "reports/eda_figures/pre_post_daily_units.png",
+        "reports/eda_figures/pre_post_marketplace_average_price.png",
+        "reports/eda_figures/pre_post_marketplace_revenue.png",
+        "reports/eda_figures/pre_post_marketplace_units_sold.png",
+        "reports/eda_figures/promotion_festival_demand.png",
+        "reports/eda_figures/treated_control_average_price_trends.png",
+        "reports/eda_figures/treated_control_distributions.png",
+        "reports/eda_figures/treated_control_revenue_trends.png",
+        "reports/eda_figures/treated_control_units_sold_trends.png",
+        "reports/eda_figures/weekday_demand.png",
+        "reports/EDA_ANALYSIS_REPORT.md"
+      ]
+    },
+    {
+      "id": "core_pipeline",
+      "name": "Validated SCM and DML Pipeline",
+      "script": "run_analysis_pipeline.py",
+      "validation": "core_pipeline",
+      "expected_internal_stages": 18,
+      "expected_artifacts": 30
+    },
+    {
+      "id": "scm_diagnostics",
+      "name": "SCM Methodology Diagnostics",
+      "script": "evaluation/scm_methodology_diagnostics.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/scm_diagnostics/scm_ground_truth_diagnostic_daily.csv",
+        "reports/scm_diagnostics/scm_ground_truth_diagnostic_summary.csv",
+        "reports/scm_diagnostics/scm_model_classification.csv",
+        "reports/scm_diagnostics/scm_multiple_placebo_windows.csv"
+      ]
+    },
+    {
+      "id": "dml_diagnostics",
+      "name": "DML Balance and Overlap Diagnostics",
+      "script": "dml/dml_balance_overlap_diagnostics.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/dml_balance_diagnostics/dml_att_support_membership.csv",
+        "reports/dml_balance_diagnostics/dml_balance_by_covariate.csv",
+        "reports/dml_balance_diagnostics/dml_balance_control_weights.csv",
+        "reports/dml_balance_diagnostics/dml_balance_method_summary.csv",
+        "reports/dml_balance_diagnostics/dml_weighted_change_sensitivity.csv"
+      ]
+    },
+    {
+      "id": "spillover",
+      "name": "Separate Spillover Estimation",
+      "script": "evaluation/spillover_effect_analysis.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/spillover_diagnostics/spillover_exposure_validation.csv",
+        "reports/spillover_diagnostics/spillover_product_level_changes.csv",
+        "reports/spillover_diagnostics/spillover_effect_estimates.csv",
+        "reports/spillover_diagnostics/spillover_expected_benchmarks.csv",
+        "reports/spillover_diagnostics/spillover_benchmark_comparison.csv"
+      ]
+    },
+    {
+      "id": "dowhy",
+      "name": "Formal DoWhy Identification",
+      "script": "causal_analysis/spillover_dowhy_analysis.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/spillover_diagnostics/spillover_dowhy_identification.csv",
+        "reports/spillover_diagnostics/spillover_assumed_dag.dot"
+      ]
+    }
+  ],
+  "standalone_artifacts": {
+    "reports/eda_tables/category_performance.csv": {
+      "type": "csv",
+      "columns": [
+        "category",
+        "total_revenue",
+        "total_units_sold",
+        "average_selling_price",
+        "average_demand",
+        "product_count",
+        "observations"
+      ],
+      "expected_rows": 5,
+      "numeric_columns": [
+        "total_revenue",
+        "total_units_sold",
+        "average_selling_price",
+        "average_demand",
+        "product_count",
+        "observations"
+      ],
+      "expected_missing_values": {
+        "category": 0,
+        "total_revenue": 0,
+        "total_units_sold": 0,
+        "average_selling_price": 0,
+        "average_demand": 0,
+        "product_count": 0,
+        "observations": 0
+      }
+    },
+    "reports/eda_tables/correlation_matrix.csv": {
+      "type": "csv",
+      "columns": [
+        "Unnamed: 0",
+        "day_number",
+        "base_price",
+        "selling_price",
+        "untreated_price",
+        "competitor_avg_price",
+        "base_demand",
+        "promotion",
+        "festival",
+        "seasonal_factor",
+        "starting_inventory",
+        "demand",
+        "units_sold",
+        "ending_inventory",
+        "revenue",
+        "direct_treatment",
+        "spillover_treatment",
+        "post_treatment",
+        "expected_demand"
+      ],
+      "expected_rows": 18,
+      "numeric_columns": [
+        "day_number",
+        "base_price",
+        "selling_price",
+        "untreated_price",
+        "competitor_avg_price",
+        "base_demand",
+        "promotion",
+        "festival",
+        "seasonal_factor",
+        "starting_inventory",
+        "demand",
+        "units_sold",
+        "ending_inventory",
+        "revenue",
+        "direct_treatment",
+        "spillover_treatment",
+        "post_treatment",
+        "expected_demand"
+      ],
+      "expected_missing_values": {
+        "Unnamed: 0": 0,
+        "day_number": 0,
+        "base_price": 0,
+        "selling_price": 0,
+        "untreated_price": 0,
+        "competitor_avg_price": 0,
+        "base_demand": 0,
+        "promotion": 0,
+        "festival": 0,
+        "seasonal_factor": 0,
+        "starting_inventory": 0,
+        "demand": 0,
+        "units_sold": 0,
+        "ending_inventory": 0,
+        "revenue": 0,
+        "direct_treatment": 0,
+        "spillover_treatment": 0,
+        "post_treatment": 0,
+        "expected_demand": 0
+      }
+    },
+    "reports/eda_tables/daily_marketplace_trends.csv": {
+      "type": "csv",
+      "columns": [
+        "date",
+        "marketplace",
+        "revenue",
+        "units_sold",
+        "average_price",
+        "demand"
+      ],
+      "expected_rows": 1460,
+      "numeric_columns": [
+        "revenue",
+        "units_sold",
+        "average_price",
+        "demand"
+      ],
+      "expected_missing_values": {
+        "date": 0,
+        "marketplace": 0,
+        "revenue": 0,
+        "units_sold": 0,
+        "average_price": 0,
+        "demand": 0
+      }
+    },
+    "reports/eda_tables/data_quality_checks.csv": {
+      "type": "csv",
+      "columns": [
+        "Metric",
+        "Value"
+      ],
+      "expected_rows": 5,
+      "numeric_columns": [
+        "Value"
+      ],
+      "expected_missing_values": {
+        "Metric": 0,
+        "Value": 0
+      }
+    },
+    "reports/eda_tables/data_quality_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "Column",
+        "Data Type",
+        "Missing Values",
+        "Missing Percentage",
+        "Unique Values"
+      ],
+      "expected_rows": 24,
+      "numeric_columns": [
+        "Missing Values",
+        "Missing Percentage",
+        "Unique Values"
+      ],
+      "expected_missing_values": {
+        "Column": 0,
+        "Data Type": 0,
+        "Missing Values": 0,
+        "Missing Percentage": 0,
+        "Unique Values": 0
+      }
+    },
+    "reports/eda_tables/dataset_validation.csv": {
+      "type": "csv",
+      "columns": [
+        "Check",
+        "Passed",
+        "Details",
+        "Result"
+      ],
+      "expected_rows": 8,
+      "numeric_columns": [],
+      "expected_missing_values": {
+        "Check": 0,
+        "Passed": 0,
+        "Details": 0,
+        "Result": 0
+      }
+    },
+    "reports/eda_tables/descriptive_statistics.csv": {
+      "type": "csv",
+      "columns": [
+        "variable",
+        "count",
+        "mean",
+        "std",
+        "min",
+        "25%",
+        "50%",
+        "75%",
+        "max"
+      ],
+      "expected_rows": 18,
+      "numeric_columns": [
+        "count",
+        "mean",
+        "std",
+        "min",
+        "25%",
+        "50%",
+        "75%",
+        "max"
+      ],
+      "expected_missing_values": {
+        "variable": 0,
+        "count": 0,
+        "mean": 0,
+        "std": 0,
+        "min": 0,
+        "25%": 0,
+        "50%": 0,
+        "75%": 0,
+        "max": 0
+      }
+    },
+    "reports/eda_tables/flipkart_intervention_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "direct_treatment",
+        "post_treatment",
+        "observations",
+        "products",
+        "mean_selling_price",
+        "mean_untreated_price",
+        "mean_units_sold",
+        "mean_demand"
+      ],
+      "expected_rows": 3,
+      "numeric_columns": [
+        "direct_treatment",
+        "post_treatment",
+        "observations",
+        "products",
+        "mean_selling_price",
+        "mean_untreated_price",
+        "mean_units_sold",
+        "mean_demand"
+      ],
+      "expected_missing_values": {
+        "direct_treatment": 0,
+        "post_treatment": 0,
+        "observations": 0,
+        "products": 0,
+        "mean_selling_price": 0,
+        "mean_untreated_price": 0,
+        "mean_units_sold": 0,
+        "mean_demand": 0
+      }
+    },
+    "reports/eda_tables/flipkart_treatment_verification.csv": {
+      "type": "csv",
+      "columns": [
+        "direct_treatment_rows",
+        "mean_selling_price",
+        "mean_untreated_price",
+        "observed_price_reduction_pct",
+        "expected_reduction_pct"
+      ],
+      "expected_rows": 1,
+      "numeric_columns": [
+        "direct_treatment_rows",
+        "mean_selling_price",
+        "mean_untreated_price",
+        "observed_price_reduction_pct",
+        "expected_reduction_pct"
+      ],
+      "expected_missing_values": {
+        "direct_treatment_rows": 0,
+        "mean_selling_price": 0,
+        "mean_untreated_price": 0,
+        "observed_price_reduction_pct": 0,
+        "expected_reduction_pct": 0
+      }
+    },
+    "reports/eda_tables/inventory_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "total_starting_inventory",
+        "total_units_sold",
+        "total_ending_inventory",
+        "average_starting_inventory",
+        "average_ending_inventory"
+      ],
+      "expected_rows": 4,
+      "numeric_columns": [
+        "total_starting_inventory",
+        "total_units_sold",
+        "total_ending_inventory",
+        "average_starting_inventory",
+        "average_ending_inventory"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "total_starting_inventory": 0,
+        "total_units_sold": 0,
+        "total_ending_inventory": 0,
+        "average_starting_inventory": 0,
+        "average_ending_inventory": 0
+      }
+    },
+    "reports/eda_tables/marketplace_category_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "category",
+        "revenue",
+        "units_sold",
+        "average_price",
+        "average_demand"
+      ],
+      "expected_rows": 20,
+      "numeric_columns": [
+        "revenue",
+        "units_sold",
+        "average_price",
+        "average_demand"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "category": 0,
+        "revenue": 0,
+        "units_sold": 0,
+        "average_price": 0,
+        "average_demand": 0
+      }
+    },
+    "reports/eda_tables/marketplace_inventory.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "category",
+        "starting_inventory",
+        "units_sold",
+        "ending_inventory"
+      ],
+      "expected_rows": 20,
+      "numeric_columns": [
+        "starting_inventory",
+        "units_sold",
+        "ending_inventory"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "category": 0,
+        "starting_inventory": 0,
+        "units_sold": 0,
+        "ending_inventory": 0
+      }
+    },
+    "reports/eda_tables/marketplace_performance.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "total_revenue",
+        "total_units_sold",
+        "average_selling_price",
+        "average_demand",
+        "total_products",
+        "observations"
+      ],
+      "expected_rows": 4,
+      "numeric_columns": [
+        "total_revenue",
+        "total_units_sold",
+        "average_selling_price",
+        "average_demand",
+        "total_products",
+        "observations"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "total_revenue": 0,
+        "total_units_sold": 0,
+        "average_selling_price": 0,
+        "average_demand": 0,
+        "total_products": 0,
+        "observations": 0
+      }
+    },
+    "reports/eda_tables/marketplace_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "total_revenue",
+        "total_units_sold",
+        "average_selling_price",
+        "average_demand",
+        "total_products",
+        "observations"
+      ],
+      "expected_rows": 4,
+      "numeric_columns": [
+        "total_revenue",
+        "total_units_sold",
+        "average_selling_price",
+        "average_demand",
+        "total_products",
+        "observations"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "total_revenue": 0,
+        "total_units_sold": 0,
+        "average_selling_price": 0,
+        "average_demand": 0,
+        "total_products": 0,
+        "observations": 0
+      }
+    },
+    "reports/eda_tables/monthly_demand_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "month",
+        "demand",
+        "units_sold",
+        "revenue",
+        "month_name"
+      ],
+      "expected_rows": 12,
+      "numeric_columns": [
+        "month",
+        "demand",
+        "units_sold",
+        "revenue"
+      ],
+      "expected_missing_values": {
+        "month": 0,
+        "demand": 0,
+        "units_sold": 0,
+        "revenue": 0,
+        "month_name": 0
+      }
+    },
+    "reports/eda_tables/pre_post_analysis.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "period",
+        "revenue",
+        "units_sold",
+        "average_price",
+        "average_demand",
+        "observations",
+        "days",
+        "average_daily_revenue",
+        "average_daily_units_sold",
+        "average_revenue_per_observation"
+      ],
+      "expected_rows": 8,
+      "numeric_columns": [
+        "revenue",
+        "units_sold",
+        "average_price",
+        "average_demand",
+        "observations",
+        "days",
+        "average_daily_revenue",
+        "average_daily_units_sold",
+        "average_revenue_per_observation"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "period": 0,
+        "revenue": 0,
+        "units_sold": 0,
+        "average_price": 0,
+        "average_demand": 0,
+        "observations": 0,
+        "days": 0,
+        "average_daily_revenue": 0,
+        "average_daily_units_sold": 0,
+        "average_revenue_per_observation": 0
+      }
+    },
+    "reports/eda_tables/pre_post_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "period",
+        "total_revenue",
+        "total_units_sold",
+        "average_price",
+        "observations",
+        "days",
+        "average_daily_revenue",
+        "average_daily_units_sold",
+        "average_revenue_per_observation"
+      ],
+      "expected_rows": 2,
+      "numeric_columns": [
+        "total_revenue",
+        "total_units_sold",
+        "average_price",
+        "observations",
+        "days",
+        "average_daily_revenue",
+        "average_daily_units_sold",
+        "average_revenue_per_observation"
+      ],
+      "expected_missing_values": {
+        "period": 0,
+        "total_revenue": 0,
+        "total_units_sold": 0,
+        "average_price": 0,
+        "observations": 0,
+        "days": 0,
+        "average_daily_revenue": 0,
+        "average_daily_units_sold": 0,
+        "average_revenue_per_observation": 0
+      }
+    },
+    "reports/eda_tables/promotion_festival_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "promotion",
+        "festival",
+        "average_demand",
+        "total_units_sold",
+        "observations"
+      ],
+      "expected_rows": 4,
+      "numeric_columns": [
+        "promotion",
+        "festival",
+        "average_demand",
+        "total_units_sold",
+        "observations"
+      ],
+      "expected_missing_values": {
+        "promotion": 0,
+        "festival": 0,
+        "average_demand": 0,
+        "total_units_sold": 0,
+        "observations": 0
+      }
+    },
+    "reports/eda_tables/spillover_descriptive_comparison.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "spillover_treatment",
+        "mean_demand",
+        "mean_expected_demand",
+        "observations"
+      ],
+      "expected_rows": 6,
+      "numeric_columns": [
+        "spillover_treatment",
+        "mean_demand",
+        "mean_expected_demand",
+        "observations"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "spillover_treatment": 0,
+        "mean_demand": 0,
+        "mean_expected_demand": 0,
+        "observations": 0
+      }
+    },
+    "reports/eda_tables/spillover_exposure_counts.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "spillover_observations",
+        "affected_products",
+        "mean_demand",
+        "mean_expected_demand"
+      ],
+      "expected_rows": 3,
+      "numeric_columns": [
+        "spillover_observations",
+        "affected_products",
+        "mean_demand",
+        "mean_expected_demand"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "spillover_observations": 0,
+        "affected_products": 0,
+        "mean_demand": 0,
+        "mean_expected_demand": 0
+      }
+    },
+    "reports/eda_tables/treated_control_product_counts.csv": {
+      "type": "csv",
+      "columns": [
+        "treatment_group",
+        "product_count",
+        "observations"
+      ],
+      "expected_rows": 2,
+      "numeric_columns": [
+        "product_count",
+        "observations"
+      ],
+      "expected_missing_values": {
+        "treatment_group": 0,
+        "product_count": 0,
+        "observations": 0
+      }
+    },
+    "reports/eda_tables/treated_control_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "treatment_group",
+        "total_revenue",
+        "total_units_sold",
+        "average_price",
+        "average_demand",
+        "observations",
+        "products"
+      ],
+      "expected_rows": 8,
+      "numeric_columns": [
+        "total_revenue",
+        "total_units_sold",
+        "average_price",
+        "average_demand",
+        "observations",
+        "products"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "treatment_group": 0,
+        "total_revenue": 0,
+        "total_units_sold": 0,
+        "average_price": 0,
+        "average_demand": 0,
+        "observations": 0,
+        "products": 0
+      }
+    },
+    "reports/eda_tables/treatment_counts.csv": {
+      "type": "csv",
+      "columns": [
+        "Metric",
+        "Count"
+      ],
+      "expected_rows": 3,
+      "numeric_columns": [
+        "Count"
+      ],
+      "expected_missing_values": {
+        "Metric": 0,
+        "Count": 0
+      }
+    },
+    "reports/eda_tables/treatment_group_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "treatment_group",
+        "total_revenue",
+        "total_units_sold",
+        "average_price",
+        "average_demand",
+        "observations",
+        "products"
+      ],
+      "expected_rows": 8,
+      "numeric_columns": [
+        "total_revenue",
+        "total_units_sold",
+        "average_price",
+        "average_demand",
+        "observations",
+        "products"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "treatment_group": 0,
+        "total_revenue": 0,
+        "total_units_sold": 0,
+        "average_price": 0,
+        "average_demand": 0,
+        "observations": 0,
+        "products": 0
+      }
+    },
+    "reports/eda_tables/validation_checks.csv": {
+      "type": "csv",
+      "columns": [
+        "Check",
+        "Passed",
+        "Details",
+        "Result"
+      ],
+      "expected_rows": 8,
+      "numeric_columns": [],
+      "expected_missing_values": {
+        "Check": 0,
+        "Passed": 0,
+        "Details": 0,
+        "Result": 0
+      }
+    },
+    "reports/eda_tables/weekday_demand_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "weekday",
+        "average_demand",
+        "total_units_sold"
+      ],
+      "expected_rows": 7,
+      "numeric_columns": [
+        "average_demand",
+        "total_units_sold"
+      ],
+      "expected_missing_values": {
+        "weekday": 0,
+        "average_demand": 0,
+        "total_units_sold": 0
+      }
+    },
+    "reports/eda_figures/category_revenue.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/category_units_sold.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/correlation_heatmap.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/flipkart_price_trend.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/marketplace_category_heatmap.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/marketplace_daily_revenue_trends.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/marketplace_revenue.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/marketplace_revenue_contribution.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/marketplace_units_sold.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/monthly_demand.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/pre_post_average_price.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/pre_post_daily_revenue.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/pre_post_daily_units.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/pre_post_marketplace_average_price.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/pre_post_marketplace_revenue.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/pre_post_marketplace_units_sold.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/promotion_festival_demand.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/treated_control_average_price_trends.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/treated_control_distributions.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/treated_control_revenue_trends.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/treated_control_units_sold_trends.png": {
+      "type": "png"
+    },
+    "reports/eda_figures/weekday_demand.png": {
+      "type": "png"
+    },
+    "reports/EDA_ANALYSIS_REPORT.md": {
+      "type": "markdown",
+      "required_image_references": [
+        "category_revenue.png",
+        "category_units_sold.png",
+        "correlation_heatmap.png",
+        "flipkart_price_trend.png",
+        "marketplace_category_heatmap.png",
+        "marketplace_daily_revenue_trends.png",
+        "marketplace_revenue.png",
+        "marketplace_revenue_contribution.png",
+        "marketplace_units_sold.png",
+        "monthly_demand.png",
+        "pre_post_average_price.png",
+        "pre_post_daily_revenue.png",
+        "pre_post_daily_units.png",
+        "pre_post_marketplace_average_price.png",
+        "pre_post_marketplace_revenue.png",
+        "pre_post_marketplace_units_sold.png",
+        "promotion_festival_demand.png",
+        "treated_control_average_price_trends.png",
+        "treated_control_distributions.png",
+        "treated_control_revenue_trends.png",
+        "treated_control_units_sold_trends.png",
+        "weekday_demand.png"
+      ]
+    },
+    "reports/scm_diagnostics/scm_ground_truth_diagnostic_daily.csv": {
+      "type": "csv",
+      "columns": [
+        "category",
+        "date",
+        "day_number",
+        "treated_products",
+        "observed_revenue",
+        "unconstrained_expected_gap",
+        "conditional_inventory_gap",
+        "actual_stock_limitation_rate",
+        "revenue_gap",
+        "benchmark_difference"
+      ],
+      "expected_rows": 630,
+      "numeric_columns": [
+        "day_number",
+        "treated_products",
+        "observed_revenue",
+        "unconstrained_expected_gap",
+        "conditional_inventory_gap",
+        "actual_stock_limitation_rate",
+        "revenue_gap",
+        "benchmark_difference"
+      ],
+      "expected_missing_values": {
+        "category": 0,
+        "date": 0,
+        "day_number": 0,
+        "treated_products": 0,
+        "observed_revenue": 0,
+        "unconstrained_expected_gap": 0,
+        "conditional_inventory_gap": 0,
+        "actual_stock_limitation_rate": 0,
+        "revenue_gap": 0,
+        "benchmark_difference": 0
+      }
+    },
+    "reports/scm_diagnostics/scm_ground_truth_diagnostic_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "category",
+        "observations",
+        "mean_realized_scm_gap",
+        "mean_unconstrained_expected_gap",
+        "mean_conditional_inventory_gap",
+        "mean_benchmark_difference",
+        "mae_vs_unconstrained",
+        "mae_vs_conditional_inventory",
+        "mean_stock_limitation_rate"
+      ],
+      "expected_rows": 6,
+      "numeric_columns": [
+        "observations",
+        "mean_realized_scm_gap",
+        "mean_unconstrained_expected_gap",
+        "mean_conditional_inventory_gap",
+        "mean_benchmark_difference",
+        "mae_vs_unconstrained",
+        "mae_vs_conditional_inventory",
+        "mean_stock_limitation_rate"
+      ],
+      "expected_missing_values": {
+        "category": 0,
+        "observations": 0,
+        "mean_realized_scm_gap": 0,
+        "mean_unconstrained_expected_gap": 0,
+        "mean_conditional_inventory_gap": 0,
+        "mean_benchmark_difference": 0,
+        "mae_vs_unconstrained": 0,
+        "mae_vs_conditional_inventory": 0,
+        "mean_stock_limitation_rate": 0
+      }
+    },
+    "reports/scm_diagnostics/scm_model_classification.csv": {
+      "type": "csv",
+      "columns": [
+        "model",
+        "outcome",
+        "uses_generator_expected_demand",
+        "classification",
+        "benchmark",
+        "benchmark_alignment"
+      ],
+      "expected_rows": 3,
+      "numeric_columns": [],
+      "expected_missing_values": {
+        "model": 0,
+        "outcome": 0,
+        "uses_generator_expected_demand": 0,
+        "classification": 0,
+        "benchmark": 0,
+        "benchmark_alignment": 0
+      }
+    },
+    "reports/scm_diagnostics/scm_multiple_placebo_windows.csv": {
+      "type": "csv",
+      "columns": [
+        "category",
+        "fake_intervention_day",
+        "training_days",
+        "evaluation_days",
+        "evaluation_end_day",
+        "active_donors",
+        "pre_rmse",
+        "placebo_rmse",
+        "mean_placebo_gap",
+        "total_placebo_gap",
+        "placebo_to_pre_rmse_ratio",
+        "normalized_mean_placebo_gap_pct"
+      ],
+      "expected_rows": 15,
+      "numeric_columns": [
+        "fake_intervention_day",
+        "training_days",
+        "evaluation_days",
+        "evaluation_end_day",
+        "active_donors",
+        "pre_rmse",
+        "placebo_rmse",
+        "mean_placebo_gap",
+        "total_placebo_gap",
+        "placebo_to_pre_rmse_ratio",
+        "normalized_mean_placebo_gap_pct"
+      ],
+      "expected_missing_values": {
+        "category": 0,
+        "fake_intervention_day": 0,
+        "training_days": 0,
+        "evaluation_days": 0,
+        "evaluation_end_day": 0,
+        "active_donors": 0,
+        "pre_rmse": 0,
+        "placebo_rmse": 0,
+        "mean_placebo_gap": 0,
+        "total_placebo_gap": 0,
+        "placebo_to_pre_rmse_ratio": 0,
+        "normalized_mean_placebo_gap_pct": 0
+      }
+    },
+    "reports/dml_balance_diagnostics/dml_att_support_membership.csv": {
+      "type": "csv",
+      "columns": [
+        "product_id",
+        "category",
+        "treatment",
+        "propensity_score",
+        "within_att_common_support"
+      ],
+      "expected_rows": 100,
+      "numeric_columns": [
+        "treatment",
+        "propensity_score"
+      ],
+      "expected_missing_values": {
+        "product_id": 0,
+        "category": 0,
+        "treatment": 0,
+        "propensity_score": 0,
+        "within_att_common_support": 0
+      }
+    },
+    "reports/dml_balance_diagnostics/dml_balance_by_covariate.csv": {
+      "type": "csv",
+      "columns": [
+        "sample",
+        "method",
+        "covariate",
+        "treated_mean",
+        "weighted_control_mean",
+        "smd",
+        "absolute_smd",
+        "balanced"
+      ],
+      "expected_rows": 80,
+      "numeric_columns": [
+        "treated_mean",
+        "weighted_control_mean",
+        "smd",
+        "absolute_smd"
+      ],
+      "expected_missing_values": {
+        "sample": 0,
+        "method": 0,
+        "covariate": 0,
+        "treated_mean": 0,
+        "weighted_control_mean": 0,
+        "smd": 0,
+        "absolute_smd": 0,
+        "balanced": 0
+      }
+    },
+    "reports/dml_balance_diagnostics/dml_balance_control_weights.csv": {
+      "type": "csv",
+      "columns": [
+        "sample",
+        "method",
+        "product_id",
+        "normalized_control_weight"
+      ],
+      "expected_rows": 548,
+      "numeric_columns": [
+        "normalized_control_weight"
+      ],
+      "expected_missing_values": {
+        "sample": 0,
+        "method": 0,
+        "product_id": 0,
+        "normalized_control_weight": 0
+      }
+    },
+    "reports/dml_balance_diagnostics/dml_balance_method_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "sample",
+        "method",
+        "status",
+        "treated_n",
+        "control_n",
+        "effective_control_sample_size",
+        "max_normalized_control_weight",
+        "nonzero_control_weights",
+        "max_absolute_continuous_smd",
+        "mean_absolute_continuous_smd",
+        "continuous_covariates_balanced",
+        "max_absolute_category_smd"
+      ],
+      "expected_rows": 8,
+      "numeric_columns": [
+        "treated_n",
+        "control_n",
+        "effective_control_sample_size",
+        "max_normalized_control_weight",
+        "nonzero_control_weights",
+        "max_absolute_continuous_smd",
+        "mean_absolute_continuous_smd",
+        "continuous_covariates_balanced",
+        "max_absolute_category_smd"
+      ],
+      "expected_missing_values": {
+        "sample": 0,
+        "method": 0,
+        "status": 0,
+        "treated_n": 0,
+        "control_n": 0,
+        "effective_control_sample_size": 0,
+        "max_normalized_control_weight": 0,
+        "nonzero_control_weights": 0,
+        "max_absolute_continuous_smd": 0,
+        "mean_absolute_continuous_smd": 0,
+        "continuous_covariates_balanced": 0,
+        "max_absolute_category_smd": 0
+      }
+    },
+    "reports/dml_balance_diagnostics/dml_weighted_change_sensitivity.csv": {
+      "type": "csv",
+      "columns": [
+        "sample",
+        "method",
+        "outcome",
+        "treated_mean_change",
+        "weighted_control_mean_change",
+        "weighted_change_contrast",
+        "interpretation"
+      ],
+      "expected_rows": 16,
+      "numeric_columns": [
+        "treated_mean_change",
+        "weighted_control_mean_change",
+        "weighted_change_contrast"
+      ],
+      "expected_missing_values": {
+        "sample": 0,
+        "method": 0,
+        "outcome": 0,
+        "treated_mean_change": 0,
+        "weighted_control_mean_change": 0,
+        "weighted_change_contrast": 0,
+        "interpretation": 0
+      }
+    },
+    "reports/spillover_diagnostics/spillover_exposure_validation.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "observations",
+        "direct_observations",
+        "spillover_observations"
+      ],
+      "expected_rows": 4,
+      "numeric_columns": [
+        "observations",
+        "direct_observations",
+        "spillover_observations"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "observations": 0,
+        "direct_observations": 0,
+        "spillover_observations": 0
+      }
+    },
+    "reports/spillover_diagnostics/spillover_product_level_changes.csv": {
+      "type": "csv",
+      "columns": [
+        "product_id",
+        "category",
+        "treatment_group",
+        "base_price",
+        "base_demand",
+        "post",
+        "pre",
+        "assigned",
+        "pre_mean",
+        "change",
+        "marketplace",
+        "outcome"
+      ],
+      "expected_rows": 900,
+      "numeric_columns": [
+        "base_price",
+        "base_demand",
+        "post",
+        "pre",
+        "assigned",
+        "pre_mean",
+        "change"
+      ],
+      "expected_missing_values": {
+        "product_id": 0,
+        "category": 0,
+        "treatment_group": 0,
+        "base_price": 0,
+        "base_demand": 0,
+        "post": 0,
+        "pre": 0,
+        "assigned": 0,
+        "pre_mean": 0,
+        "change": 0,
+        "marketplace": 0,
+        "outcome": 0
+      }
+    },
+    "reports/spillover_diagnostics/spillover_effect_estimates.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "outcome",
+        "products",
+        "treated_products",
+        "control_products",
+        "unadjusted_change_contrast",
+        "adjusted_change_contrast",
+        "hc3_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "pre_intervention_placebo_contrast",
+        "inference"
+      ],
+      "expected_rows": 9,
+      "numeric_columns": [
+        "products",
+        "treated_products",
+        "control_products",
+        "unadjusted_change_contrast",
+        "adjusted_change_contrast",
+        "hc3_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "pre_intervention_placebo_contrast"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "outcome": 0,
+        "products": 0,
+        "treated_products": 0,
+        "control_products": 0,
+        "unadjusted_change_contrast": 0,
+        "adjusted_change_contrast": 0,
+        "hc3_standard_error": 0,
+        "exploratory_ci_lower": 0,
+        "exploratory_ci_upper": 0,
+        "pre_intervention_placebo_contrast": 0,
+        "inference": 0
+      }
+    },
+    "reports/spillover_diagnostics/spillover_expected_benchmarks.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "outcome",
+        "treated_products",
+        "benchmark_observations",
+        "expected_ground_truth_effect",
+        "benchmark_type"
+      ],
+      "expected_rows": 9,
+      "numeric_columns": [
+        "treated_products",
+        "benchmark_observations",
+        "expected_ground_truth_effect"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "outcome": 0,
+        "treated_products": 0,
+        "benchmark_observations": 0,
+        "expected_ground_truth_effect": 0,
+        "benchmark_type": 0
+      }
+    },
+    "reports/spillover_diagnostics/spillover_benchmark_comparison.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "outcome",
+        "products",
+        "treated_products",
+        "control_products",
+        "unadjusted_change_contrast",
+        "adjusted_change_contrast",
+        "hc3_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "pre_intervention_placebo_contrast",
+        "inference",
+        "benchmark_observations",
+        "expected_ground_truth_effect",
+        "benchmark_type",
+        "signed_benchmark_difference",
+        "absolute_benchmark_difference"
+      ],
+      "expected_rows": 9,
+      "numeric_columns": [
+        "products",
+        "treated_products",
+        "control_products",
+        "unadjusted_change_contrast",
+        "adjusted_change_contrast",
+        "hc3_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "pre_intervention_placebo_contrast",
+        "benchmark_observations",
+        "expected_ground_truth_effect",
+        "signed_benchmark_difference",
+        "absolute_benchmark_difference"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "outcome": 0,
+        "products": 0,
+        "treated_products": 0,
+        "control_products": 0,
+        "unadjusted_change_contrast": 0,
+        "adjusted_change_contrast": 0,
+        "hc3_standard_error": 0,
+        "exploratory_ci_lower": 0,
+        "exploratory_ci_upper": 0,
+        "pre_intervention_placebo_contrast": 0,
+        "inference": 0,
+        "benchmark_observations": 0,
+        "expected_ground_truth_effect": 0,
+        "benchmark_type": 0,
+        "signed_benchmark_difference": 0,
+        "absolute_benchmark_difference": 0
+      }
+    },
+    "reports/spillover_diagnostics/spillover_dowhy_identification.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "outcome",
+        "products",
+        "treated_products",
+        "identified_under_specified_graph",
+        "adjustment_set",
+        "category_indicator_mapping",
+        "target_units_requested",
+        "dowhy_estimated_effect",
+        "independent_ols_effect",
+        "ols_reconstruction_difference",
+        "random_common_cause_effect",
+        "random_common_cause_difference",
+        "refutation_simulations",
+        "latent_backdoor_identified",
+        "interpretation"
+      ],
+      "expected_rows": 9,
+      "numeric_columns": [
+        "products",
+        "treated_products",
+        "dowhy_estimated_effect",
+        "independent_ols_effect",
+        "ols_reconstruction_difference",
+        "random_common_cause_effect",
+        "random_common_cause_difference",
+        "refutation_simulations"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "outcome": 0,
+        "products": 0,
+        "treated_products": 0,
+        "identified_under_specified_graph": 0,
+        "adjustment_set": 0,
+        "category_indicator_mapping": 0,
+        "target_units_requested": 0,
+        "dowhy_estimated_effect": 0,
+        "independent_ols_effect": 0,
+        "ols_reconstruction_difference": 0,
+        "random_common_cause_effect": 0,
+        "random_common_cause_difference": 0,
+        "refutation_simulations": 0,
+        "latent_backdoor_identified": 0,
+        "interpretation": 0
+      }
+    },
+    "reports/spillover_diagnostics/spillover_assumed_dag.dot": {
+      "type": "dot",
+      "required_terms": [
+        "digraph",
+        "assigned",
+        "change",
+        "base_price",
+        "base_demand"
+      ]
+    }
+  },
+  "test_suites": [
+    {
+      "script": "tests/test_pipeline_validation.py",
+      "expected_tests": 24
+    },
+    {
+      "script": "tests/test_config_generator.py",
+      "expected_tests": 17
+    },
+    {
+      "script": "tests/test_scm_methodology.py",
+      "expected_tests": 27
+    },
+    {
+      "script": "tests/test_dml_balance_overlap.py",
+      "expected_tests": 21
+    },
+    {
+      "script": "tests/test_spillover_analysis.py",
+      "expected_tests": 33
+    },
+    {
+      "script": "tests/test_complete_project.py",
+      "expected_tests": 22
+    },
+    {
+      "script": "tests/test_project_run_status.py",
+      "expected_tests": 12
+    }
+  ],
+  "expected_core_pipeline_stages": 18,
+  "expected_core_artifacts": 30,
+  "expected_standalone_artifacts": 65,
+  "expected_total_artifacts": 95,
+  "expected_existing_regression_tests": 122,
+  "expected_total_regression_tests": 156
+}
