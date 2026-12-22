@@ -3348,4 +3348,180 @@ METHODOLOGICAL LIMITATIONS
 
 ---
 
+## 21. Twelfth Corrective Action Cycle: DML Balance and Overlap
+
+**Assessment Date:** 22 December 2026
+
+**Baseline Commit:** 56f5d93
+
+**Findings:** AUD-13 and AUD-14
+
+### 21.1 Original Balance and Overlap
+
+The existing ATT propensity weighting procedure improved the
+five measured continuous covariates, but none achieved the
+absolute SMD threshold of 0.1.
+
+The original effective control sample size was 46.379087.
+
+ATT common support retained 16 treated and 57 control products.
+
+### 21.2 Alternative Weighting Methods
+
+Four methods were evaluated within the full sample and the
+ATT empirical common-support sample.
+
+- Unweighted comparison
+- Existing ATT propensity odds
+- Capped ATT odds at the 95th percentile
+- Minimum-dispersion balancing weights
+
+The optimization uses measured baseline covariates and category
+membership without using post-treatment outcomes.
+
+A fixed full-sample standard deviation denominator is retained
+for comparable standardized mean differences across designs.
+
+### 21.3 Full-Sample Balance Results
+
+| Method | Maximum absolute SMD | Balanced covariates | Control ESS |
+|---|---:|---:|---:|
+| Unweighted | 0.948469 | 0/5 | 80.000000 |
+| ATT propensity odds | 0.322454 | 0/5 | 46.379087 |
+| Capped ATT odds | 0.338200 | 0/5 | 48.401675 |
+| Minimum dispersion | 0.100000 | 5/5 | 33.596293 |
+
+Minimum-dispersion balancing achieves the specified continuous
+balance threshold and category balance within numerical tolerance.
+
+The improvement is accompanied by reduced effective control
+sample size and concentration on fewer control products.
+
+### 21.4 Common-Support Balance Results
+
+| Method | Maximum absolute SMD | Balanced covariates | Control ESS |
+|---|---:|---:|---:|
+| Unweighted | 0.404670 | 1/5 | 57.000000 |
+| ATT propensity odds | 0.097844 | 5/5 | 39.668473 |
+| Capped ATT odds | 0.086581 | 5/5 | 41.112159 |
+| Minimum dispersion | 0.100000 | 5/5 | 44.086907 |
+
+Restricted-sample balancing improves measured balance, but
+excludes four treated products and 23 control products.
+
+The restricted target population differs from the full ATT
+target population.
+
+### 21.5 Exploratory Outcome Sensitivity
+
+| Method | Revenue change contrast | Units sold change contrast |
+|---|---:|---:|
+| Full-sample minimum dispersion | 35459.625931 | 24.625735 |
+| Common-support minimum dispersion | 34005.469541 | 23.135318 |
+
+These are exploratory weighted outcome-change contrasts, not
+cross-fitted doubly robust ATT estimates.
+
+Existing ATT estimates of 32208.218131 for revenue and
+24.951879 for units sold are preserved.
+
+### 21.6 Technical Validation
+
+| Validation component | Result |
+|---|---|
+| Pipeline regression tests | 24/24 |
+| Configuration and generator tests | 17/17 |
+| SCM methodology tests | 27/27 |
+| Balance and overlap tests | 21/21 |
+| Total automated regression tests | 89/89 |
+| Full pipeline stages | 18/18 |
+| Existing validated artifacts | 30/30 |
+| Processed CSV preservation | 28/28 |
+| Byte-identical processed CSVs | 21 |
+| Numerically equivalent processed CSVs | 7 |
+| Standalone diagnostic artifacts | 9/9 |
+| Post-regeneration diagnostic tests | 48/48 |
+| Raw datasets preserved | 3/3 |
+| Bootstrap estimates preserved | 600/600 |
+| EDA artifacts preserved | PASS |
+
+### 21.7 Environment and Reproducibility Correction
+
+An initial full pipeline run selected global Python 3.14 instead
+of the project Python 3.12 virtual environment and stopped at
+the DML stage because scikit-learn was unavailable.
+
+The failed-stage output restoration worked as designed.
+
+Temporary regenerated outputs were restored and the pipeline
+was successfully rerun using the project virtual environment.
+
+The SCM reproducibility regression test retains byte-identical
+comparison as its first check and permits strict numerical
+equivalence using rtol=1e-12 and atol=1e-8.
+
+No existing SCM implementation or validated numerical result
+was replaced by this test portability adjustment.
+
+### 21.8 Dashboard Integration
+
+| Validation component | Result |
+|---|---|
+| Balance diagnostic sections | 4/4 |
+| Full and common-support selection | 2/2 |
+| Existing ATT metrics | 5/5 |
+| SCM navigation | PASS |
+| Robustness navigation | PASS |
+| Runtime exceptions | 0 |
+| Streamlit errors | 0 |
+
+### 21.9 Diagnostic Deliverables
+
+The new module is dml/dml_balance_overlap_diagnostics.py.
+
+Its automated regression tests are in
+tests/test_dml_balance_overlap.py.
+
+Five diagnostic CSV files are available under
+reports/dml_balance_diagnostics/.
+
+The new diagnostics execute separately from the existing
+18-stage validated pipeline and are not covered by its
+stage-level publication rollback contracts.
+
+### 21.10 Formal Methodological Assessment
+
+| Audit finding | Status |
+|---|---|
+| AUD-13 | OPEN - ASSESSED WITH VALIDATED BALANCING MITIGATION |
+| AUD-14 | OPEN - ASSESSED WITH VALIDATED SUPPORT DIAGNOSTICS |
+
+Alternative balancing achieves the target for the selected
+measured covariates, but does not eliminate the original
+treatment assignment imbalance or unobserved confounding.
+
+Limited empirical overlap remains a research limitation.
+
+### 21.11 Cumulative Progress
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Technically resolved findings | 12 |
+| Additional open findings assessed | 5 |
+| Pending initial assessment | 1 |
+| Total formally open findings | 6 |
+| Formal audit resolution | 66.67% |
+| Correction or assessment coverage | 94.44% |
+
+AUD-18 remains pending further corrective assessment.
+
+These metrics measure audit correction and assessment coverage,
+not overall project completion or causal research validity.
+
+**Batch 3 Status:** TECHNICALLY VALIDATED WITH RETAINED
+METHODOLOGICAL LIMITATIONS
+
+---
+
 **End of Report**

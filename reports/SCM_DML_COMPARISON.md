@@ -691,3 +691,39 @@ and validated mitigations.
 
 Refer to PIPELINE_CORRECTIVE_ACTION_REPORT.md, Section 20,
 for the full validation evidence.
+
+## Balance and Common-Support Sensitivity Assessment
+
+**Assessment date:** 22 December 2026
+
+Additional diagnostics were implemented for AUD-13 and AUD-14.
+
+Four weighting approaches were evaluated across the full
+sample and ATT empirical common-support sample.
+
+Minimum-dispersion balancing achieves absolute SMD within
+0.1 for all five measured continuous covariates and exact
+category balance within numerical tolerance.
+
+The full-sample effective control sample size is 33.596293,
+compared with 46.379087 under existing ATT propensity weighting.
+
+The restricted-sample minimum-dispersion effective control
+sample size is 44.086907.
+
+The restricted sample contains 16 treated and 57 control
+products and therefore differs from the full ATT population.
+
+Alternative weighted change contrasts remain exploratory.
+
+Existing doubly robust ATT, PLR, SCM and bootstrap numerical
+results are preserved.
+
+All 21 new balance and overlap tests and all 89 cumulative
+regression tests passed.
+
+AUD-13 and AUD-14 remain formally open with documented and
+validated methodological mitigations.
+
+Refer to Section 21 of PIPELINE_CORRECTIVE_ACTION_REPORT.md
+for complete validation evidence.

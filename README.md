@@ -1300,7 +1300,7 @@ completion or established causal research validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for the complete validation evidence.
 
-### Latest Pipeline Validation
+### Eleventh Corrective Action Validation
 
 On 22 December 2026, SCM methodology diagnostics were
 implemented for AUD-06, AUD-10 and AUD-11.
@@ -1339,6 +1339,44 @@ The existing validated 18-stage pipeline remains unchanged.
 
 See reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md, Section 20,
 for complete validation evidence.
+
+### Latest Pipeline Validation
+
+On 22 December 2026, alternative DML weighting and common-support
+diagnostics were implemented for AUD-13 and AUD-14.
+
+| Validation component | Result |
+|---|---|
+| Total automated regression tests | 89/89 |
+| New balance and overlap tests | 21/21 |
+| Full analysis pipeline | 18/18 PASS |
+| Existing managed artifacts | 30/30 |
+| Existing processed CSV validation | 28/28 |
+| New balance diagnostic files | 5/5 |
+| Full-sample measured covariates balanced | 5/5 |
+| Common-support measured covariates balanced | 5/5 |
+| Full-sample minimum-dispersion control ESS | 33.60 |
+| Common-support minimum-dispersion control ESS | 44.09 |
+| Dashboard validation | PASS |
+| Existing ATT metrics preserved | 5/5 |
+| Formal audit resolution | 66.67% |
+| Correction or assessment coverage | 94.44% |
+
+The alternative weighting results are exploratory sensitivity
+diagnostics and do not replace the validated doubly robust ATT.
+
+Limited overlap and unobserved confounding remain limitations.
+
+Run the standalone diagnostics using the project virtual
+environment:
+
+    python dml/dml_balance_overlap_diagnostics.py
+    python tests/test_dml_balance_overlap.py
+
+Diagnostic outputs are stored in reports/dml_balance_diagnostics/.
+
+Refer to Section 21 of the Pipeline Corrective Action Report
+for complete implementation and validation evidence.
 
 ### Running the Analysis Pipeline
 

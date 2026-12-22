@@ -494,6 +494,192 @@ elif section == "Synthetic Control":
 
 elif section == "DML Analysis":
 
+    st.subheader("Covariate Balance and Overlap Sensitivity")
+
+    from pathlib import Path as BalancePath
+
+    balance_dir = (
+        BalancePath(__file__).resolve().parents[1]
+        / "reports"
+        / "dml_balance_diagnostics"
+    )
+
+    balance_files = {
+        "covariates": "dml_balance_by_covariate.csv",
+        "summary": "dml_balance_method_summary.csv",
+        "contrasts": "dml_weighted_change_sensitivity.csv",
+        "membership": "dml_att_support_membership.csv"
+    }
+
+    if all(
+        (balance_dir / name).exists()
+        for name in balance_files.values()
+    ):
+
+        balance_data = {
+            key: pd.read_csv(balance_dir / name)
+            for key, name in balance_files.items()
+        }
+
+        sample = st.selectbox(
+            "Balance diagnostic sample",
+            ["full_sample", "att_common_support"],
+            format_func=lambda value: {
+                "full_sample": "Full sample",
+                "att_common_support": "ATT common support"
+            }[value],
+            key="balance_diagnostic_sample"
+        )
+
+        balance = balance_data["covariates"]
+
+        summary = balance_data["summary"]
+
+        contrasts = balance_data["contrasts"]
+
+        membership = balance_data["membership"]
+
+        selected = balance[
+            balance["sample"].eq(sample)
+            & ~balance["covariate"].str.startswith("category:")
+        ].copy()
+
+        selected["method"] = selected["method"].replace({
+            "unweighted": "Unweighted",
+            "att_propensity_odds": "ATT propensity odds",
+            "capped_att_odds_p95": "Capped ATT weights",
+            "minimum_dispersion_balance": "Minimum dispersion"
+        })
+
+        balance_figure = px.bar(
+            selected,
+            x="covariate",
+            y="absolute_smd",
+            color="method",
+            barmode="group",
+            title="Measured Covariate Imbalance by Weighting Method",
+            labels={
+                "covariate": "Baseline covariate",
+                "absolute_smd": "Absolute SMD",
+                "method": "Weighting method"
+            }
+        )
+
+        balance_figure.add_hline(
+            y=0.1,
+            line_dash="dash",
+            annotation_text="Balance target: 0.1"
+        )
+
+        st.plotly_chart(
+            balance_figure,
+            width="stretch",
+            key="dml_balance_comparison_chart"
+        )
+
+        st.subheader("Balance and Effective Sample Size")
+
+        selected_summary = summary[
+            summary["sample"].eq(sample)
+        ]
+
+        st.dataframe(
+            selected_summary.round(4),
+            width="stretch",
+            hide_index=True
+        )
+
+        successful = selected_summary[
+            selected_summary["status"].eq("success")
+        ]
+
+        if not successful.empty:
+
+            tradeoff = px.scatter(
+                successful,
+                x="effective_control_sample_size",
+                y="max_absolute_continuous_smd",
+                color="method",
+                hover_data=[
+                    "control_n",
+                    "continuous_covariates_balanced"
+                ],
+                labels={
+                    "effective_control_sample_size":
+                        "Effective control sample size",
+                    "max_absolute_continuous_smd":
+                        "Maximum absolute continuous SMD"
+                },
+                title="Balance and Weight Concentration Trade-off"
+            )
+
+            tradeoff.add_hline(
+                y=0.1,
+                line_dash="dash"
+            )
+
+            st.plotly_chart(
+                tradeoff,
+                width="stretch",
+                key="dml_balance_ess_tradeoff"
+            )
+
+        st.subheader("ATT Common Support Coverage")
+
+        support = membership[
+            membership["within_att_common_support"]
+        ]
+
+        support_treated = int(
+            support["treatment"].eq(1).sum()
+        )
+
+        support_controls = int(
+            support["treatment"].eq(0).sum()
+        )
+
+        total_treated = int(
+            membership["treatment"].eq(1).sum()
+        )
+
+        total_controls = int(
+            membership["treatment"].eq(0).sum()
+        )
+
+        st.caption(
+            f"Treated products retained: "
+            f"{support_treated}/{total_treated}. "
+            f"Control products retained: "
+            f"{support_controls}/{total_controls}."
+        )
+
+        st.subheader("Exploratory Weighted Change Sensitivity")
+
+        st.dataframe(
+            contrasts[
+                contrasts["sample"].eq(sample)
+            ].round(4),
+            width="stretch",
+            hide_index=True
+        )
+
+        st.warning(
+            "Weighted change contrasts are exploratory comparisons, "
+            "not replacements for the cross-fitted doubly robust ATT. "
+            "Common-support restriction changes the target population. "
+            "Measured covariate balance does not establish the absence "
+            "of unobserved confounding or resolve limited overlap."
+        )
+
+    else:
+
+        st.info(
+            "Run dml/dml_balance_overlap_diagnostics.py "
+            "to generate the balance and overlap diagnostics."
+        )
+
+
+
     dml_df = load_data("dml_results.csv")
     att_df = load_data("dml_att_results.csv")
     att_diag = load_data("dml_att_diagnostics.csv")
