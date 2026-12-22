@@ -1340,7 +1340,7 @@ The existing validated 18-stage pipeline remains unchanged.
 See reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md, Section 20,
 for complete validation evidence.
 
-### Latest Pipeline Validation
+### Batch 3 Validation: DML Balance and Overlap
 
 On 22 December 2026, alternative DML weighting and common-support
 diagnostics were implemented for AUD-13 and AUD-14.
@@ -1378,6 +1378,61 @@ Diagnostic outputs are stored in reports/dml_balance_diagnostics/.
 Refer to Section 21 of the Pipeline Corrective Action Report
 for complete implementation and validation evidence.
 
+### Latest Pipeline Validation
+
+On 22 December 2026, separate exploratory spillover
+estimation and DoWhy formal identification workflows
+were implemented and technically validated.
+
+The analysis covers Amazon India, Meesho and Myntra
+across demand, units sold and revenue.
+
+| Validation component | Result |
+|---|---|
+| Regression tests | 122/122 |
+| Analysis pipeline stages | 18/18 |
+| Managed output artifacts | 30/30 |
+| Existing processed CSV files | 28/28 |
+| Previous diagnostic artifacts | 9/9 |
+| New spillover artifacts | 7/7 |
+| Formal DoWhy assessments | 9/9 |
+| Refutation simulations | 270 |
+| Independent regression reconstruction | PASS |
+| Raw dataset preservation | PASS |
+| EDA artifact preservation | PASS |
+| Dashboard compatibility | PASS |
+| Technically resolved audit findings | 12/18 |
+| Open findings assessed | 6/6 |
+| Pending initial assessment | 0 |
+| Formal audit resolution | 66.67% |
+| Correction or assessment coverage | 100.00% |
+
+The spillover diagnostics remain separate from
+the existing validated 18-stage automated pipeline.
+
+After executing the main pipeline, run the following
+commands using the project virtual environment:
+
+    python evaluation/spillover_effect_analysis.py
+    python causal_analysis/spillover_dowhy_analysis.py
+    python tests/test_spillover_analysis.py
+
+The dashboard includes separate spillover estimates,
+exploratory intervals, expected benchmark comparisons,
+DoWhy identification, an assumed causal DAG and
+refutation assessments.
+
+AUD-06, AUD-10, AUD-11, AUD-13, AUD-14 and AUD-18
+remain formally open with methodological assessments.
+
+Assessment coverage does not establish overall project
+completion or independent causal research validity.
+
+Refer to:
+
+- [Spillover Analysis Report](reports/SPILLOVER_ANALYSIS_REPORT.md)
+- [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -1400,8 +1455,8 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 
 ### Current Limitations and Future Work
 
-- Separate DoWhy estimation and refutation workflows are not yet implemented.
-- Separate causal estimation of spillover effects is not yet implemented.
+- DoWhy estimation and refutation workflows are implemented under assumed causal graphs.
+- Separate exploratory spillover estimation is implemented; interference-aware inference remains a limitation.
 - Paired counterfactual simulations with independently evolving inventory paths are not implemented.
 - Further dashboard integration, result visualisation and testing remain pending.
 - Integration of the three additional SCM scripts into the automated pipeline has been completed and validated (AUD-01).
@@ -1419,7 +1474,7 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - Centralized input and output validation, pipeline preflight checks and failed-stage output restoration have been implemented and validated (AUD-12).
 - Centralized configuration for the migrated analysis and generator parameters has been implemented and validated (AUD-16).
 - Generator validation before dataset publication and tested rollback safeguards have been implemented and validated (AUD-17).
-- Corrective implementation or methodological assessment of the remaining 6 pipeline audit findings is pending.
+- All 18 audit findings have been corrected or initially assessed. Six methodological findings remain formally open.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 

@@ -1,0 +1,10 @@
+marketplace,outcome,treated_products,benchmark_observations,expected_ground_truth_effect,benchmark_type
+Amazon India,demand,20,2520,-6.615024642857142,generator_expected_demand
+Amazon India,units_sold,20,2520,-6.615024642857142,conditional_inventory_expected
+Amazon India,revenue,20,2520,-23506.626408748016,conditional_inventory_expected
+Meesho,demand,20,2520,-7.681229603174605,generator_expected_demand
+Meesho,units_sold,20,2520,-7.681229603174605,conditional_inventory_expected
+Meesho,revenue,20,2520,-23858.669510490472,conditional_inventory_expected
+Myntra,demand,20,2520,-5.537500714285715,generator_expected_demand
+Myntra,units_sold,20,2520,-5.537500714285715,conditional_inventory_expected
+Myntra,revenue,20,2520,-20601.130141951984,conditional_inventory_expected

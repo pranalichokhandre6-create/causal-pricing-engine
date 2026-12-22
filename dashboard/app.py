@@ -1316,6 +1316,421 @@ elif section == "Spillover & Robustness":
             "magnitude or real-world causal validity."
         )
 
+
+    # Separate spillover estimation and identification diagnostics
+    st.divider()
+
+    st.header("Separate Spillover Effect Analysis")
+
+    st.caption(
+        "Synthetic cross-marketplace exposure analysis using "
+        "product-level pre/post changes."
+    )
+
+    spillover_dir = (
+        PROJECT_ROOT / "reports" / "spillover_diagnostics"
+    )
+
+    required_spillover_files = [
+        "spillover_exposure_validation.csv",
+        "spillover_effect_estimates.csv",
+        "spillover_benchmark_comparison.csv",
+        "spillover_dowhy_identification.csv",
+        "spillover_assumed_dag.dot"
+    ]
+
+    missing_spillover_files = [
+        name for name in required_spillover_files
+        if not (spillover_dir / name).is_file()
+    ]
+
+    if missing_spillover_files:
+
+        st.warning(
+            "Spillover diagnostics are unavailable. "
+            "Run the spillover analysis and DoWhy assessment scripts."
+        )
+
+    else:
+
+        exposure_df = pd.read_csv(
+            spillover_dir / "spillover_exposure_validation.csv"
+        )
+
+        spillover_df = pd.read_csv(
+            spillover_dir / "spillover_effect_estimates.csv"
+        )
+
+        benchmark_df = pd.read_csv(
+            spillover_dir / "spillover_benchmark_comparison.csv"
+        )
+
+        dowhy_df = pd.read_csv(
+            spillover_dir / "spillover_dowhy_identification.csv"
+        )
+
+        # Exposure overview
+        c1, c2, c3 = st.columns(3)
+
+        c1.metric(
+            "Spillover Marketplaces",
+            spillover_df["marketplace"].nunique()
+        )
+
+        c2.metric(
+            "Spillover Product-Day Observations",
+            f'{int(exposure_df["spillover_observations"].sum()):,}'
+        )
+
+        c3.metric(
+            "Marketplace-Outcome Estimates",
+            len(spillover_df)
+        )
+
+        with st.expander("Exposure Validation"):
+
+            st.dataframe(
+                exposure_df,
+                width="stretch"
+            )
+
+        selected_outcome = st.selectbox(
+            "Select Spillover Outcome",
+            ["revenue", "demand", "units_sold"],
+            key="spillover_outcome"
+        )
+
+        outcome_units = {
+            "revenue": "Revenue change (INR per product-day)",
+            "demand": "Demand change (units per product-day)",
+            "units_sold": "Sales change (units per product-day)"
+        }
+
+        selected_effects = spillover_df.loc[
+            spillover_df["outcome"] == selected_outcome
+        ].copy()
+
+        selected_benchmarks = benchmark_df.loc[
+            benchmark_df["outcome"] == selected_outcome
+        ].copy()
+
+        selected_dowhy = dowhy_df.loc[
+            dowhy_df["outcome"] == selected_outcome
+        ].copy()
+
+        # Adjusted and unadjusted comparison
+        st.subheader("Adjusted vs Unadjusted Spillover Effects")
+
+        change_chart = selected_effects.melt(
+            id_vars=["marketplace"],
+            value_vars=[
+                "unadjusted_change_contrast",
+                "adjusted_change_contrast"
+            ],
+            var_name="Estimation Method",
+            value_name="Effect"
+        )
+
+        change_chart["Estimation Method"] = (
+            change_chart["Estimation Method"].map({
+                "unadjusted_change_contrast": "Unadjusted",
+                "adjusted_change_contrast": "Baseline-adjusted"
+            })
+        )
+
+        spill_fig1 = px.bar(
+            change_chart,
+            x="marketplace",
+            y="Effect",
+            color="Estimation Method",
+            barmode="group",
+            labels={"Effect": outcome_units[selected_outcome]},
+            title="Marketplace Spillover Change Contrasts"
+        )
+
+        spill_fig1.add_hline(y=0, line_dash="dash")
+
+        st.plotly_chart(
+            spill_fig1,
+            width="stretch",
+            key="spillover_adjusted_comparison"
+        )
+
+        # Exploratory uncertainty intervals
+        st.subheader("Exploratory Spillover Confidence Intervals")
+
+        selected_effects["error_upper"] = (
+            selected_effects["exploratory_ci_upper"]
+            - selected_effects["adjusted_change_contrast"]
+        )
+
+        selected_effects["error_lower"] = (
+            selected_effects["adjusted_change_contrast"]
+            - selected_effects["exploratory_ci_lower"]
+        )
+
+        spill_fig2 = px.scatter(
+            selected_effects,
+            x="marketplace",
+            y="adjusted_change_contrast",
+            error_y="error_upper",
+            error_y_minus="error_lower",
+            color="marketplace",
+            labels={
+                "adjusted_change_contrast":
+                    outcome_units[selected_outcome]
+            },
+            title="Adjusted Effects with Exploratory 95% HC3 Intervals"
+        )
+
+        spill_fig2.update_traces(marker={"size": 12})
+
+        spill_fig2.add_hline(y=0, line_dash="dash")
+
+        st.plotly_chart(
+            spill_fig2,
+            width="stretch",
+            key="spillover_intervals"
+        )
+
+        st.dataframe(
+            selected_effects.drop(
+                columns=["error_upper", "error_lower"]
+            ),
+            width="stretch"
+        )
+
+        st.warning(
+            "HC3 intervals are exploratory product-level uncertainty "
+            "summaries. They do not fully account for dependent "
+            "treatment assignment, cross-marketplace dependence "
+            "or interference."
+        )
+
+        # Synthetic benchmark comparison
+        st.subheader("Spillover Ground-Truth Benchmark Comparison")
+
+        benchmark_chart = selected_benchmarks.melt(
+            id_vars=["marketplace"],
+            value_vars=[
+                "adjusted_change_contrast",
+                "expected_ground_truth_effect"
+            ],
+            var_name="Source",
+            value_name="Effect"
+        )
+
+        benchmark_chart["Source"] = (
+            benchmark_chart["Source"].map({
+                "adjusted_change_contrast": "Adjusted estimate",
+                "expected_ground_truth_effect":
+                    "Synthetic expected benchmark"
+            })
+        )
+
+        spill_fig3 = px.bar(
+            benchmark_chart,
+            x="marketplace",
+            y="Effect",
+            color="Source",
+            barmode="group",
+            labels={"Effect": outcome_units[selected_outcome]},
+            title="Estimated Spillover vs Synthetic Benchmark"
+        )
+
+        spill_fig3.add_hline(y=0, line_dash="dash")
+
+        st.plotly_chart(
+            spill_fig3,
+            width="stretch",
+            key="spillover_benchmark"
+        )
+
+        st.dataframe(
+            selected_benchmarks[[
+                "marketplace",
+                "adjusted_change_contrast",
+                "expected_ground_truth_effect",
+                "absolute_benchmark_difference",
+                "benchmark_type"
+            ]],
+            width="stretch"
+        )
+
+        st.caption(
+            "Synthetic expectations are diagnostic benchmarks, "
+            "not observed commercial counterfactual outcomes. "
+            "Inventory-conditioned expected sales and revenue "
+            "are not independently simulated realized outcomes."
+        )
+
+        # Pre-intervention falsification
+        st.subheader("Spillover Pre-intervention Placebo Check")
+
+        spill_fig4 = px.bar(
+            selected_effects,
+            x="marketplace",
+            y="pre_intervention_placebo_contrast",
+            color="marketplace",
+            labels={
+                "pre_intervention_placebo_contrast":
+                    outcome_units[selected_outcome]
+            },
+            title="Pre-intervention Placebo Contrasts"
+        )
+
+        spill_fig4.add_hline(y=0, line_dash="dash")
+
+        st.plotly_chart(
+            spill_fig4,
+            width="stretch",
+            key="spillover_placebo"
+        )
+
+        st.caption(
+            "The pre-intervention split is a descriptive "
+            "falsification check rather than proof of "
+            "parallel trends or causal identification."
+        )
+
+        # Formal identification assessment
+        st.divider()
+
+        st.header("DoWhy Causal Identification Assessment")
+
+        d1, d2, d3 = st.columns(3)
+
+        d1.metric(
+            "Formal Model Assessments",
+            len(dowhy_df)
+        )
+
+        identified_count = int(
+            dowhy_df["identified_under_specified_graph"].sum()
+        )
+
+        d2.metric(
+            "Identified Under Assumed DAG",
+            f"{identified_count}/{len(dowhy_df)}"
+        )
+
+        d3.metric(
+            "Refutation Simulations",
+            int(dowhy_df["refutation_simulations"].sum())
+        )
+
+        st.subheader("DoWhy and Independent Regression")
+
+        st.dataframe(
+            selected_dowhy[[
+                "marketplace",
+                "dowhy_estimated_effect",
+                "independent_ols_effect",
+                "ols_reconstruction_difference",
+                "adjustment_set",
+                "target_units_requested"
+            ]],
+            width="stretch"
+        )
+
+        st.info(
+            "DoWhy uses the adjustment set identified by the "
+            "specified causal graph. The additive regression "
+            "coefficient may differ from the baseline-adjusted "
+            "spillover estimate. The requested ATT target "
+            "does not establish a heterogeneous or "
+            "interference-aware ATT."
+        )
+
+        st.subheader("Random Common-Cause Refutation")
+
+        refutation_chart = selected_dowhy.melt(
+            id_vars=["marketplace"],
+            value_vars=[
+                "dowhy_estimated_effect",
+                "random_common_cause_effect"
+            ],
+            var_name="Model",
+            value_name="Effect"
+        )
+
+        refutation_chart["Model"] = (
+            refutation_chart["Model"].map({
+                "dowhy_estimated_effect": "Original DoWhy",
+                "random_common_cause_effect":
+                    "Added random covariate"
+            })
+        )
+
+        spill_fig5 = px.bar(
+            refutation_chart,
+            x="marketplace",
+            y="Effect",
+            color="Model",
+            barmode="group",
+            labels={"Effect": outcome_units[selected_outcome]},
+            title="Original vs Random Common-Cause Assessment"
+        )
+
+        st.plotly_chart(
+            spill_fig5,
+            width="stretch",
+            key="spillover_dowhy_refutation"
+        )
+
+        st.dataframe(
+            selected_dowhy[[
+                "marketplace",
+                "random_common_cause_difference",
+                "refutation_simulations",
+                "latent_backdoor_identified"
+            ]],
+            width="stretch"
+        )
+
+        st.subheader("Assumed Spillover Causal DAG")
+
+        dag = (
+            spillover_dir / "spillover_assumed_dag.dot"
+        ).read_text(encoding="utf-8")
+
+        st.graphviz_chart(dag)
+
+        with st.expander("Causal Graph Source and Assumptions"):
+
+            st.code(dag, language="text")
+
+            st.write(
+                "The graph assumes assignment depends on "
+                "baseline price, demand and category. "
+                "These variables may also influence the "
+                "pre-intervention outcome and outcome change."
+            )
+
+        st.subheader("Unobserved Confounding Assessment")
+
+        st.warning(
+            "Adding an unobserved common cause prevents "
+            "backdoor identification under the alternative graph. "
+            "Random covariate stability cannot rule out actual "
+            "unobserved confounding."
+        )
+
+        st.subheader("Spillover Methodological Limitations")
+
+        st.markdown(
+            """
+            - All observations are generated from synthetic data.
+            - Exposure is linked to the original Flipkart product assignment.
+            - Marketplace exposures are not independently randomized.
+            - The same products occur across multiple marketplaces.
+            - Exploratory intervals do not fully account for interference.
+            - Separate spillover estimates remain conditional on model assumptions.
+            - Formal identification under an assumed graph does not establish real-world causal validity.
+            """
+        )
+
+
 elif section == "Model Diagnostics":
 
     donor_df = load_data("scm_donor_screening.csv")

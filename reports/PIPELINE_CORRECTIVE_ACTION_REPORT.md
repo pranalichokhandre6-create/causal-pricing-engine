@@ -363,19 +363,19 @@ The following table records the cumulative corrective action status of all
 | AUD-03 | Actual and placebo assignments not exchangeable | High | RESOLVED |
 | AUD-04 | Day-250 training includes treated observations | High | RESOLVED |
 | AUD-05 | DML estimator not explicitly ATT-specific | High | RESOLVED |
-| AUD-06 | Expected SCM depends on generator information | High | OPEN |
+| AUD-06 | Expected SCM depends on generator information | High | OPEN - ASSESSED WITH MITIGATION |
 | AUD-07 | Main DML and bootstrap cross-fitting differ | Medium | RESOLVED |
 | AUD-08 | Bootstrap exceptions insufficiently logged and validated | High | RESOLVED |
 | AUD-09 | Absolute difference column stores signed differences | Low | RESOLVED |
-| AUD-10 | Noticeable placebo-in-time gaps | Medium | OPEN |
-| AUD-11 | Expected ground truth differs from realized revenue | High | OPEN |
+| AUD-10 | Noticeable placebo-in-time gaps | Medium | OPEN - ASSESSED WITH MITIGATION |
+| AUD-11 | Expected ground truth differs from realized revenue | High | OPEN - ASSESSED WITH MITIGATION |
 | AUD-12 | Input and output validation safeguards | Medium | RESOLVED |
-| AUD-13 | Baseline treatment-control imbalance | High | OPEN |
-| AUD-14 | Limited propensity score common support | Medium | OPEN |
+| AUD-13 | Baseline treatment-control imbalance | High | OPEN - ASSESSED WITH MITIGATION |
+| AUD-14 | Limited propensity score common support | Medium | OPEN - ASSESSED WITH MITIGATION |
 | AUD-15 | Individual bootstrap estimates not exported | Medium | RESOLVED |
 | AUD-16 | Hardcoded configuration and intervention parameters | Medium | RESOLVED |
 | AUD-17 | Some generator outputs saved before validation | Medium | RESOLVED |
-| AUD-18 | Separate spillover estimation and formal identification | High | OPEN |
+| AUD-18 | Separate spillover estimation and formal identification | High | OPEN - ASSESSED WITH MITIGATION |
 
 ### 8.1 Correction Summary
 
@@ -384,6 +384,9 @@ The following table records the cumulative corrective action status of all
 | Original audit findings | 18 |
 | Technically resolved findings | 12 |
 | Remaining open findings | 6 |
+| Additional open findings assessed | 6 |
+| Pending initial assessment | 0 |
+| Correction or assessment coverage | 100.00% |
 | Audit findings resolved | 66.67% |
 
 This percentage represents the proportion of identified audit
@@ -417,8 +420,8 @@ The following areas require further development:
 8. Preserve centralized input and output validation, stage-level result restoration and regression tests. Strengthen concurrency protection and validation coverage as the project develops.
 9. Preserve centralized intervention and model configuration within the validated analysis and generator scope. Review validation contracts before changing the research design.
 10. Preserve generator validation before dataset publication and strengthen cross-file transaction and recovery safeguards.
-11. Develop separate spillover causal estimation.
-12. Implement formal causal identification and refutation workflows.
+11. Preserve separate spillover estimation and strengthen interference-aware inference.
+12. Extend the implemented DoWhy identification and refutation workflows.
 13. Improve the distinction between expected and realized outcomes.
 14. Complete independent technical and methodological review.
 
@@ -3520,6 +3523,197 @@ These metrics measure audit correction and assessment coverage,
 not overall project completion or causal research validity.
 
 **Batch 3 Status:** TECHNICALLY VALIDATED WITH RETAINED
+METHODOLOGICAL LIMITATIONS
+
+---
+
+## 22. Thirteenth Corrective Action Cycle: Spillover and Formal Identification
+
+**Assessment date:** 22 December 2026
+
+**Audit finding:** AUD-18
+
+**Status:** OPEN - ASSESSED WITH IMPLEMENTED MITIGATION
+
+### 22.1 Original Finding
+
+Separate spillover estimation and formal causal identification
+were missing from the original analysis framework.
+
+Both workflows have now been implemented and technically
+validated.
+
+### 22.2 Exposure Validation
+
+| Component | Result |
+|---|---:|
+| Products | 100 |
+| Treated products | 20 |
+| Controls | 80 |
+| Raw panel observations | 146000 |
+| Direct treatment observations | 2520 |
+| Amazon India spillover observations | 2520 |
+| Meesho spillover observations | 2520 |
+| Myntra spillover observations | 2520 |
+| Total spillover observations | 7560 |
+
+The competing marketplace exposures share the original
+Flipkart product assignment.
+
+### 22.3 Spillover Estimation
+
+Product-level pre/post changes are estimated for demand,
+units sold and revenue.
+
+Adjusted regressions include baseline price, baseline demand,
+pre-intervention outcome means and category indicators.
+
+Nine estimates and 900 product-level outcome records
+are generated.
+
+HC3 uncertainty intervals are exploratory.
+
+| Marketplace | Adjusted demand contrast | Adjusted revenue contrast (INR) |
+|---|---:|---:|
+| Amazon India | -6.407641 | -26448.70 |
+| Meesho | -7.194360 | -27477.94 |
+| Myntra | -5.298580 | -24446.93 |
+
+Units-sold estimates equal demand estimates in the current
+synthetic realization.
+
+### 22.4 Synthetic Benchmark Assessment
+
+| Marketplace | Expected demand effect | Expected revenue benchmark (INR) |
+|---|---:|---:|
+| Amazon India | -6.615025 | -23506.63 |
+| Meesho | -7.681230 | -23858.67 |
+| Myntra | -5.537501 | -20601.13 |
+
+Expected sales and revenue benchmarks are conditional on
+the validated inventory design.
+
+They are not independently simulated realized counterfactuals.
+
+Pre-intervention placebo contrasts are descriptive
+falsification diagnostics, not proof of parallel trends.
+
+### 22.5 Formal DoWhy Identification
+
+Nine formal causal models use explicit assumed DAGs,
+backdoor identification and additive linear regression.
+
+ATT is requested as the target units.
+
+All nine estimates match independent regression reconstruction.
+
+Different adjustment specifications explain differences
+between the baseline-adjusted and DoWhy estimates.
+
+### 22.6 Refutation and Latent Confounding
+
+Thirty random common-cause simulations per model produce
+270 refutation simulations.
+
+The alternative graph with an unobserved common cause
+does not permit backdoor identification.
+
+Random covariate stability cannot rule out actual
+unobserved confounding.
+
+### 22.7 Technical Validation
+
+| Validation component | Result |
+|---|---|
+| Pipeline validation tests | 24/24 |
+| Configuration and generator tests | 17/17 |
+| SCM methodology tests | 27/27 |
+| DML balance and overlap tests | 21/21 |
+| Spillover regression tests | 33/33 |
+| Total regression tests | 122/122 |
+| Pipeline execution | 18/18 |
+| Managed artifacts | 30/30 |
+| Processed CSV validation | 28/28 |
+| Byte-identical processed CSV files | 21 |
+| Numerically equivalent processed CSV files | 7 |
+| Previous diagnostic artifacts | 9/9 |
+| New spillover artifacts | 7/7 |
+| Individual bootstrap estimates | 600/600 |
+| Raw datasets preserved | 3/3 |
+| EDA tables preserved | 26/26 |
+| EDA figures preserved | 22/22 |
+| Pipeline exit code | 0 |
+
+The complete pipeline executed in 163.33 seconds.
+
+Numerical comparisons used rtol=1e-9 and atol=1e-6.
+
+The confidence interval regression test uses the exact
+normal critical value rather than the rounded value 1.96.
+
+No estimator or confidence interval was changed.
+
+### 22.8 Dashboard Integration
+
+| Component | Result |
+|---|---|
+| Required section headings | 11/11 |
+| Spillover metrics | 6/6 |
+| Outcome selection | 3/3 |
+| Existing ATT metrics | 5/5 |
+| Existing SCM section | PASS |
+| Runtime exceptions | 0 |
+| Streamlit errors | 0 |
+
+The dashboard includes exposure validation, adjusted
+contrasts, exploratory intervals, benchmark comparisons,
+placebo diagnostics, DoWhy results and the assumed DAG.
+
+### 22.9 Deliverables and File Protection
+
+Two new analytical modules, one test suite, seven diagnostic
+artifacts and the updated dashboard were transferred.
+
+All eleven transferred files matched the validated
+review worktree.
+
+Existing raw datasets and processed outputs were preserved.
+
+The new modules execute separately from the original
+18-stage pipeline and its stage-level validation contracts.
+
+### 22.10 Remaining Methodological Limitations
+
+Dependent assignment, interference, shared products,
+unobserved confounding and assumption-dependent identification
+remain unresolved methodological concerns.
+
+The specified DAG is assumed, not empirically established.
+
+The requested ATT and exploratory intervals do not
+establish a general interference-aware causal effect.
+
+AUD-18 remains formally open with implemented mitigation.
+
+### 22.11 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Technically resolved findings | 12 |
+| Additional open findings assessed | 6 |
+| Pending initial assessment | 0 |
+| Total formally open findings | 6 |
+| Formal audit resolution | 66.67% |
+| Correction or assessment coverage | 100.00% |
+
+The formally open findings are AUD-06, AUD-10, AUD-11,
+AUD-13, AUD-14 and AUD-18.
+
+Assessment coverage is not overall project completion
+or independently established causal validity.
+
+**Batch 4 Status:** TECHNICALLY VALIDATED WITH RETAINED
 METHODOLOGICAL LIMITATIONS
 
 ---

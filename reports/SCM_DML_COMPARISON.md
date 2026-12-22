@@ -727,3 +727,40 @@ validated methodological mitigations.
 
 Refer to Section 21 of PIPELINE_CORRECTIVE_ACTION_REPORT.md
 for complete validation evidence.
+
+## Corrective Action Update: Spillover and Formal Identification (AUD-18)
+
+On 22 December 2026, separate product-level spillover
+estimation and DoWhy causal identification workflows
+were implemented and technically validated.
+
+These diagnostic methods complement rather than replace
+the existing SCM and DML direct-treatment estimators.
+
+Nine spillover contrasts cover Amazon India, Meesho and
+Myntra across demand, units sold and revenue.
+
+The baseline-adjusted regression and DoWhy additive
+regression models use different adjustment specifications.
+
+Their estimates must not be interpreted as interchangeable.
+
+Formal assessments include explicit assumed causal DAGs,
+nine independent regression reconstructions, 270 random
+common-cause simulations and an alternative latent
+confounding scenario.
+
+All 122 regression tests passed.
+
+The original 18-stage pipeline and existing analytical
+outputs were preserved.
+
+AUD-18 remains formally open with implemented mitigation
+because dependent assignment, interference and unobserved
+confounding require further methodological assessment.
+
+Refer to:
+
+- [Spillover Analysis Report](SPILLOVER_ANALYSIS_REPORT.md)
+- [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+
