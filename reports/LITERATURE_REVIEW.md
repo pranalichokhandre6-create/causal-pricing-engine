@@ -18,7 +18,7 @@ Because the data are simulated, nothing in this report or in the project's resul
 
 - **Treatment:** the action whose effect we study. Here it is the 10% price reduction.
 - **Outcome:** the result we measure: units sold and gross revenue.
-- **Confounder:** a variable that influences both who gets treated and the outcome, such as category, baseline popularity or season.
+- **Confounder:** a variable that influences both who gets treated and the outcome, such as category or baseline popularity, when they influence both treatment assignment and outcomes.
 - **Counterfactual:** the outcome a treated product would have had without treatment. It is never observed.
 - **Potential outcomes:** for each unit, Y(1) with treatment and Y(0) without. The causal effect is the comparison of the two (Rubin, 2005).
 
@@ -63,6 +63,10 @@ Similar untreated products are useful because they share seasonality and trends 
 - **Poor matches.** If no weighted combination reproduces the treated series, the gap is not interpretable.
 - **Placebo diagnostics.** Placebo tests apply the method to units that were not treated. They show whether the estimated gap is unusually large, but they are diagnostics, not proof, and with few units they have limited power.
 
+**Project-specific SCM variants.** The project includes realized-revenue SCM, an expected-revenue diagnostic using the original weights, and an independently optimized expected-revenue SCM.
+
+Expected-revenue analyses use simulation-generated information and should be interpreted as diagnostic comparisons rather than independent evidence available from real marketplace observations. Expected-revenue ground truth is not an exactly matched realized-revenue counterfactual.
+
 ## 5. Double Machine Learning
 
 DML estimates a treatment effect while using flexible machine learning to adjust for many baseline variables (Chernozhukov et al., 2018). In the partially linear model, the outcome depends on treatment through one coefficient and on baseline variables through an unknown function.
@@ -71,13 +75,23 @@ DML estimates a treatment effect while using flexible machine learning to adjust
 2. **Cross-fitting.** The data are split into folds. Predictions for each fold come from models trained on the other folds, so every prediction is out-of-fold. This limits overfitting bias.
 3. **Residualization.** Subtract the predicted outcome from the actual outcome, and the predicted treatment from the actual treatment. The adjusted treatment coefficient comes from regressing the outcome residuals on the treatment residuals.
 
-Chernozhukov et al. (2018) show that combining Neyman-orthogonal moments with cross-fitting gives estimators that are approximately unbiased and normally distributed, even when machine learning is used for the nuisance functions.
+Chernozhukov et al. (2018) establish asymptotic properties of estimators that combine Neyman-orthogonal moments with cross-fitting, subject to appropriate identification, nuisance-estimation and regularity conditions.
 
-**Benefits:** flexible adjustment for many covariates and valid inference without hand-specifying their functional form.
+**Benefits:** flexible adjustment for many covariates and a framework for statistical inference under suitable theoretical conditions.
 
-**Limitations:** DML inference and a causal interpretation depend on appropriate theoretical conditions and credible causal identification assumptions, including the relevant form of unconfoundedness, overlap, regularity conditions for nuisance estimation, and valid cross-fitting. These conditions are not guaranteed merely by fitting the estimator. Treated and control products must overlap in their baseline characteristics, because predicted treatment probabilities near 0 or 1 make residuals unstable. Small samples make the machine-learning stage noisy, and our product-level data contain only 100 products. In this simulation, seasonality is an outcome predictor; it is not automatically a treatment confounder. It is a confounder only if it also affects treatment assignment.
+**Limitations:** DML inference and a causal interpretation depend on appropriate theoretical conditions and credible causal identification assumptions, including the relevant form of unconfoundedness, overlap, regularity conditions for nuisance estimation, and valid cross-fitting. These conditions are not guaranteed merely by fitting the estimator. Treated and control products must overlap in their baseline characteristics, because limited treatment variation and extreme propensity scores can reduce estimation stability and produce concentrated weights. Small samples make the machine-learning stage noisy, and our product-level data contain only 100 products. In this simulation, seasonality is an outcome predictor; it is not automatically a treatment confounder. It is a confounder only if it also affects treatment assignment.
 
-In our project the current DML estimator is **partially linear** and is **not specifically an ATT estimator**. Chernozhukov et al. (2018) also treat ATT-type parameters, so an ATT-specific version is possible future work.
+The project preserves the original partially linear regression (PLR) estimator and now includes a separate cross-fitted doubly robust average treatment effect on the treated (ATT) estimator, implemented under AUD-05.
+
+The ATT estimator uses product-level changes in realized average daily outcomes, out-of-fold propensity predictions and untreated outcome regression.
+
+The estimated daily revenue ATT is INR 32,208.22 per treated product, and the estimated daily units sold ATT is 24.95 per treated product.
+
+These are exploratory estimates within the simulated environment. Their normal-approximation intervals are not ATT-specific bootstrap confidence intervals.
+
+Under AUD-07, the original-sample PLR estimation and bootstrap baseline were made consistent. AUD-08 introduced structured bootstrap failure reporting and strict completion validation. The existing bootstrap intervals remain specific to PLR.
+
+Limited overlap, residual covariate imbalance and causal identification assumptions remain important limitations.
 
 ## 6. Spillover Effects
 
@@ -96,11 +110,11 @@ The table describes the methods as implemented in this project, not a general ra
 | Purpose | Estimate the effect by comparing the treated series with a synthetic counterfactual | Estimate an adjusted treatment coefficient from baseline covariates |
 | Analysis unit | Category-level daily series | Product-level pre/post change |
 | Key inputs | Treated series, untreated donor series, pre-period (Days 1–239) | Baseline product features, treatment indicator, product-level outcome change |
-| Comparison | Weighted untreated donor series | Adjusted, residualized coefficient |
-| Output | Daily gap between treated and synthetic series after Day 240 | One partially linear treatment coefficient (not ATT-specific) |
+| Comparison | Weighted untreated donor series | Residualized PLR coefficient or cross-fitted doubly robust ATT estimate |
+| Output | Daily gap between treated and synthetic series after Day 240 | Separate PLR and ATT estimates for revenue and units sold changes |
 | Key assumption | Pre-fit is adequate and donors are unaffected | Overlap and no unmeasured confounding |
 | Strengths | Transparent; shows effect over time; uses a long pre-period | Handles many covariates flexibly; formal inference theory |
-| Limitations | Contamination, poor matches, pre-fit is not proof | Small sample (100 products), overlap, estimand not ATT |
+| Limitations | Contamination, poor matches, pre-fit is not proof | Small sample (100 products), incomplete overlap, residual imbalance and exploratory ATT inference |
 
 ## 8. Research Paper Reviews
 
@@ -131,9 +145,9 @@ Five core papers are discussed below, followed by two supporting sources. The ac
 - **Citation:** Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., & Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal, 21*(1), C1–C68. https://doi.org/10.1111/ectj.12097
 - **Objective:** To enable valid inference on a low-dimensional parameter when nuisance parameters are estimated by machine learning.
 - **Method:** Neyman-orthogonal moments combined with cross-fitting, applied to partially linear regression, partially linear IV, average and treated-group effects, and local average treatment effects.
-- **Findings:** The resulting estimators are approximately unbiased and normally distributed, supporting confidence intervals, across many machine learning methods.
+- **Findings:** Under the stated theoretical conditions, the resulting estimators support asymptotically normal inference with machine-learning-based nuisance estimation.
 - **Limitations:** The theory is asymptotic, and causal interpretation relies on unconfoundedness and overlap; small samples can strain it.
-- **Project relevance:** It justifies the DML estimator and its cross-fitting. Because it also covers treated-group effects, it points to an ATT-specific version as future work.
+- **Project relevance:** It justifies the DML estimator and its cross-fitting. Its treatment-effect framework also motivates the separate ATT-specific estimator implemented under AUD-05.
 - **Access note:** Bibliographic record and abstract only.
 
 ### 8.4 Assad, Clark, Ershov and Xu (2024)
@@ -167,11 +181,11 @@ Five core papers are discussed below, followed by two supporting sources. The ac
 |---|---|---|---|---|
 | Rubin (2005) | Explain causal effects via potential outcomes | Conceptual framework, assignment mechanism | Framework extends beyond randomized experiments | Vocabulary; selection of treated products |
 | Abadie et al. (2010) | Estimate policy effects at aggregate level | Synthetic control from weighted donors; placebo-style inference | California cigarette sales fell relative to synthetic control | Basis of our SCM |
-| Chernozhukov et al. (2018) | Valid inference with ML nuisance models | Orthogonal moments and cross-fitting | Approximately unbiased, normal estimators | Basis of our DML; ATT version possible |
+| Chernozhukov et al. (2018) | Valid inference with ML nuisance models | Orthogonal moments and cross-fitting | Asymptotically normal inference under suitable conditions | Basis of our PLR and ATT estimators |
 | Assad et al. (2024) | Effect of algorithmic pricing on competition | Structural breaks and instrument, German gasoline data | Margins rose only in some market structures | Motivates studying algorithmic pricing causally |
 | Hudgens & Halloran (2008) | Causal effects under interference | Direct, indirect, total, overall effects; two-stage randomization | Total = direct + indirect | Definitions for cross-marketplace spillover |
 | Abadie (2021) | Guide synthetic control practice | Review of feasibility and data requirements | Conditions for reliable use | Cautions on pre-fit and donors |
-| Rosenbaum & Rubin (1983) | Adjust for observed covariates | Propensity score, balancing, strong ignorability | One score removes observed-covariate bias | Overlap in DML |
+| Rosenbaum & Rubin (1983) | Adjust for observed covariates | Propensity score, balancing, strong ignorability | Propensity-score adjustment can address observed-covariate imbalance under appropriate assumptions | Overlap and balance in DML |
 
 ## 10. Research Gap
 
@@ -181,16 +195,24 @@ Our project combines these in one controlled setting: a simulated multi-marketpl
 
 ## 11. Relevance to the Project
 
-Treatment assignment in the simulation uses **category-stratified, covariate-dependent weighted sampling without replacement**. Thus, assignment is structured by category and baseline covariates rather than being completely random. Baseline covariate balance checks have already been performed, and some imbalance remains. Propensity-score diagnostics and common-support analysis have also been implemented; the resulting common-support sample contains **68 products: 16 treated and 52 control products**.
+Treatment assignment in the simulation uses **category-stratified, covariate-dependent weighted sampling without replacement**. Thus, assignment is structured by category and baseline covariates rather than being completely random. Baseline covariate balance checks have already been performed, and some imbalance remains. Propensity-score diagnostics and common-support analysis have also been implemented.
+
+The legacy PLR common-support sample contains 68 products: 16 treated and 52 controls.
+
+The ATT-specific empirical common-support interval is approximately 0.099019 to 0.484909, containing 16 treated products and 57 control products. The effective control sample size is approximately 46.38.
+
+No products were excluded from the primary ATT estimator. Limited empirical overlap and residual covariate imbalance remain unresolved methodological concerns.
 
 | Idea from the literature | Connection to our project | Status |
 |---|---|---|
 | Assignment mechanism (Rubin, 2005) | Category-stratified, covariate-dependent weighted sampling without replacement determines treatment assignment | Implemented in the simulation design |
 | Baseline imbalance (Rosenbaum & Rubin, 1983) | Treated and control products can differ before treatment | Baseline covariate balance checks have been performed; some imbalance remains |
 | Counterfactual construction (Abadie et al., 2010) | Weighted donor series built from untreated products, Days 1–239 | Implemented (SCM) |
-| Propensity overlap (Rosenbaum & Rubin, 1983; Chernozhukov et al., 2018) | Propensity-score diagnostics and common-support analysis assess overlap in baseline features | Implemented: common-support sample contains 68 products (16 treated and 52 control) |
+| Propensity overlap (Rosenbaum & Rubin, 1983; Chernozhukov et al., 2018) | Propensity-score diagnostics and common-support analysis assess overlap in baseline features | Implemented: legacy PLR support contains 68 products; ATT empirical support contains 73 products; limitations remain |
 | Cross-marketplace interference (Hudgens & Halloran, 2008) | Configured 5% expected-demand reduction in other marketplaces | Pending: separate spillover estimation |
-| ATT-specific estimation (Chernozhukov et al., 2018) | Current DML estimator is partially linear, not ATT-specific | Future work |
+| ATT-specific estimation (Chernozhukov et al., 2018) | Separate cross-fitted doubly robust ATT estimator | Implemented under AUD-05; ATT-specific bootstrap inference remains pending |
+| PLR estimation and bootstrap consistency | Shared cross-fitted PLR estimator | Implemented under AUD-07 |
+| Bootstrap execution safety | Structured failure reporting and strict completion validation | Implemented under AUD-08 |
 | Identification checks | DoWhy identification and refutation | Not implemented |
 
 Together these show that SCM and DML answer related questions with different assumptions, so agreement between them would be informative but would not by itself establish causality. In particular, DML inference is justified only when its theoretical conditions and the study's causal identification assumptions are appropriate. Seasonality is included as an outcome predictor in this simulation; it should not be labelled a treatment confounder unless it also influences treatment assignment.
@@ -199,7 +221,15 @@ Together these show that SCM and DML answer related questions with different ass
 
 The literature supports the project's methods. The potential-outcomes framework defines the question, SCM builds a transparent counterfactual from untreated products, DML adjusts flexibly for baseline differences, and the interference literature shows why spillover must be treated separately from the direct effect.
 
-The same literature motivates caution. SCM depends on good pre-fit and uncontaminated donors, DML on overlap and measured confounders, and both on assumptions that data cannot fully verify. Because our data are synthetic and spillover estimation, ATT-specific DML and DoWhy checks remain incomplete, results should be read as a methodological demonstration, not as evidence about real marketplaces.
+The same literature motivates caution. SCM depends on good pre-fit and uncontaminated donors, DML on overlap and measured confounders, and both on assumptions that data cannot fully verify. Although ATT-specific DML is now implemented, separate spillover estimation, ATT-specific bootstrap inference and formal identification checks remain incomplete. Results should therefore be read as a methodological demonstration using synthetic data, not as evidence about real marketplaces.
+
+### Internal project documentation
+
+Project implementation statements were updated during the technical review on 22 December 2026, using the project state at main commit b02e72f as the reference.
+
+- `reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md`
+- `reports/DML_ANALYSIS_REPORT.md`
+- `reports/SCM_DML_COMPARISON.md`
 
 ## 13. References
 
