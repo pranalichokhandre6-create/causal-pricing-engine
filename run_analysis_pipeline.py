@@ -4,6 +4,12 @@ import sys
 from pathlib import Path
 from datetime import datetime
 
+from pipeline_validation import (
+    load_contracts,
+    validate_pipeline_preflight,
+    execute_validated_stage
+)
+
 
 # --------------------------------------------------
 # 1. PROJECT CONFIGURATION
@@ -61,6 +67,31 @@ def run_pipeline():
     successful = []
     failed = []
 
+    print("\n========== PIPELINE PREFLIGHT VALIDATION ==========")
+
+    try:
+
+        contracts = load_contracts(ROOT_DIR)
+
+        raw_summary = validate_pipeline_preflight(
+            ROOT_DIR,
+            SCRIPTS,
+            contracts
+        )
+
+        for key, value in raw_summary.items():
+            print(key, ":", value)
+
+        print("PREFLIGHT VALIDATION: PASS")
+
+    except Exception as error:
+
+        print("PREFLIGHT VALIDATION: FAILED")
+        print("Error:", error)
+        print("No analysis stages executed.")
+
+        return 1
+
     for index, script in enumerate(SCRIPTS, start=1):
 
         script_path = ROOT_DIR / script
@@ -82,24 +113,32 @@ def run_pipeline():
 
         try:
 
-            result = subprocess.run(
-                [PYTHON, str(script_path)],
-                cwd=ROOT_DIR,
-                check=True,
-                text=True
+            validated = execute_validated_stage(
+                ROOT_DIR,
+                script,
+                contracts,
+                PYTHON
             )
+
+            print("\nValidated stage outputs:")
+
+            for name in validated:
+                print("  [VALID]", name)
 
             successful.append(script)
 
             print("\nSUCCESS:", script)
 
-        except subprocess.CalledProcessError as error:
+        except Exception as error:
 
             failed.append(script)
 
             print("\nFAILED:", script)
 
-            print("Exit code:", error.returncode)
+            if isinstance(error, subprocess.CalledProcessError):
+                print("Exit code:", error.returncode)
+
+            print("Error:", error)
 
             print("\nPipeline stopped due to an error.")
 

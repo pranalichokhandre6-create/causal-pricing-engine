@@ -14,7 +14,7 @@
 
 **Review Type:** Internal Technical Corrective Action and Validation
 
-**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-09 AND AUD-15 TECHNICALLY RESOLVED
+**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-09, AUD-12 AND AUD-15 TECHNICALLY RESOLVED
 
 ---
 
@@ -369,7 +369,7 @@ The following table records the cumulative corrective action status of all
 | AUD-09 | Absolute difference column stores signed differences | Low | RESOLVED |
 | AUD-10 | Noticeable placebo-in-time gaps | Medium | OPEN |
 | AUD-11 | Expected ground truth differs from realized revenue | High | OPEN |
-| AUD-12 | Input and output validation safeguards | Medium | OPEN |
+| AUD-12 | Input and output validation safeguards | Medium | RESOLVED |
 | AUD-13 | Baseline treatment-control imbalance | High | OPEN |
 | AUD-14 | Limited propensity score common support | Medium | OPEN |
 | AUD-15 | Individual bootstrap estimates not exported | Medium | RESOLVED |
@@ -382,9 +382,9 @@ The following table records the cumulative corrective action status of all
 | Metric | Result |
 |---|---:|
 | Original audit findings | 18 |
-| Technically resolved findings | 9 |
-| Remaining open findings | 9 |
-| Audit findings resolved | 50.00% |
+| Technically resolved findings | 10 |
+| Remaining open findings | 8 |
+| Audit findings resolved | 55.56% |
 
 This percentage represents the proportion of identified audit
 findings resolved.
@@ -414,7 +414,7 @@ The following areas require further development:
    and independent summary reconstruction. Improve execution
    history retention and run-level provenance where necessary.
 7. Improve covariate balance and overlap diagnostics. Preserve the corrected distinction between absolute and signed percentage differences.
-8. Strengthen input and output validation.
+8. Preserve centralized input and output validation, stage-level result restoration and regression tests. Strengthen concurrency protection and validation coverage as the project develops.
 9. Centralize intervention and model configuration parameters.
 10. Improve generator validation before saving datasets.
 11. Develop separate spillover causal estimation.
@@ -2714,6 +2714,302 @@ completion or independently established causal validity.
 Historical corrective action cycles remain preserved.
 
 **AUD-09 Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+**Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
+
+---
+
+## 18. Ninth Corrective Action Cycle: AUD-12
+
+**Correction and validation date:** 22 December 2026
+
+**Pre-correction baseline commit:** ab45cea
+
+**Audit priority:** Medium
+
+**Related research review finding:** CRR-23
+
+**Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+### 18.1 Original Audit Finding
+
+AUD-12 identified insufficient input and output
+validation safeguards across the analysis pipeline.
+
+The original pipeline runner primarily relied
+on analysis-script process exit codes.
+
+Validation coverage was inconsistent between
+individual analysis scripts.
+
+The original audit recommended improved schema
+validation and enforcement of expected category
+and observation counts.
+
+### 18.2 Corrective Architecture
+
+The following files implement the correction:
+
+| File | Purpose |
+|---|---|
+| pipeline_validation.py | Centralized validation and failed-stage output protection |
+| validation_contracts.json | Dataset schemas and analysis-stage output contracts |
+| run_analysis_pipeline.py | Preflight and stage-level validation integration |
+| tests/test_pipeline_validation.py | Reusable controlled regression tests |
+
+The original 18 analysis scripts and their
+execution order were preserved.
+
+### 18.3 Input Dataset Validation
+
+The raw dataset validator checks:
+
+- Required input files and exact CSV schemas.
+- Expected data types and finite numerical values.
+- Missing values and duplicate record keys.
+- Product, category and marketplace counts.
+- Expected observation counts and panel completeness.
+- Date and day-number consistency.
+- Product-panel referential integrity.
+- Treatment assignment and exposure indicators.
+- Inventory and revenue calculation identities.
+- Panel and ground-truth key consistency.
+- Ground-truth effect classifications.
+
+Existing generation configuration values are
+reused for raw dataset validation.
+
+### 18.4 Output Validation Contracts
+
+| Contract component | Result |
+|---|---:|
+| Raw CSV contracts | 3 |
+| Processed CSV contracts | 28 |
+| Analysis-stage contracts | 18 |
+| PNG artifact contracts | 1 |
+| JSON artifact contracts | 1 |
+| Total managed output artifacts | 30 |
+
+The versioned validation contracts describe the
+current validated simulation design.
+
+Processed output contracts are not automatically
+relearned from newly generated results.
+
+Configuration changes affecting expected output
+dimensions require explicit contract review.
+
+### 18.5 Numerical Output Safeguards
+
+Output-specific checks include SCM weight sums,
+non-negative magnitude constraints, probability
+bounds, interval ordering, revenue gap calculations,
+DML outcome changes and treatment indicators.
+
+Common-support results are checked against the
+main PLR baseline and propensity-score sample counts.
+
+Bootstrap validation checks iteration coverage,
+random seeds, completion status, publication status
+and reconstruction of summary statistics from
+individual estimates.
+
+The propensity visualization is verified as a
+readable PNG file.
+
+### 18.6 Pipeline Integration and Output Protection
+
+The pipeline performs input preflight validation
+before executing analysis stages.
+
+Each analysis stage is accepted only after its
+process succeeds and its declared output files
+pass regeneration and content validation.
+
+Output regeneration checks use file metadata
+and SHA-256 content signatures.
+
+Previous declared stage outputs are backed up
+before execution.
+
+On a stage failure, previous outputs are restored
+and newly created invalid outputs are removed.
+
+The pipeline stops and returns a non-zero exit code.
+
+A newly generated bootstrap failure report meeting
+the preservation condition is retained so that
+failure diagnostics remain available.
+
+### 18.7 Controlled Regression Testing
+
+| Test component | Passed |
+|---|---:|
+| CSV schema and data integrity | 10/10 |
+| Numerical safeguards | 2/2 |
+| Stage execution and rollback | 8/8 |
+| Existing project data and outputs | 2/2 |
+| Pipeline preflight | 2/2 |
+| Total controlled tests | 24/24 |
+
+The regression tests include missing files,
+invalid schemas, missing and non-finite values,
+duplicate keys, inconsistent category counts,
+stale outputs, process failures and rollback behavior.
+
+The controlled test suite is retained in the repository
+for future regression testing.
+
+### 18.8 Failure Integration Testing
+
+Seven failure scenarios were tested through the
+actual pipeline runner inside a temporary test
+environment using controlled stage scripts.
+
+| Failure scenario | Result |
+|---|---|
+| Invalid product treatment flag | PASS |
+| Invalid direct treatment assignment | PASS |
+| Invalid ground-truth classification | PASS |
+| Missing raw input | PASS |
+| Exit-zero stage with stale output | PASS |
+| Exit-zero stage with invalid CSV output | PASS |
+| Non-zero stage failure after output modification | PASS |
+
+All seven scenarios produced pipeline exit code 1.
+
+All four preflight input failure cases prevented
+analysis-stage execution.
+
+All three stage failure cases restored the previous
+output and prevented subsequent stage execution.
+
+Temporary test environments and stage backups
+were removed after successful recovery.
+
+Total controlled and failure integration tests:
+31/31 passed.
+
+### 18.9 Full Pipeline Integration
+
+| Validation component | Result |
+|---|---|
+| Raw dataset preflight | PASS |
+| Original analysis scripts preserved | 18/18 |
+| Successfully validated stages | 18/18 |
+| Failed stages | 0 |
+| Pipeline exit code | 0 |
+| Full execution time | 122.37 seconds |
+| Managed output artifacts validated | 30/30 |
+| Output regeneration validation | PASS |
+| Temporary stage backups remaining | 0 |
+
+The complete pipeline was executed in an isolated
+Git review worktree.
+
+### 18.10 Complete Output Reproducibility
+
+| Validation component | Result |
+|---|---|
+| Total processed CSV files validated | 28/28 |
+| Byte-identical CSV files | 21 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally changed numerical CSV files | 0 |
+| Individual bootstrap estimates preserved | 600/600 |
+| Bootstrap JSON stable fields preserved | PASS |
+| ATT outputs unchanged | 2/2 |
+| Raw datasets unchanged | 3/3 |
+| Previous AUD-09 correction preserved | PASS |
+| Propensity visualization unchanged | Byte identical |
+| EDA CSV tables preserved | 26/26 |
+| EDA PNG figures preserved | 22/22 |
+| EDA report preserved | Byte identical |
+| Unexpected differences under applied checks | 0 |
+
+Numerical comparisons used relative tolerance 1e-9
+and absolute tolerance 1e-6.
+
+Bootstrap execution timestamps changed as expected.
+Stable execution-report fields were preserved.
+
+### 18.11 Dashboard Compatibility
+
+| Dashboard validation | Result |
+|---|---|
+| Dashboard source preservation | PASS |
+| Validated analysis artifacts | 30/30 |
+| Required DML sections | 6/6 |
+| ATT metrics preserved | 5/5 |
+| Numerical tables verified | 3/3 |
+| Dashboard compatibility | PASS |
+
+No dashboard source changes were required.
+
+### 18.12 Validated Implementation Transfer
+
+Only the following four implementation files were
+transferred from the validated review worktree:
+
+- pipeline_validation.py
+- validation_contracts.json
+- run_analysis_pipeline.py
+- tests/test_pipeline_validation.py
+
+Regenerated numerical analysis outputs and bootstrap
+execution metadata were not transferred.
+
+The regression tests were rerun successfully in the
+main repository after implementation transfer.
+
+### 18.13 Scope and Remaining Limitations
+
+The correction improves technical input and output
+validation rather than causal estimation methodology.
+
+Stage restoration covers declared outputs of the
+failed stage, not all outputs from an entire pipeline run.
+
+File signatures detect untouched outputs but do not
+independently prove algorithmic or causal correctness.
+
+Concurrent execution, abrupt process termination
+and whole-pipeline transactional publication guarantees
+remain outside the validated scope.
+
+A restored bootstrap report may describe an earlier
+execution if a new failure report cannot be preserved.
+Pipeline exit status and execution logs must therefore
+also be inspected.
+
+Standalone analysis scripts retain their existing
+validation behavior; centralized enforcement occurs
+through the automated pipeline runner.
+
+The contracts describe the existing simulation design.
+Configuration centralization remains open under AUD-16.
+
+Generator validation before dataset publication
+remains a separate finding under AUD-17.
+
+### 18.14 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Resolved findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-09, AUD-12, AUD-15 |
+| Technically resolved findings | 10 |
+| Remaining open findings | 8 |
+| Proportion of audit findings resolved | 55.56% |
+
+This percentage measures corrective action progress
+against the original audit findings.
+
+It does not measure overall project completion
+or independently established causal research validity.
+
+Historical corrective action evidence remains preserved.
+
+**AUD-12 Status:** TECHNICALLY RESOLVED AND VALIDATED
 
 **Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 

@@ -261,6 +261,10 @@ causal-pricing-engine/
 │   └── scm_weight_optimization.py
 │
 ├── main.py
+├── pipeline_validation.py
+├── validation_contracts.json
+├── tests/
+│   └── test_pipeline_validation.py
 ├── run_analysis_pipeline.py
 ├── requirements.txt
 ├── README.md
@@ -1046,7 +1050,7 @@ completion percentage or a demonstration of causal validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for the complete implementation and validation evidence.
 
-### Latest Pipeline Validation
+### Eighth Corrective Action Validation
 
 The eighth corrective action cycle addressed AUD-09
 on 22 December 2026.
@@ -1126,6 +1130,115 @@ overall project completion or causal research validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete implementation and validation evidence.
 
+### Latest Pipeline Validation
+
+The ninth corrective action cycle addressed AUD-12
+on 22 December 2026.
+
+The automated analysis pipeline now implements
+centralized input and output validation contracts,
+preflight checks, stage-level output regeneration
+checks and failed-stage output restoration.
+
+#### Validation Infrastructure
+
+| Component | Implementation |
+|---|---|
+| Centralized validator | pipeline_validation.py |
+| Schema and stage contracts | validation_contracts.json |
+| Automated pipeline | run_analysis_pipeline.py |
+| Regression test suite | tests/test_pipeline_validation.py |
+| Raw dataset contracts | 3 |
+| Processed CSV contracts | 28 |
+| Additional PNG and JSON contracts | 2 |
+| Managed analysis stages | 18 |
+
+The original analysis scripts and numerical
+estimation methods remain unchanged.
+
+#### Technical Validation Results
+
+| Validation component | Result |
+|---|---|
+| Controlled regression tests | 24/24 passed |
+| Pipeline failure integration tests | 7/7 passed |
+| Combined controlled and integration tests | 31/31 passed |
+| Invalid raw input rejection | 4/4 |
+| Failed-stage output restoration | 3/3 |
+| Non-zero failure exit status | 7/7 |
+| Raw dataset preflight | PASS |
+| Validated analysis stages | 18/18 |
+| Full pipeline execution time | 122.37 seconds |
+| Pipeline exit code | 0 |
+| Managed output artifacts validated | 30/30 |
+| Processed CSV files validated | 28/28 |
+| Byte-identical CSV files | 21 |
+| Numerically equivalent CSV files | 7 |
+| Intentionally changed numerical CSV files | 0 |
+| Individual bootstrap estimates preserved | 600/600 |
+| ATT outputs preserved | 2/2 |
+| Raw datasets preserved | 3/3 |
+| EDA tables preserved | 26/26 |
+| EDA figures preserved | 22/22 |
+| Dashboard compatibility | PASS |
+| Unexpected differences under applied checks | 0 |
+| Technically resolved audit findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-09, AUD-12, AUD-15 |
+| Remaining audit findings | 8 |
+| Audit correction progress | 55.56% |
+
+Validation was conducted in an isolated Git worktree
+based on commit ab45cea.
+
+Numerical comparisons used relative tolerance 1e-9
+and absolute tolerance 1e-6.
+
+No regenerated numerical analysis files were
+transferred to the main repository.
+
+#### Validation and Execution Safety
+
+The automated pipeline rejects invalid inputs
+before executing analysis scripts.
+
+A stage is accepted only after successful execution
+and validation of its declared output files.
+
+On failure, previously available declared stage
+outputs are restored where rollback succeeds.
+
+Output regeneration checks use file metadata
+and SHA-256 signatures.
+
+These safeguards do not constitute a whole-pipeline
+transaction or guarantee protection against concurrent
+execution and abrupt process termination.
+
+The current contracts describe the existing
+validated simulation design. Configuration changes
+require corresponding contract review.
+
+Standalone scripts retain their original validation
+behavior. Centralized checks are enforced by
+the automated pipeline runner.
+
+#### Running the Validation Regression Tests
+
+From the project root, with the virtual
+environment activated, execute:
+
+    python tests/test_pipeline_validation.py
+
+The test suite includes schema validation,
+numerical checks, stale output rejection,
+failed-stage restoration and validation of
+existing project artifacts.
+
+The correction improves technical reproducibility
+and execution safety, not independent causal validity.
+
+Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for full implementation and validation evidence.
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -1164,7 +1277,8 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - ATT-specific bootstrap inference and complete run-history retention remain future work.
 - Dashboard communication of failed or stale bootstrap execution results remains a future enhancement.
 - The absolute-difference reporting inconsistency in PLR common-support sensitivity analysis has been corrected and validated (AUD-09).
-- Corrective implementation or methodological assessment of the remaining 9 pipeline audit findings is pending.
+- Centralized input and output validation, pipeline preflight checks and failed-stage output restoration have been implemented and validated (AUD-12).
+- Corrective implementation or methodological assessment of the remaining 8 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 

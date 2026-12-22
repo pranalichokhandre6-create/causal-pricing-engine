@@ -1,0 +1,1263 @@
+{
+  "contract_version": 1,
+  "baseline_commit": "ab45cea803a0a915094f42395caee29f7f6e696f",
+  "description": "Validated project-specific input and output contracts for AUD-12.",
+  "raw_csv": {
+    "products.csv": {
+      "columns": [
+        "product_id",
+        "product_name",
+        "category",
+        "base_price",
+        "base_demand",
+        "price_elasticity",
+        "selection_weight",
+        "treatment_group",
+        "treated_in_flipkart"
+      ],
+      "types": {
+        "product_id": "string",
+        "product_name": "string",
+        "category": "string",
+        "base_price": "number",
+        "base_demand": "integer",
+        "price_elasticity": "number",
+        "selection_weight": "number",
+        "treatment_group": "string",
+        "treated_in_flipkart": "boolean"
+      },
+      "unique_key": [
+        "product_id"
+      ]
+    },
+    "daily_marketplace_panel.csv": {
+      "columns": [
+        "date",
+        "day_number",
+        "product_id",
+        "product_name",
+        "category",
+        "marketplace",
+        "base_price",
+        "selling_price",
+        "untreated_price",
+        "competitor_avg_price",
+        "base_demand",
+        "promotion",
+        "festival",
+        "seasonal_factor",
+        "starting_inventory",
+        "demand",
+        "units_sold",
+        "ending_inventory",
+        "revenue",
+        "treatment_group",
+        "direct_treatment",
+        "spillover_treatment",
+        "post_treatment",
+        "expected_demand"
+      ],
+      "types": {
+        "date": "string",
+        "day_number": "integer",
+        "product_id": "string",
+        "product_name": "string",
+        "category": "string",
+        "marketplace": "string",
+        "base_price": "number",
+        "selling_price": "number",
+        "untreated_price": "number",
+        "competitor_avg_price": "number",
+        "base_demand": "number",
+        "promotion": "integer",
+        "festival": "integer",
+        "seasonal_factor": "number",
+        "starting_inventory": "integer",
+        "demand": "integer",
+        "units_sold": "integer",
+        "ending_inventory": "integer",
+        "revenue": "number",
+        "treatment_group": "string",
+        "direct_treatment": "integer",
+        "spillover_treatment": "integer",
+        "post_treatment": "integer",
+        "expected_demand": "number"
+      },
+      "unique_key": [
+        "date",
+        "product_id",
+        "marketplace"
+      ]
+    },
+    "ground_truth_effects.csv": {
+      "columns": [
+        "date",
+        "product_id",
+        "marketplace",
+        "effect_type",
+        "expected_demand_actual",
+        "expected_demand_no_intervention",
+        "expected_revenue_actual",
+        "expected_revenue_no_intervention"
+      ],
+      "types": {
+        "date": "string",
+        "product_id": "string",
+        "marketplace": "string",
+        "effect_type": "string",
+        "expected_demand_actual": "number",
+        "expected_demand_no_intervention": "number",
+        "expected_revenue_actual": "number",
+        "expected_revenue_no_intervention": "number"
+      },
+      "unique_key": [
+        "date",
+        "product_id",
+        "marketplace"
+      ]
+    }
+  },
+  "processed_csv": {
+    "dml_att_diagnostics.csv": {
+      "columns": [
+        "product_id",
+        "category",
+        "treatment",
+        "outcome",
+        "fold",
+        "observed_outcome_change",
+        "predicted_untreated_change",
+        "propensity_score",
+        "propensity_clipped",
+        "control_weight",
+        "outcome_residual",
+        "att_contribution",
+        "influence_score"
+      ],
+      "types": {
+        "product_id": "string",
+        "category": "string",
+        "treatment": "integer",
+        "outcome": "string",
+        "fold": "integer",
+        "observed_outcome_change": "number",
+        "predicted_untreated_change": "number",
+        "propensity_score": "number",
+        "propensity_clipped": "number",
+        "control_weight": "number",
+        "outcome_residual": "number",
+        "att_contribution": "number",
+        "influence_score": "number"
+      },
+      "unique_key": [
+        "product_id",
+        "outcome"
+      ],
+      "expected_rows": 200,
+      "category_counts": {
+        "Beauty & Personal Care": 40,
+        "Electronics": 40,
+        "Fashion": 40,
+        "Grocery & Daily Essentials": 40,
+        "Home & Kitchen": 40
+      }
+    },
+    "dml_att_results.csv": {
+      "columns": [
+        "estimand",
+        "estimator",
+        "estimated_effect",
+        "standard_error",
+        "ci_lower",
+        "ci_upper",
+        "inference_type",
+        "total_products",
+        "treated_products",
+        "control_products",
+        "treated_share",
+        "propensity_min",
+        "propensity_max",
+        "propensity_mean",
+        "clipped_propensity_count",
+        "control_weight_sum",
+        "max_control_weight",
+        "effective_control_sample_size",
+        "cross_fitting_folds",
+        "random_seed",
+        "outcome"
+      ],
+      "types": {
+        "estimand": "string",
+        "estimator": "string",
+        "estimated_effect": "number",
+        "standard_error": "number",
+        "ci_lower": "number",
+        "ci_upper": "number",
+        "inference_type": "string",
+        "total_products": "integer",
+        "treated_products": "integer",
+        "control_products": "integer",
+        "treated_share": "number",
+        "propensity_min": "number",
+        "propensity_max": "number",
+        "propensity_mean": "number",
+        "clipped_propensity_count": "integer",
+        "control_weight_sum": "number",
+        "max_control_weight": "number",
+        "effective_control_sample_size": "number",
+        "cross_fitting_folds": "integer",
+        "random_seed": "integer",
+        "outcome": "string"
+      },
+      "unique_key": [
+        "outcome"
+      ],
+      "expected_rows": 2
+    },
+    "dml_bootstrap_individual_estimates.csv": {
+      "columns": [
+        "iteration",
+        "outcome",
+        "random_seed",
+        "estimated_effect",
+        "status"
+      ],
+      "types": {
+        "iteration": "integer",
+        "outcome": "string",
+        "random_seed": "integer",
+        "estimated_effect": "number",
+        "status": "string"
+      },
+      "unique_key": [
+        "iteration",
+        "outcome"
+      ],
+      "expected_rows": 600
+    },
+    "dml_bootstrap_results.csv": {
+      "columns": [
+        "outcome",
+        "original_effect",
+        "bootstrap_mean",
+        "bootstrap_standard_error",
+        "bootstrap_ci_lower",
+        "bootstrap_ci_upper",
+        "valid_bootstrap_runs",
+        "failed_bootstrap_runs"
+      ],
+      "types": {
+        "outcome": "string",
+        "original_effect": "number",
+        "bootstrap_mean": "number",
+        "bootstrap_standard_error": "number",
+        "bootstrap_ci_lower": "number",
+        "bootstrap_ci_upper": "number",
+        "valid_bootstrap_runs": "integer",
+        "failed_bootstrap_runs": "integer"
+      },
+      "unique_key": [
+        "outcome"
+      ],
+      "expected_rows": 2
+    },
+    "dml_common_support_results.csv": {
+      "columns": [
+        "outcome",
+        "full_sample_effect",
+        "common_support_effect",
+        "absolute_difference",
+        "percentage_difference",
+        "full_sample_n",
+        "common_support_n"
+      ],
+      "types": {
+        "outcome": "string",
+        "full_sample_effect": "number",
+        "common_support_effect": "number",
+        "absolute_difference": "number",
+        "percentage_difference": "number",
+        "full_sample_n": "integer",
+        "common_support_n": "integer"
+      },
+      "unique_key": [
+        "outcome"
+      ],
+      "expected_rows": 2
+    },
+    "dml_product_level_data.csv": {
+      "columns": [
+        "product_id",
+        "product_name",
+        "category",
+        "treatment_group",
+        "base_price",
+        "base_demand",
+        "pre_avg_price",
+        "pre_avg_units_sold",
+        "pre_avg_revenue",
+        "pre_promotion_rate",
+        "pre_festival_rate",
+        "pre_avg_seasonal_factor",
+        "pre_observations",
+        "post_avg_units_sold",
+        "post_avg_revenue",
+        "post_observations",
+        "treatment",
+        "revenue_change",
+        "units_sold_change"
+      ],
+      "types": {
+        "product_id": "string",
+        "product_name": "string",
+        "category": "string",
+        "treatment_group": "string",
+        "base_price": "number",
+        "base_demand": "number",
+        "pre_avg_price": "number",
+        "pre_avg_units_sold": "number",
+        "pre_avg_revenue": "number",
+        "pre_promotion_rate": "number",
+        "pre_festival_rate": "number",
+        "pre_avg_seasonal_factor": "number",
+        "pre_observations": "integer",
+        "post_avg_units_sold": "number",
+        "post_avg_revenue": "number",
+        "post_observations": "integer",
+        "treatment": "integer",
+        "revenue_change": "number",
+        "units_sold_change": "number"
+      },
+      "unique_key": [
+        "product_id"
+      ],
+      "expected_rows": 100,
+      "category_counts": {
+        "Beauty & Personal Care": 20,
+        "Electronics": 20,
+        "Fashion": 20,
+        "Grocery & Daily Essentials": 20,
+        "Home & Kitchen": 20
+      }
+    },
+    "dml_propensity_scores.csv": {
+      "columns": [
+        "product_id",
+        "product_name",
+        "category",
+        "treatment_group",
+        "base_price",
+        "base_demand",
+        "pre_avg_price",
+        "pre_avg_units_sold",
+        "pre_avg_revenue",
+        "pre_promotion_rate",
+        "pre_festival_rate",
+        "pre_avg_seasonal_factor",
+        "pre_observations",
+        "post_avg_units_sold",
+        "post_avg_revenue",
+        "post_observations",
+        "treatment",
+        "revenue_change",
+        "units_sold_change",
+        "propensity_score",
+        "within_common_support"
+      ],
+      "types": {
+        "product_id": "string",
+        "product_name": "string",
+        "category": "string",
+        "treatment_group": "string",
+        "base_price": "number",
+        "base_demand": "number",
+        "pre_avg_price": "number",
+        "pre_avg_units_sold": "number",
+        "pre_avg_revenue": "number",
+        "pre_promotion_rate": "number",
+        "pre_festival_rate": "number",
+        "pre_avg_seasonal_factor": "number",
+        "pre_observations": "integer",
+        "post_avg_units_sold": "number",
+        "post_avg_revenue": "number",
+        "post_observations": "integer",
+        "treatment": "integer",
+        "revenue_change": "number",
+        "units_sold_change": "number",
+        "propensity_score": "number",
+        "within_common_support": "boolean"
+      },
+      "unique_key": [
+        "product_id"
+      ],
+      "expected_rows": 100,
+      "category_counts": {
+        "Beauty & Personal Care": 20,
+        "Electronics": 20,
+        "Fashion": 20,
+        "Grocery & Daily Essentials": 20,
+        "Home & Kitchen": 20
+      }
+    },
+    "dml_results.csv": {
+      "columns": [
+        "estimated_effect",
+        "standard_error",
+        "ci_lower",
+        "ci_upper",
+        "propensity_min",
+        "propensity_max",
+        "propensity_mean",
+        "outcome"
+      ],
+      "types": {
+        "estimated_effect": "number",
+        "standard_error": "number",
+        "ci_lower": "number",
+        "ci_upper": "number",
+        "propensity_min": "number",
+        "propensity_max": "number",
+        "propensity_mean": "number",
+        "outcome": "string"
+      },
+      "unique_key": [
+        "outcome"
+      ],
+      "expected_rows": 2
+    },
+    "expected_scm_counterfactual_series.csv": {
+      "columns": [
+        "category",
+        "date",
+        "day_number",
+        "treated_expected_revenue",
+        "synthetic_expected_revenue",
+        "expected_revenue_gap",
+        "period"
+      ],
+      "types": {
+        "category": "string",
+        "date": "string",
+        "day_number": "integer",
+        "treated_expected_revenue": "number",
+        "synthetic_expected_revenue": "number",
+        "expected_revenue_gap": "number",
+        "period": "string"
+      },
+      "unique_key": [
+        "category",
+        "date"
+      ],
+      "expected_rows": 1825,
+      "category_counts": {
+        "Beauty & Personal Care": 365,
+        "Electronics": 365,
+        "Fashion": 365,
+        "Grocery & Daily Essentials": 365,
+        "Home & Kitchen": 365
+      }
+    },
+    "expected_scm_ground_truth_daily_comparison.csv": {
+      "columns": [
+        "category",
+        "date",
+        "day_number",
+        "treated_expected_revenue",
+        "synthetic_expected_revenue",
+        "expected_revenue_gap",
+        "period",
+        "ground_truth_actual_expected_revenue",
+        "ground_truth_no_intervention_expected_revenue",
+        "treated_product_count",
+        "ground_truth_gap",
+        "estimation_error",
+        "absolute_error",
+        "squared_error"
+      ],
+      "types": {
+        "category": "string",
+        "date": "string",
+        "day_number": "integer",
+        "treated_expected_revenue": "number",
+        "synthetic_expected_revenue": "number",
+        "expected_revenue_gap": "number",
+        "period": "string",
+        "ground_truth_actual_expected_revenue": "number",
+        "ground_truth_no_intervention_expected_revenue": "number",
+        "treated_product_count": "integer",
+        "ground_truth_gap": "number",
+        "estimation_error": "number",
+        "absolute_error": "number",
+        "squared_error": "number"
+      },
+      "unique_key": [
+        "category",
+        "date"
+      ],
+      "expected_rows": 630,
+      "category_counts": {
+        "Beauty & Personal Care": 126,
+        "Electronics": 126,
+        "Fashion": 126,
+        "Grocery & Daily Essentials": 126,
+        "Home & Kitchen": 126
+      }
+    },
+    "expected_scm_ground_truth_summary.csv": {
+      "columns": [
+        "category",
+        "observations",
+        "mean_scm_gap",
+        "mean_ground_truth_gap",
+        "total_scm_gap",
+        "total_ground_truth_gap",
+        "mae",
+        "rmse",
+        "bias",
+        "normalized_mae_pct",
+        "correlation"
+      ],
+      "types": {
+        "category": "string",
+        "observations": "integer",
+        "mean_scm_gap": "number",
+        "mean_ground_truth_gap": "number",
+        "total_scm_gap": "number",
+        "total_ground_truth_gap": "number",
+        "mae": "number",
+        "rmse": "number",
+        "bias": "number",
+        "normalized_mae_pct": "number",
+        "correlation": "number"
+      },
+      "unique_key": [
+        "category"
+      ],
+      "expected_rows": 5,
+      "category_counts": {
+        "Beauty & Personal Care": 1,
+        "Electronics": 1,
+        "Fashion": 1,
+        "Grocery & Daily Essentials": 1,
+        "Home & Kitchen": 1
+      }
+    },
+    "expected_scm_model_summary.csv": {
+      "columns": [
+        "category",
+        "treated_products",
+        "control_donors",
+        "active_donors",
+        "weight_sum",
+        "pre_treatment_rmse",
+        "pre_treatment_mspe",
+        "post_treatment_mspe",
+        "pre_normalized_rmse",
+        "mean_post_treatment_gap",
+        "total_post_treatment_gap"
+      ],
+      "types": {
+        "category": "string",
+        "treated_products": "integer",
+        "control_donors": "integer",
+        "active_donors": "integer",
+        "weight_sum": "number",
+        "pre_treatment_rmse": "number",
+        "pre_treatment_mspe": "number",
+        "post_treatment_mspe": "number",
+        "pre_normalized_rmse": "number",
+        "mean_post_treatment_gap": "number",
+        "total_post_treatment_gap": "number"
+      },
+      "unique_key": [
+        "category"
+      ],
+      "expected_rows": 5,
+      "category_counts": {
+        "Beauty & Personal Care": 1,
+        "Electronics": 1,
+        "Fashion": 1,
+        "Grocery & Daily Essentials": 1,
+        "Home & Kitchen": 1
+      }
+    },
+    "expected_scm_optimized_weights.csv": {
+      "columns": [
+        "category",
+        "treated_products",
+        "control_product_id",
+        "weight"
+      ],
+      "types": {
+        "category": "string",
+        "treated_products": "integer",
+        "control_product_id": "string",
+        "weight": "number"
+      },
+      "unique_key": [
+        "category",
+        "control_product_id"
+      ],
+      "expected_rows": 80,
+      "category_counts": {
+        "Beauty & Personal Care": 16,
+        "Electronics": 16,
+        "Fashion": 16,
+        "Grocery & Daily Essentials": 16,
+        "Home & Kitchen": 16
+      }
+    },
+    "pre_treatment_trends.csv": {
+      "columns": [
+        "date",
+        "day_number",
+        "control_units",
+        "treated_units",
+        "control_revenue",
+        "treated_revenue",
+        "units_difference",
+        "revenue_difference"
+      ],
+      "types": {
+        "date": "string",
+        "day_number": "integer",
+        "control_units": "number",
+        "treated_units": "number",
+        "control_revenue": "number",
+        "treated_revenue": "number",
+        "units_difference": "number",
+        "revenue_difference": "number"
+      },
+      "unique_key": [
+        "date"
+      ],
+      "expected_rows": 239
+    },
+    "scm_counterfactual_series.csv": {
+      "columns": [
+        "category",
+        "date",
+        "day_number",
+        "treated_revenue",
+        "synthetic_revenue",
+        "revenue_gap",
+        "period"
+      ],
+      "types": {
+        "category": "string",
+        "date": "string",
+        "day_number": "integer",
+        "treated_revenue": "number",
+        "synthetic_revenue": "number",
+        "revenue_gap": "number",
+        "period": "string"
+      },
+      "unique_key": [
+        "category",
+        "date"
+      ],
+      "expected_rows": 1825,
+      "category_counts": {
+        "Beauty & Personal Care": 365,
+        "Electronics": 365,
+        "Fashion": 365,
+        "Grocery & Daily Essentials": 365,
+        "Home & Kitchen": 365
+      }
+    },
+    "scm_donor_screening.csv": {
+      "columns": [
+        "treated_product_id",
+        "control_product_id",
+        "category",
+        "revenue_correlation",
+        "revenue_rmse",
+        "normalized_rmse",
+        "standardized_rmse",
+        "price_difference_pct",
+        "demand_difference_pct",
+        "fit_rank"
+      ],
+      "types": {
+        "treated_product_id": "string",
+        "control_product_id": "string",
+        "category": "string",
+        "revenue_correlation": "number",
+        "revenue_rmse": "number",
+        "normalized_rmse": "number",
+        "standardized_rmse": "number",
+        "price_difference_pct": "number",
+        "demand_difference_pct": "number",
+        "fit_rank": "number"
+      },
+      "unique_key": [
+        "treated_product_id",
+        "control_product_id"
+      ],
+      "expected_rows": 320,
+      "category_counts": {
+        "Beauty & Personal Care": 64,
+        "Electronics": 64,
+        "Fashion": 64,
+        "Grocery & Daily Essentials": 64,
+        "Home & Kitchen": 64
+      }
+    },
+    "scm_ground_truth_daily_comparison.csv": {
+      "columns": [
+        "category",
+        "date",
+        "day_number",
+        "treated_revenue",
+        "synthetic_revenue",
+        "revenue_gap",
+        "period",
+        "ground_truth_actual_revenue",
+        "ground_truth_no_intervention_revenue",
+        "treated_product_count",
+        "ground_truth_gap",
+        "estimation_error",
+        "absolute_error",
+        "squared_error"
+      ],
+      "types": {
+        "category": "string",
+        "date": "string",
+        "day_number": "integer",
+        "treated_revenue": "number",
+        "synthetic_revenue": "number",
+        "revenue_gap": "number",
+        "period": "string",
+        "ground_truth_actual_revenue": "number",
+        "ground_truth_no_intervention_revenue": "number",
+        "treated_product_count": "integer",
+        "ground_truth_gap": "number",
+        "estimation_error": "number",
+        "absolute_error": "number",
+        "squared_error": "number"
+      },
+      "unique_key": [
+        "category",
+        "date"
+      ],
+      "expected_rows": 630,
+      "category_counts": {
+        "Beauty & Personal Care": 126,
+        "Electronics": 126,
+        "Fashion": 126,
+        "Grocery & Daily Essentials": 126,
+        "Home & Kitchen": 126
+      }
+    },
+    "scm_ground_truth_summary.csv": {
+      "columns": [
+        "category",
+        "observations",
+        "mean_scm_gap",
+        "mean_ground_truth_gap",
+        "total_scm_gap",
+        "total_ground_truth_gap",
+        "mae",
+        "rmse",
+        "bias",
+        "normalized_mae_pct",
+        "correlation"
+      ],
+      "types": {
+        "category": "string",
+        "observations": "integer",
+        "mean_scm_gap": "number",
+        "mean_ground_truth_gap": "number",
+        "total_scm_gap": "number",
+        "total_ground_truth_gap": "number",
+        "mae": "number",
+        "rmse": "number",
+        "bias": "number",
+        "normalized_mae_pct": "number",
+        "correlation": "number"
+      },
+      "unique_key": [
+        "category"
+      ],
+      "expected_rows": 5,
+      "category_counts": {
+        "Beauty & Personal Care": 1,
+        "Electronics": 1,
+        "Fashion": 1,
+        "Grocery & Daily Essentials": 1,
+        "Home & Kitchen": 1
+      }
+    },
+    "scm_model_summary.csv": {
+      "columns": [
+        "category",
+        "treated_products",
+        "control_donors",
+        "active_donors",
+        "weight_sum",
+        "pre_treatment_rmse",
+        "pre_treatment_mspe",
+        "post_treatment_mspe",
+        "pre_normalized_rmse",
+        "mean_post_treatment_gap",
+        "total_post_treatment_gap"
+      ],
+      "types": {
+        "category": "string",
+        "treated_products": "integer",
+        "control_donors": "integer",
+        "active_donors": "integer",
+        "weight_sum": "number",
+        "pre_treatment_rmse": "number",
+        "pre_treatment_mspe": "number",
+        "post_treatment_mspe": "number",
+        "pre_normalized_rmse": "number",
+        "mean_post_treatment_gap": "number",
+        "total_post_treatment_gap": "number"
+      },
+      "unique_key": [
+        "category"
+      ],
+      "expected_rows": 5,
+      "category_counts": {
+        "Beauty & Personal Care": 1,
+        "Electronics": 1,
+        "Fashion": 1,
+        "Grocery & Daily Essentials": 1,
+        "Home & Kitchen": 1
+      }
+    },
+    "scm_optimized_weights.csv": {
+      "columns": [
+        "category",
+        "treated_products",
+        "control_product_id",
+        "weight"
+      ],
+      "types": {
+        "category": "string",
+        "treated_products": "integer",
+        "control_product_id": "string",
+        "weight": "number"
+      },
+      "unique_key": [
+        "category",
+        "control_product_id"
+      ],
+      "expected_rows": 80,
+      "category_counts": {
+        "Beauty & Personal Care": 16,
+        "Electronics": 16,
+        "Fashion": 16,
+        "Grocery & Daily Essentials": 16,
+        "Home & Kitchen": 16
+      }
+    },
+    "scm_placebo_in_space.csv": {
+      "columns": [
+        "category",
+        "placebo_run",
+        "pseudo_treated_products",
+        "donor_count",
+        "active_donors",
+        "pre_treatment_rmse",
+        "mean_placebo_gap",
+        "total_placebo_gap",
+        "placebo_post_mspe",
+        "placebo_pre_mspe",
+        "rmspe_ratio",
+        "observed_rmspe_ratio",
+        "is_observed_assignment",
+        "assignment_mechanism",
+        "random_seed"
+      ],
+      "types": {
+        "category": "string",
+        "placebo_run": "integer",
+        "pseudo_treated_products": "string",
+        "donor_count": "integer",
+        "active_donors": "integer",
+        "pre_treatment_rmse": "number",
+        "mean_placebo_gap": "number",
+        "total_placebo_gap": "number",
+        "placebo_post_mspe": "number",
+        "placebo_pre_mspe": "number",
+        "rmspe_ratio": "number",
+        "observed_rmspe_ratio": "number",
+        "is_observed_assignment": "boolean",
+        "assignment_mechanism": "string",
+        "random_seed": "integer"
+      },
+      "unique_key": [
+        "category",
+        "placebo_run"
+      ],
+      "expected_rows": 2500,
+      "category_counts": {
+        "Beauty & Personal Care": 500,
+        "Electronics": 500,
+        "Fashion": 500,
+        "Grocery & Daily Essentials": 500,
+        "Home & Kitchen": 500
+      }
+    },
+    "scm_placebo_in_space_summary.csv": {
+      "columns": [
+        "category",
+        "placebo_runs",
+        "mean_pre_rmse",
+        "mean_placebo_gap",
+        "mean_absolute_placebo_gap",
+        "std_placebo_gap",
+        "mean_placebo_post_mspe",
+        "unique_assignments",
+        "observed_assignment_draws"
+      ],
+      "types": {
+        "category": "string",
+        "placebo_runs": "integer",
+        "mean_pre_rmse": "number",
+        "mean_placebo_gap": "number",
+        "mean_absolute_placebo_gap": "number",
+        "std_placebo_gap": "number",
+        "mean_placebo_post_mspe": "number",
+        "unique_assignments": "integer",
+        "observed_assignment_draws": "integer"
+      },
+      "unique_key": [
+        "category"
+      ],
+      "expected_rows": 5,
+      "category_counts": {
+        "Beauty & Personal Care": 1,
+        "Electronics": 1,
+        "Fashion": 1,
+        "Grocery & Daily Essentials": 1,
+        "Home & Kitchen": 1
+      }
+    },
+    "scm_placebo_in_time.csv": {
+      "columns": [
+        "category",
+        "fake_intervention_day",
+        "fake_pre_days",
+        "fake_post_days",
+        "active_donors",
+        "pre_treatment_rmse",
+        "mean_placebo_gap",
+        "total_placebo_gap",
+        "placebo_post_mspe"
+      ],
+      "types": {
+        "category": "string",
+        "fake_intervention_day": "integer",
+        "fake_pre_days": "integer",
+        "fake_post_days": "integer",
+        "active_donors": "integer",
+        "pre_treatment_rmse": "number",
+        "mean_placebo_gap": "number",
+        "total_placebo_gap": "number",
+        "placebo_post_mspe": "number"
+      },
+      "unique_key": [
+        "category"
+      ],
+      "expected_rows": 5,
+      "category_counts": {
+        "Beauty & Personal Care": 1,
+        "Electronics": 1,
+        "Fashion": 1,
+        "Grocery & Daily Essentials": 1,
+        "Home & Kitchen": 1
+      }
+    },
+    "scm_robustness_results.csv": {
+      "columns": [
+        "category",
+        "outcome",
+        "tested_intervention_day",
+        "original_intervention_day",
+        "pre_observations",
+        "post_observations",
+        "treated_products",
+        "control_donors",
+        "active_donors",
+        "pre_treatment_rmse",
+        "post_treatment_mspe",
+        "post_pre_rmspe_ratio",
+        "mean_post_treatment_gap",
+        "total_post_treatment_gap",
+        "specification",
+        "training_start_day",
+        "training_end_day",
+        "evaluation_start_day",
+        "evaluation_end_day"
+      ],
+      "types": {
+        "category": "string",
+        "outcome": "string",
+        "tested_intervention_day": "integer",
+        "original_intervention_day": "integer",
+        "pre_observations": "integer",
+        "post_observations": "integer",
+        "treated_products": "integer",
+        "control_donors": "integer",
+        "active_donors": "integer",
+        "pre_treatment_rmse": "number",
+        "post_treatment_mspe": "number",
+        "post_pre_rmspe_ratio": "number",
+        "mean_post_treatment_gap": "number",
+        "total_post_treatment_gap": "number",
+        "specification": "string",
+        "training_start_day": "integer",
+        "training_end_day": "integer",
+        "evaluation_start_day": "integer",
+        "evaluation_end_day": "integer"
+      },
+      "unique_key": [
+        "category",
+        "outcome",
+        "tested_intervention_day"
+      ],
+      "expected_rows": 30,
+      "category_counts": {
+        "Beauty & Personal Care": 6,
+        "Electronics": 6,
+        "Fashion": 6,
+        "Grocery & Daily Essentials": 6,
+        "Home & Kitchen": 6
+      }
+    },
+    "scm_statistical_significance.csv": {
+      "columns": [
+        "category",
+        "actual_post_pre_rmspe_ratio",
+        "placebo_runs",
+        "placebo_median_rmspe_ratio",
+        "actual_to_placebo_median_ratio",
+        "extreme_placebo_count",
+        "empirical_p_value",
+        "significant_at_5_percent",
+        "observed_assignment_draws",
+        "assignment_mechanism",
+        "random_seed",
+        "inference_reference",
+        "holm_adjusted_p_value",
+        "holm_significant_at_5_percent"
+      ],
+      "types": {
+        "category": "string",
+        "actual_post_pre_rmspe_ratio": "number",
+        "placebo_runs": "integer",
+        "placebo_median_rmspe_ratio": "number",
+        "actual_to_placebo_median_ratio": "number",
+        "extreme_placebo_count": "integer",
+        "empirical_p_value": "number",
+        "significant_at_5_percent": "boolean",
+        "observed_assignment_draws": "integer",
+        "assignment_mechanism": "string",
+        "random_seed": "integer",
+        "inference_reference": "string",
+        "holm_adjusted_p_value": "number",
+        "holm_significant_at_5_percent": "boolean"
+      },
+      "unique_key": [
+        "category"
+      ],
+      "expected_rows": 5,
+      "category_counts": {
+        "Beauty & Personal Care": 1,
+        "Electronics": 1,
+        "Fashion": 1,
+        "Grocery & Daily Essentials": 1,
+        "Home & Kitchen": 1
+      }
+    },
+    "three_model_scm_comparison.csv": {
+      "columns": [
+        "category",
+        "model",
+        "observations",
+        "mean_estimated_gap",
+        "mean_ground_truth_gap",
+        "MAE",
+        "RMSE",
+        "bias",
+        "normalized_MAE_pct",
+        "correlation"
+      ],
+      "types": {
+        "category": "string",
+        "model": "string",
+        "observations": "integer",
+        "mean_estimated_gap": "number",
+        "mean_ground_truth_gap": "number",
+        "MAE": "number",
+        "RMSE": "number",
+        "bias": "number",
+        "normalized_MAE_pct": "number",
+        "correlation": "number"
+      },
+      "unique_key": [
+        "category",
+        "model"
+      ],
+      "expected_rows": 18,
+      "category_counts": {
+        "Beauty & Personal Care": 3,
+        "Electronics": 3,
+        "Fashion": 3,
+        "Grocery & Daily Essentials": 3,
+        "Home & Kitchen": 3,
+        "OVERALL": 3
+      }
+    },
+    "three_model_scm_daily_comparison.csv": {
+      "columns": [
+        "category",
+        "date",
+        "ground_truth_gap",
+        "original_realized_scm",
+        "expected_revenue_diagnostic",
+        "independent_expected_scm"
+      ],
+      "types": {
+        "category": "string",
+        "date": "string",
+        "ground_truth_gap": "number",
+        "original_realized_scm": "number",
+        "expected_revenue_diagnostic": "number",
+        "independent_expected_scm": "number"
+      },
+      "unique_key": [
+        "category",
+        "date"
+      ],
+      "expected_rows": 630,
+      "category_counts": {
+        "Beauty & Personal Care": 126,
+        "Electronics": 126,
+        "Fashion": 126,
+        "Grocery & Daily Essentials": 126,
+        "Home & Kitchen": 126
+      }
+    },
+    "treatment_control_comparison.csv": {
+      "columns": [
+        "product_id",
+        "product_name",
+        "category",
+        "base_price",
+        "base_demand",
+        "price_elasticity",
+        "selection_weight",
+        "treatment_group",
+        "treated_in_flipkart",
+        "avg_selling_price",
+        "avg_units_sold",
+        "avg_revenue"
+      ],
+      "types": {
+        "product_id": "string",
+        "product_name": "string",
+        "category": "string",
+        "base_price": "number",
+        "base_demand": "integer",
+        "price_elasticity": "number",
+        "selection_weight": "number",
+        "treatment_group": "string",
+        "treated_in_flipkart": "boolean",
+        "avg_selling_price": "number",
+        "avg_units_sold": "number",
+        "avg_revenue": "number"
+      },
+      "unique_key": [
+        "product_id"
+      ],
+      "expected_rows": 100,
+      "category_counts": {
+        "Beauty & Personal Care": 20,
+        "Electronics": 20,
+        "Fashion": 20,
+        "Grocery & Daily Essentials": 20,
+        "Home & Kitchen": 20
+      }
+    }
+  },
+  "stage_outputs": {
+    "evaluation/treatment_control_validation.py": [
+      "treatment_control_comparison.csv"
+    ],
+    "evaluation/pre_treatment_trend_analysis.py": [
+      "pre_treatment_trends.csv"
+    ],
+    "evaluation/scm_donor_screening.py": [
+      "scm_donor_screening.csv"
+    ],
+    "synthetic_control/scm_weight_optimization.py": [
+      "scm_counterfactual_series.csv",
+      "scm_model_summary.csv",
+      "scm_optimized_weights.csv"
+    ],
+    "evaluation/scm_placebo_in_time.py": [
+      "scm_placebo_in_time.csv"
+    ],
+    "evaluation/scm_ground_truth_comparison.py": [
+      "scm_ground_truth_daily_comparison.csv",
+      "scm_ground_truth_summary.csv"
+    ],
+    "evaluation/scm_placebo_in_space.py": [
+      "scm_placebo_in_space.csv",
+      "scm_placebo_in_space_summary.csv"
+    ],
+    "evaluation/scm_statistical_significance.py": [
+      "scm_statistical_significance.csv"
+    ],
+    "evaluation/scm_robustness_checks.py": [
+      "scm_robustness_results.csv"
+    ],
+    "synthetic_control/expected_revenue_scm.py": [
+      "expected_scm_counterfactual_series.csv",
+      "expected_scm_model_summary.csv",
+      "expected_scm_optimized_weights.csv"
+    ],
+    "evaluation/expected_scm_ground_truth_comparison.py": [
+      "expected_scm_ground_truth_daily_comparison.csv",
+      "expected_scm_ground_truth_summary.csv"
+    ],
+    "evaluation/compare_three_scm_models.py": [
+      "three_model_scm_comparison.csv",
+      "three_model_scm_daily_comparison.csv"
+    ],
+    "dml/dml_data_preparation.py": [
+      "dml_product_level_data.csv"
+    ],
+    "dml/dml_model.py": [
+      "dml_results.csv"
+    ],
+    "dml/dml_att_model.py": [
+      "dml_att_results.csv",
+      "dml_att_diagnostics.csv"
+    ],
+    "dml/dml_propensity_diagnostics.py": [
+      "dml_propensity_scores.csv",
+      "dml_propensity_overlap.png"
+    ],
+    "dml/dml_common_support_analysis.py": [
+      "dml_common_support_results.csv"
+    ],
+    "dml/dml_bootstrap_inference.py": [
+      "dml_bootstrap_results.csv",
+      "dml_bootstrap_individual_estimates.csv",
+      "dml_bootstrap_run_report.json"
+    ]
+  },
+  "additional_artifacts": {
+    "dml_propensity_overlap.png": {
+      "type": "png"
+    },
+    "dml_bootstrap_run_report.json": {
+      "type": "json"
+    }
+  }
+}
