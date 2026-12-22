@@ -575,14 +575,15 @@ intervals remain unchanged.
 Existing PLR bootstrap intervals must not be interpreted
 as ATT-specific bootstrap inference.
 
-Individual bootstrap estimates are not currently
-exported. The preservation of aggregate bootstrap
-statistics does not independently demonstrate
-individual-draw reproducibility.
+At the conclusion of AUD-07, individual bootstrap
+estimates had not yet been exported. Aggregate statistic
+preservation alone did not establish individual-draw
+reproducibility. Individual estimate export was subsequently
+implemented and validated under AUD-15.
 
 Detailed bootstrap failure reporting and completion
 validation were subsequently corrected under AUD-08.
-Individual estimate export remains open under AUD-15.
+Individual estimate export was subsequently resolved under AUD-15.
 
 Refer to Section 16 for the latest bootstrap execution
 validation and result-publication safeguards.
@@ -684,8 +685,9 @@ validity of the bootstrap design.
 Existing PLR bootstrap intervals must not be treated
 as ATT-specific bootstrap intervals.
 
-Individual successful bootstrap estimates are not
-currently exported. AUD-15 remains open.
+Individual successful bootstrap estimates were not
+exported at the conclusion of AUD-08. This limitation
+was subsequently addressed under AUD-15. See Section 17.
 
 The JSON report represents the latest execution
 snapshot rather than a historical execution archive.
@@ -704,3 +706,84 @@ result validation issues.
 
 Refer to [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete validation and failure-injection evidence.
+
+## 17. Individual Bootstrap Estimate Export
+
+**Corrective action:** AUD-15
+
+**Correction and validation date:** 22 December 2026
+
+### 17.1 Implementation
+
+The existing PLR bootstrap procedure now exports individual
+successful estimates to:
+
+`data/processed/dml_bootstrap_individual_estimates.csv`
+
+The CSV contains 600 records and five columns:
+
+- iteration
+- outcome
+- random_seed
+- estimated_effect
+- status
+
+Each outcome has 300 successful bootstrap estimates.
+The original sampling procedure and PLR estimator are
+preserved.
+
+### 17.2 Independent Summary Reconstruction
+
+| Outcome | Mean | Standard error | 95% lower | 95% upper |
+|---|---:|---:|---:|---:|
+| Revenue change | 34,316.867104 | 5,701.584302 | 23,381.028733 | 45,838.074357 |
+| Units sold change | 24.840212 | 1.596911 | 21.515330 | 27.764400 |
+
+All eight reconstructed statistics matched the published
+bootstrap summary under rtol=1e-12 and atol=1e-9.
+
+### 17.3 Execution Safety and Validation
+
+| Validation | Result |
+|---|---|
+| Controlled validation tests | 15/15 passed |
+| Targeted execution time | 115.06 seconds |
+| Actual individual estimates | 600/600 |
+| Failed bootstrap estimates | 0 |
+| Full pipeline execution | 18/18 successful |
+| Full pipeline execution time | 161.45 seconds |
+| Existing processed CSV validation | 27/27 |
+| Total processed CSV validation | 28/28 |
+| Original bootstrap summary | Byte identical |
+| Targeted vs full pipeline bootstrap CSVs | 2/2 byte identical |
+| ATT outputs preserved | 2/2 |
+| JSON execution report | VALIDATED |
+| Dashboard compatibility | PASS |
+
+The JSON execution report now includes individual
+export publication status, record count, rollback
+failure status and previous individual output existence.
+
+Both numerical outputs are staged and validated before
+publication. Handled publication failures trigger rollback
+attempts. Multi-file transactional guarantees are not
+established.
+
+### 17.4 Interpretation and Limitations
+
+The individual estimates represent the existing PLR
+bootstrap procedure, not ATT-specific bootstrap inference.
+
+The export improves reproducibility of the aggregate
+distribution statistics. It does not independently
+validate the bootstrap design or establish causal
+identification.
+
+Complete bootstrap sample membership, immutable run
+history, dashboard freshness indicators and comprehensive
+interruption recovery remain possible future improvements.
+
+AUD-15 is technically resolved and validated.
+
+Refer to the [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for complete implementation and validation evidence.

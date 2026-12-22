@@ -6,15 +6,15 @@
 
 **Initial Correction Date:** 19 December 2026
 
-**Latest Correction Date:** 21 December 2026
+**Latest Correction Date:** 22 December 2026
 
-**Latest Documentation Update:** 21 December 2026
+**Latest Documentation Update:** 22 December 2026
 
 **Baseline Commit:** 157d841
 
 **Review Type:** Internal Technical Corrective Action and Validation
 
-**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07 AND AUD-08 TECHNICALLY RESOLVED
+**Status:** PASS - AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08 AND AUD-15 TECHNICALLY RESOLVED
 
 ---
 
@@ -372,7 +372,7 @@ The following table records the cumulative corrective action status of all
 | AUD-12 | Input and output validation safeguards | Medium | OPEN |
 | AUD-13 | Baseline treatment-control imbalance | High | OPEN |
 | AUD-14 | Limited propensity score common support | Medium | OPEN |
-| AUD-15 | Individual bootstrap estimates not exported | Medium | OPEN |
+| AUD-15 | Individual bootstrap estimates not exported | Medium | RESOLVED |
 | AUD-16 | Hardcoded configuration and intervention parameters | Medium | OPEN |
 | AUD-17 | Some generator outputs saved before validation | Medium | OPEN |
 | AUD-18 | Separate spillover estimation and formal identification | High | OPEN |
@@ -382,9 +382,9 @@ The following table records the cumulative corrective action status of all
 | Metric | Result |
 |---|---:|
 | Original audit findings | 18 |
-| Technically resolved findings | 7 |
-| Remaining open findings | 11 |
-| Audit findings resolved | 38.89% |
+| Technically resolved findings | 8 |
+| Remaining open findings | 10 |
+| Audit findings resolved | 44.44% |
 
 This percentage represents the proportion of identified audit
 findings resolved.
@@ -410,7 +410,9 @@ The following areas require further development:
    strict completion checks and safe result publication.
    Improve execution-history retention and dashboard
    communication of unsuccessful runs.
-6. Export individual bootstrap estimates for reproducibility.
+6. Preserve the validated individual bootstrap estimate export
+   and independent summary reconstruction. Improve execution
+   history retention and run-level provenance where necessary.
 7. Improve covariate balance and overlap diagnostics.
 8. Strengthen input and output validation.
 9. Centralize intervention and model configuration parameters.
@@ -2168,6 +2170,332 @@ Previous corrective action cycles and original audit
 reports remain preserved as historical evidence.
 
 **AUD-08 Status:** TECHNICALLY RESOLVED AND VALIDATED
+
+**Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
+
+---
+
+## 16. Seventh Corrective Action Cycle: AUD-15
+
+### 16.1 Correction Overview
+
+| Parameter | Details |
+|---|---|
+| Audit finding | AUD-15 |
+| Priority | Medium |
+| Original issue | Individual bootstrap estimates not exported |
+| Correction date | 22 December 2026 |
+| Pre-correction commit | ddfb71f |
+| Validation environment | Windows, Python project virtual environment |
+| Review method | Isolated Git worktree |
+| Technical status | RESOLVED |
+
+### 16.2 Original Limitation
+
+The previous bootstrap implementation retained individual
+estimates internally while publishing only aggregate
+bootstrap statistics.
+
+Although the aggregate results were reproducible,
+the absence of an exported iteration-level dataset
+prevented independent reconstruction of the published
+bootstrap distribution directly from saved estimates.
+
+AUD-15 addresses this output reproducibility limitation.
+
+### 16.3 Corrective Implementation
+
+The existing bootstrap inference script was extended:
+
+`dml/dml_bootstrap_inference.py`
+
+The principal changes include:
+
+1. Collection of individual successful bootstrap estimates.
+2. Explicit iteration and outcome identifiers.
+3. Recording of the cross-fitting random seed.
+4. Validation of individual record coverage and uniqueness.
+5. Independent reconstruction of aggregate statistics.
+6. Validation of serialized CSV outputs before publication.
+7. Staged publication of both bootstrap CSV outputs.
+8. Rollback attempts following output publication failure.
+9. Extension of the structured JSON execution report.
+10. Removal of deprecated Pandas float_precision arguments.
+
+The original PLR estimation framework, bootstrap sampling
+mechanism, number of iterations and random-seed strategy
+were not intentionally changed.
+
+### 16.4 Individual Estimate Output
+
+New output:
+
+`data/processed/dml_bootstrap_individual_estimates.csv`
+
+| Column | Description |
+|---|---|
+| iteration | Bootstrap iteration number |
+| outcome | Outcome under estimation |
+| random_seed | Iteration-specific cross-fitting seed |
+| estimated_effect | Individual PLR effect estimate |
+| status | Successful estimation status |
+
+| Output characteristic | Result |
+|---|---:|
+| Rows | 600 |
+| Columns | 5 |
+| Revenue change estimates | 300 |
+| Units sold change estimates | 300 |
+| Iteration range | 1-300 |
+| Cross-fitting seed range | 43-342 |
+| Missing values | 0 |
+| Duplicate iteration-outcome records | 0 |
+| Non-finite estimates | 0 |
+| Failed estimation calls | 0 |
+
+The initial bootstrap sampling generator seed remains 42.
+
+The recorded iteration seed refers to cross-fitting.
+Replaying sampling also requires the original input order,
+sampling algorithm, initial seed and suitable software
+environment.
+
+Only a complete successful run is eligible for individual
+estimate CSV publication. Failed estimation details remain
+available through the JSON execution report.
+
+### 16.5 Independent Summary Reconstruction
+
+The validation procedure reconstructs the bootstrap mean,
+sample standard deviation and percentile confidence
+interval bounds from the individual exported effects.
+
+The standard deviation uses ddof=1.
+
+The percentile bounds use the 2.5th and 97.5th percentiles.
+
+| Outcome | Statistic | Reconstructed result |
+|---|---|---:|
+| Revenue change | Bootstrap mean | 34,316.867104 |
+| Revenue change | Bootstrap standard error | 5,701.584302 |
+| Revenue change | Lower 95% bound | 23,381.028733 |
+| Revenue change | Upper 95% bound | 45,838.074357 |
+| Units sold change | Bootstrap mean | 24.840212 |
+| Units sold change | Bootstrap standard error | 1.596911 |
+| Units sold change | Lower 95% bound | 21.515330 |
+| Units sold change | Upper 95% bound | 27.764400 |
+
+All eight reconstructed summary statistics matched the
+published bootstrap results under the applied numerical
+tolerance of rtol=1e-12 and atol=1e-9.
+
+### 16.6 Structured Execution Report
+
+The existing execution report remains:
+
+`data/processed/dml_bootstrap_run_report.json`
+
+Four additional fields were introduced.
+
+| Field | Validated full-pipeline value |
+|---|---|
+| individual_results_published | true |
+| individual_estimates_count | 600 |
+| publication_rollback_failed | false |
+| previous_individual_result_existed | true |
+
+The existing strict completion requirement remains active.
+The successful full pipeline run recorded 300 successful
+iterations per outcome, with zero failed iterations.
+
+Execution timestamps reflect the actual run and are not
+expected to be byte-identical between executions.
+
+The previous individual result existence flag depends on
+whether an exported individual CSV already exists.
+
+### 16.7 Controlled Validation
+
+Fifteen controlled tests passed before the subsequent
+minor Pandas compatibility correction.
+
+| Test | Result |
+|---|---|
+| Successful individual and summary publication | PASS |
+| Schema, iteration, seed and outcome coverage | PASS |
+| Independent resampling and estimation replay | PASS |
+| Independent summary reconstruction | PASS |
+| Missing iteration rejection | PASS |
+| Duplicate record rejection | PASS |
+| Incorrect random seed rejection | PASS |
+| Non-finite estimate rejection | PASS |
+| Invalid status rejection | PASS |
+| Incorrect summary rejection | PASS |
+| Repeated execution reproducibility | PASS |
+| Strict completion and failure preservation | PASS |
+| Publication failure rollback | PASS |
+| Default individual export path | PASS |
+| Temporary file cleanup | PASS |
+
+Existing project analysis outputs remained unchanged
+during these controlled tests.
+
+The tested publication failure restored the previous
+summary CSV and preserved the previous individual CSV.
+
+### 16.8 Targeted Integration Testing
+
+The actual product-level dataset contained 100 products,
+including 20 treated and 80 control products.
+
+| Validation component | Result |
+|---|---|
+| Targeted execution time | 115.06 seconds |
+| Process exit code | 0 |
+| Revenue bootstrap estimates | 300/300 |
+| Units sold bootstrap estimates | 300/300 |
+| Total individual records | 600/600 |
+| Failed estimation calls | 0 |
+| Original bootstrap summary | Byte identical |
+| PLR baseline consistency | 2/2 |
+| Summary reconstruction | 8/8 |
+| Related outputs unchanged | 7/7 |
+| JSON report validation | PASS |
+
+The targeted run revealed deprecation warnings associated
+with the Pandas float_precision argument.
+
+The two deprecated arguments were removed without changing
+the estimator, sampling algorithm or statistical formulas.
+
+The subsequent full pipeline run validated the final
+implementation using the default CSV reading precision.
+
+### 16.9 Full Pipeline Execution
+
+| Validation component | Result |
+|---|---|
+| Total analysis scripts | 18 |
+| Successful analysis scripts | 18 |
+| Failed analysis scripts | 0 |
+| Pipeline exit code | 0 |
+| Execution time | 161.45 seconds |
+| Individual estimates reproduced | 600/600 |
+| Targeted vs full pipeline bootstrap CSVs | 2/2 byte identical |
+| Summary reconstruction | 8/8 |
+| Stable JSON report fields | Matched |
+| Pandas compatibility correction | PASS |
+
+The full pipeline produced byte-identical individual
+bootstrap estimates and aggregate bootstrap results
+relative to the targeted execution.
+
+### 16.10 Complete Output Reproducibility
+
+| Validation component | Result |
+|---|---:|
+| Previously existing processed CSV files | 27 |
+| Byte-identical existing CSV files | 20 |
+| Numerically equivalent existing CSV files | 7 |
+| New validated individual estimates CSV | 1 |
+| Total processed CSV files validated | 28/28 |
+| New individual estimation records | 600/600 |
+| Raw datasets unchanged | 3/3 |
+| ATT outputs unchanged | 2/2 |
+| Unexpected numerical differences under applied checks | 0 |
+
+Existing processed CSV comparisons used rtol=1e-9
+and atol=1e-6 where numerical equivalence was required.
+
+The original PLR bootstrap summary and propensity overlap
+visualization remained byte-identical.
+
+No regenerated SCM outputs were transferred to the
+main repository.
+
+### 16.11 Dashboard Compatibility Testing
+
+| Validation | Result |
+|---|---|
+| Project Overview | PASS |
+| DML section navigation | PASS |
+| ATT metric preservation | PASS |
+| Existing PLR bootstrap display fields | Matched |
+| Plotly charts | 6 |
+| Dataframes | 5 |
+| Runtime exceptions | 0 |
+| Streamlit errors | 0 |
+
+The dashboard implementation was not modified.
+
+Existing Streamlit deprecation warnings remain a separate
+maintenance issue.
+
+### 16.12 Validated File Transfer
+
+The following three validated files were transferred
+from the isolated review worktree:
+
+- dml/dml_bootstrap_inference.py
+- data/processed/dml_bootstrap_individual_estimates.csv
+- data/processed/dml_bootstrap_run_report.json
+
+All three transferred files were verified as byte-identical
+to their validated review counterparts.
+
+The temporary review worktree was subsequently restored
+and removed.
+
+### 16.13 Remaining Limitations
+
+The export preserves individual PLR bootstrap estimates,
+not ATT-specific bootstrap distributions.
+
+The exported records do not contain complete sampled
+product identifiers or trained nuisance-model artifacts.
+
+The JSON report represents the latest execution rather
+than an immutable execution history.
+
+The staged output publication mechanism attempts rollback
+following handled publication failures.
+
+Atomic file replacement and best-effort rollback do not
+create a multi-file transactional guarantee against abrupt
+process termination, power loss or rollback failure.
+
+The dashboard does not yet display execution freshness
+or distinguish stale outputs after failed runs.
+
+These corrections improve technical reproducibility.
+They do not resolve incomplete propensity overlap,
+residual covariate imbalance, unobserved confounding,
+interference or broader causal identification concerns.
+
+AUD-15 is technically resolved with respect to individual
+PLR bootstrap estimate export and validated summary
+reconstruction.
+
+### 16.14 Updated Cumulative Audit Status
+
+| Metric | Result |
+|---|---|
+| Original audit findings | 18 |
+| Resolved findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-15 |
+| Technically resolved findings | 8 |
+| Remaining open findings | 10 |
+| Proportion of audit findings resolved | 44.44% |
+
+This percentage measures corrective action progress
+against the original audit findings.
+
+It does not represent overall project completion
+or independently established causal research validity.
+
+Previous corrective action cycles and original audit
+reports remain preserved as historical evidence.
+
+**AUD-15 Status:** TECHNICALLY RESOLVED AND VALIDATED
 
 **Overall Audit Status:** PASS WITH REMAINING TECHNICAL AND METHODOLOGICAL LIMITATIONS
 

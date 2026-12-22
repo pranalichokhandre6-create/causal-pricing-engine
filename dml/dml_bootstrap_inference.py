@@ -43,6 +43,18 @@ OUTPUT_FILE = OUTPUT_DIR / "dml_bootstrap_results.csv"
 
 REPORT_FILE = OUTPUT_DIR / "dml_bootstrap_run_report.json"
 
+INDIVIDUAL_FILE = (
+    OUTPUT_DIR / "dml_bootstrap_individual_estimates.csv"
+)
+
+INDIVIDUAL_COLUMNS = [
+    "iteration",
+    "outcome",
+    "random_seed",
+    "estimated_effect",
+    "status"
+]
+
 N_BOOTSTRAPS = 300
 
 RESULT_COLUMNS = [
@@ -231,6 +243,9 @@ def create_report(n_bootstraps, seed):
         "minimum_successful_iterations_per_outcome": n_bootstraps,
         "strict_completion_required": True,
         "result_published": False,
+        "individual_results_published": False,
+        "individual_estimates_count": 0,
+        "publication_rollback_failed": False,
         "outcomes": {
             outcome: {
                 "attempted": 0,
@@ -279,8 +294,13 @@ def run_bootstrap(
     report,
     estimator=estimate_dml,
     n_bootstraps=N_BOOTSTRAPS,
-    seed=RANDOM_SEED
+    seed=RANDOM_SEED,
+    individual_records=None
 ):
+
+    if individual_records is None:
+
+        individual_records = []
 
     validate_input(
         data,
@@ -353,6 +373,14 @@ def run_bootstrap(
                 bootstrap_results[outcome].append(
                     effect
                 )
+
+                individual_records.append({
+                    "iteration": iteration + 1,
+                    "outcome": outcome,
+                    "random_seed": iteration_seed,
+                    "estimated_effect": effect,
+                    "status": "SUCCESS"
+                })
 
                 counts["successful"] += 1
 
@@ -630,7 +658,246 @@ def validate_results(results, n_bootstraps):
 
 
 # --------------------------------------------------
-# 11. EXECUTION AND SAFE OUTPUT PUBLICATION
+# 11. INDIVIDUAL ESTIMATE VALIDATION
+# --------------------------------------------------
+
+def validate_individual_estimates(
+    individual,
+    summary,
+    n_bootstraps,
+    seed
+):
+
+    require(
+        individual.columns.tolist() == INDIVIDUAL_COLUMNS,
+        "Unexpected individual estimate schema."
+    )
+
+    require(
+        len(individual) == n_bootstraps * len(OUTCOMES),
+        "Incorrect individual estimate count."
+    )
+
+    require(
+        not individual.isna().any().any(),
+        "Missing individual estimate values."
+    )
+
+    require(
+        not individual.duplicated(
+            subset=["iteration", "outcome"]
+        ).any(),
+        "Duplicate iteration-outcome records."
+    )
+
+    require(
+        individual["status"].eq("SUCCESS").all(),
+        "Unsuccessful individual estimation records."
+    )
+
+    require(
+        np.isfinite(
+            individual["estimated_effect"].to_numpy(dtype=float)
+        ).all(),
+        "Non-finite individual estimates."
+    )
+
+    expected_keys = [
+        (iteration, outcome, seed + iteration)
+        for iteration in range(1, n_bootstraps + 1)
+        for outcome in OUTCOMES
+    ]
+
+    actual_keys = list(
+        individual[
+            ["iteration", "outcome", "random_seed"]
+        ].itertuples(index=False, name=None)
+    )
+
+    require(
+        actual_keys == expected_keys,
+        "Incorrect iteration, outcome or seed coverage."
+    )
+
+    validate_results(summary, n_bootstraps)
+
+    indexed_summary = summary.set_index("outcome")
+
+    for outcome in OUTCOMES:
+
+        estimates = individual.loc[
+            individual["outcome"] == outcome,
+            "estimated_effect"
+        ].to_numpy(dtype=float)
+
+        require(
+            len(estimates) == n_bootstraps,
+            f"Incorrect estimate count: {outcome}"
+        )
+
+        reconstructed = np.array([
+            np.mean(estimates),
+            np.std(estimates, ddof=1),
+            np.percentile(estimates, 2.5),
+            np.percentile(estimates, 97.5)
+        ])
+
+        expected = indexed_summary.loc[
+            outcome,
+            [
+                "bootstrap_mean",
+                "bootstrap_standard_error",
+                "bootstrap_ci_lower",
+                "bootstrap_ci_upper"
+            ]
+        ].to_numpy(dtype=float)
+
+        require(
+            np.allclose(
+                reconstructed,
+                expected,
+                rtol=1e-12,
+                atol=1e-9
+            ),
+            f"Bootstrap summary reconstruction failed: {outcome}"
+        )
+
+
+# --------------------------------------------------
+# 12. VALIDATED OUTPUT PUBLICATION
+# --------------------------------------------------
+
+def publish_bootstrap_outputs(
+    results,
+    individual,
+    output_path,
+    individual_path,
+    report,
+    n_bootstraps,
+    seed
+):
+
+    destinations = [
+        (Path(output_path), results),
+        (Path(individual_path), individual)
+    ]
+
+    staged = {}
+
+    previous = {}
+
+    published = []
+
+    try:
+
+        # Stage both CSV files before publishing either.
+        for destination, frame in destinations:
+
+            destination.parent.mkdir(
+                parents=True,
+                exist_ok=True
+            )
+
+            previous[destination] = (
+                destination.read_bytes()
+                if destination.exists()
+                else None
+            )
+
+            descriptor, name = tempfile.mkstemp(
+                prefix=destination.name + ".",
+                suffix=".tmp",
+                dir=destination.parent
+            )
+
+            os.close(descriptor)
+
+            temporary_path = Path(name)
+
+            staged[destination] = temporary_path
+
+            frame.to_csv(
+                temporary_path,
+                index=False
+            )
+
+        staged_summary = pd.read_csv(
+            staged[Path(output_path)]
+        )
+
+        staged_individual = pd.read_csv(
+            staged[Path(individual_path)]
+        )
+
+        # Validate serialized CSV content.
+        validate_individual_estimates(
+            staged_individual,
+            staged_summary,
+            n_bootstraps,
+            seed
+        )
+
+        # Publish only after both files pass validation.
+        for destination, _ in destinations:
+
+            os.replace(
+                staged[destination],
+                destination
+            )
+
+            published.append(destination)
+
+    except Exception as error:
+
+        rollback_errors = []
+
+        # Restore any output already replaced.
+        for destination in reversed(published):
+
+            try:
+
+                old_content = previous[destination]
+
+                if old_content is None:
+
+                    destination.unlink(missing_ok=True)
+
+                else:
+
+                    atomic_write(
+                        destination,
+                        lambda temporary_path:
+                        temporary_path.write_bytes(old_content)
+                    )
+
+            except Exception as rollback_error:
+
+                rollback_errors.append(
+                    f"{destination.name}: {rollback_error}"
+                )
+
+        if rollback_errors:
+
+            report["publication_rollback_failed"] = True
+
+            raise RuntimeError(
+                "Output publication and rollback failed: "
+                + "; ".join(rollback_errors)
+            ) from error
+
+        raise
+
+    finally:
+
+        for temporary_path in staged.values():
+
+            if temporary_path.exists():
+
+                temporary_path.unlink()
+
+
+# --------------------------------------------------
+# 13. EXECUTION AND SAFE OUTPUT PUBLICATION
 # --------------------------------------------------
 
 def execute(
@@ -639,20 +906,30 @@ def execute(
     report_path=REPORT_FILE,
     estimator=estimate_dml,
     n_bootstraps=N_BOOTSTRAPS,
-    seed=RANDOM_SEED
+    seed=RANDOM_SEED,
+    individual_path=None
 ):
 
     input_path = Path(input_path)
     output_path = Path(output_path)
     report_path = Path(report_path)
 
+    if individual_path is None:
+
+        individual_path = output_path.with_name(
+            INDIVIDUAL_FILE.name
+        )
+
+    individual_path = Path(individual_path)
+
     require(
         len({
             input_path.resolve(),
             output_path.resolve(),
-            report_path.resolve()
-        }) == 3,
-        "Input, result and report paths must be distinct."
+            report_path.resolve(),
+            individual_path.resolve()
+        }) == 4,
+        "Input and all output paths must be distinct."
     )
 
     report = create_report(
@@ -662,6 +939,10 @@ def execute(
 
     report["previous_result_existed"] = (
         output_path.is_file()
+    )
+
+    report["previous_individual_result_existed"] = (
+        individual_path.is_file()
     )
 
     # Mark the current execution before loading data.
@@ -680,25 +961,44 @@ def execute(
 
         print("Products:", len(data))
 
+        individual_records = []
+
         results = run_bootstrap(
             data,
             report,
             estimator=estimator,
             n_bootstraps=n_bootstraps,
-            seed=seed
+            seed=seed,
+            individual_records=individual_records
         )
 
-        # Only publish the validated, complete results.
-        atomic_write(
+        individual = pd.DataFrame(
+            individual_records,
+            columns=INDIVIDUAL_COLUMNS
+        )
+
+        validate_individual_estimates(
+            individual,
+            results,
+            n_bootstraps,
+            seed
+        )
+
+        publish_bootstrap_outputs(
+            results,
+            individual,
             output_path,
-            lambda temporary_path:
-            results.to_csv(
-                temporary_path,
-                index=False
-            )
+            individual_path,
+            report,
+            n_bootstraps,
+            seed
         )
 
         report["result_published"] = True
+
+        report["individual_results_published"] = True
+
+        report["individual_estimates_count"] = len(individual)
 
         report["status"] = "SUCCESS"
 
@@ -709,6 +1009,10 @@ def execute(
         )
 
         print("\nResults saved:", output_path)
+
+        print("Individual estimates saved:", individual_path)
+
+        print("Individual records:", len(individual))
 
         return results
 
@@ -727,7 +1031,14 @@ def execute(
             file=sys.stderr
         )
 
-        if not report["result_published"]:
+        if report["publication_rollback_failed"]:
+
+            print(
+                "Output state requires inspection: rollback failed.",
+                file=sys.stderr
+            )
+
+        elif not report["result_published"]:
 
             print(
                 "No new results were published. "
@@ -751,7 +1062,7 @@ def execute(
 
 
 # --------------------------------------------------
-# 12. MAIN
+# 14. MAIN
 # --------------------------------------------------
 
 if __name__ == "__main__":

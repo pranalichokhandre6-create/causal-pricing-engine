@@ -184,6 +184,7 @@ causal-pricing-engine/
 │   ├── processed/
 │   │   ├── dml_att_diagnostics.csv
 │   │   ├── dml_att_results.csv
+│   │   ├── dml_bootstrap_individual_estimates.csv
 │   │   ├── dml_bootstrap_results.csv
 │   │   ├── dml_bootstrap_run_report.json
 │   │   ├── dml_common_support_results.csv
@@ -791,13 +792,16 @@ processed CSV outputs.
 The ATT-specific estimator and its outputs remain
 unchanged.
 
-Individual bootstrap estimates are not currently
-exported. Aggregate distribution summary preservation
-does not independently verify every bootstrap draw.
+At the conclusion of AUD-07, individual bootstrap
+estimates had not yet been exported. Aggregate distribution
+summary preservation did not independently verify every
+bootstrap draw. Individual estimate export was subsequently
+implemented and validated under AUD-15.
 
-Bootstrap failure reporting, individual estimate
-export, limited overlap and formal causal identification
-remain separate research and corrective action tasks.
+Bootstrap failure reporting was subsequently corrected
+under AUD-08, and individual estimate export under AUD-15.
+Limited overlap and formal causal identification remain
+separate research and corrective action tasks.
 
 AUD-07 is technically resolved with respect to the
 documented main and bootstrap original-sample
@@ -809,7 +813,7 @@ overall project completion or causal research validity.
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for full implementation and validation evidence.
 
-### Latest Pipeline Validation
+### Sixth Corrective Action Validation
 
 The sixth corrective action cycle addressed AUD-08 on
 21 December 2026.
@@ -906,8 +910,9 @@ but does not yet display the latest JSON run status.
 The JSON report represents the latest execution
 snapshot rather than a complete historical run archive.
 
-Individual successful bootstrap estimate export remains
-pending under AUD-15.
+Individual successful bootstrap estimate export was
+pending at the conclusion of AUD-08 and was subsequently
+implemented under AUD-15.
 
 Failure reports containing local tracebacks or error
 messages should be reviewed before repository commits.
@@ -928,6 +933,118 @@ overall project completion or causal research validity.
 
 Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 for complete implementation and validation evidence.
+
+### Latest Pipeline Validation
+
+The seventh corrective action cycle addressed AUD-15 on
+22 December 2026.
+
+Individual PLR bootstrap estimates are now exported to:
+
+`data/processed/dml_bootstrap_individual_estimates.csv`
+
+The output contains 600 successful estimation records:
+300 revenue-change estimates and 300 units-sold-change
+estimates.
+
+#### Individual Bootstrap Export
+
+| Field | Description |
+|---|---|
+| iteration | Bootstrap iteration number |
+| outcome | Outcome under estimation |
+| random_seed | Iteration-specific cross-fitting seed |
+| estimated_effect | Individual PLR effect estimate |
+| status | Successful estimation status |
+
+The original bootstrap sampling seed remains 42. The
+iteration-specific cross-fitting seeds range from 43
+to 342.
+
+Individual estimates are validated for completeness,
+unique iteration-outcome identifiers, expected seeds,
+successful status and finite numerical values.
+
+The published bootstrap mean, sample standard deviation
+and percentile confidence intervals can be reconstructed
+from the exported estimates.
+
+#### Technical Validation Results
+
+| Validation component | Result |
+|---|---|
+| Controlled validation tests | 15/15 passed |
+| Targeted bootstrap execution time | 115.06 seconds |
+| Individual bootstrap estimates | 600/600 |
+| Revenue estimates | 300/300 |
+| Units sold estimates | 300/300 |
+| Failed estimation calls | 0 |
+| Independent summary reconstruction | 8/8 matched |
+| Existing bootstrap results CSV | Byte identical |
+| Main PLR baseline consistency | 2/2 matched |
+| Automated analysis scripts | 18/18 successful |
+| Full pipeline execution time | 161.45 seconds |
+| Pipeline exit code | 0 |
+| Existing processed CSV files validated | 27/27 |
+| Byte-identical existing CSV files | 20 |
+| Numerically equivalent existing CSV files | 7 |
+| New individual estimate CSV | 1/1 validated |
+| Total processed CSV validation | 28/28 |
+| Targeted and full pipeline bootstrap CSVs | 2/2 byte identical |
+| Updated JSON execution report | PASS |
+| Pandas compatibility correction | PASS |
+| Raw datasets unchanged | 3/3 |
+| ATT outputs unchanged | 2/2 byte identical |
+| Propensity overlap visualization | Byte identical |
+| Unexpected output differences under applied checks | 0 |
+| Dashboard smoke test | PASS |
+| Dashboard runtime exceptions | 0 |
+| Technically resolved audit findings | AUD-01, AUD-02, AUD-03, AUD-04, AUD-05, AUD-07, AUD-08, AUD-15 |
+| Remaining audit findings | 10 |
+| Audit correction progress | 44.44% |
+
+The controlled tests were completed before removal of the
+deprecated Pandas float_precision parameters. The final
+compatibility correction was subsequently validated by
+full pipeline execution and output reconstruction.
+
+Validation was conducted in an isolated Git worktree
+based on commit ddfb71f.
+
+#### Execution Reporting and Limitations
+
+The updated JSON execution report remains available at:
+
+`data/processed/dml_bootstrap_run_report.json`
+
+The report now also records individual export publication
+status, individual estimate count, rollback failure status
+and the existence of a previous individual export.
+
+Both numerical CSV files are staged and validated before
+publication. Handled publication failures trigger rollback
+attempts. This mechanism is not a multi-file transactional
+guarantee against abrupt interruption or rollback failure.
+
+The individual estimates represent PLR bootstrap inference,
+not ATT-specific bootstrap inference.
+
+The existing dashboard continues to display the aggregate
+bootstrap results. Dashboard communication of failed or
+stale execution results remains pending.
+
+The current automated pipeline contains 18 executed
+analysis scripts, 28 processed CSV outputs and one
+bootstrap JSON execution report.
+
+AUD-15 is technically resolved with respect to individual
+bootstrap estimate export and summary reconstruction.
+
+The audit correction percentage is not an overall project
+completion percentage or a demonstration of causal validity.
+
+Refer to the [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+for the complete implementation and validation evidence.
 
 ### Running the Analysis Pipeline
 
@@ -963,9 +1080,10 @@ The dashboard is an initial implementation. Full integration of analysis outputs
 - ATT-specific inference, covariate balance and limited overlap require further methodological assessment.
 - Main PLR and bootstrap original-sample estimation consistency has been corrected and validated (AUD-07).
 - Bootstrap exception logging, strict completion validation and safe result publication have been implemented and validated (AUD-08).
-- Individual bootstrap estimate export remains pending.
+- Individual PLR bootstrap estimate export and independent summary reconstruction have been implemented and validated (AUD-15).
+- ATT-specific bootstrap inference and complete run-history retention remain future work.
 - Dashboard communication of failed or stale bootstrap execution results remains a future enhancement.
-- Corrective implementation or methodological assessment of the remaining 11 pipeline audit findings is pending.
+- Corrective implementation or methodological assessment of the remaining 10 pipeline audit findings is pending.
 - Independent verification of the internal technical review remains pending.
 - Further improvements to treatment-control balance and causal identification assumptions are required.
 

@@ -434,7 +434,7 @@ that one estimator is more accurate than another.
   was corrected and validated under AUD-07 on 21 December 2026.
 - Detailed bootstrap failure reporting and strict
   completion validation were implemented under AUD-08.
-- Individual bootstrap estimate export remains pending.
+- Individual PLR bootstrap estimate export was implemented and validated under AUD-15.
 - Separate spillover causal estimation and broader formal identification remain open research tasks.
 
 AUD-05 is technically resolved, but causal interpretation
@@ -509,8 +509,9 @@ AUD-07 is technically resolved.
 Bootstrap exception reporting was subsequently
 corrected and validated under AUD-08.
 
-Individual bootstrap estimate export and broader
-methodological validation remain separate tasks.
+Individual bootstrap estimate export was subsequently
+implemented under AUD-15. Broader methodological
+validation remains a separate research task.
 
 Refer to:
 
@@ -555,8 +556,61 @@ AUD-08 is technically resolved.
 The improved execution safeguards do not independently
 establish the inferential validity of either SCM or DML.
 
-Individual bootstrap estimate export remains pending
-under AUD-15.
+Individual bootstrap estimate export was pending at
+the conclusion of AUD-08 and was subsequently
+implemented and validated under AUD-15.
+
+Refer to:
+
+- [DML Analysis Report](DML_ANALYSIS_REPORT.md)
+- [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
+
+## Corrective Action Update: Individual Bootstrap Estimates (AUD-15)
+
+On 22 December 2026, the PLR bootstrap inference procedure
+was extended to export individual successful estimates.
+
+The new output is:
+
+`data/processed/dml_bootstrap_individual_estimates.csv`
+
+The output contains 600 estimation records across two
+outcomes, with 300 iterations per outcome.
+
+The individual estimates independently reconstruct the
+published bootstrap means, standard errors and percentile
+confidence interval bounds.
+
+### Validation Results
+
+| Validation component | Result |
+|---|---|
+| Controlled validation tests | 15/15 passed |
+| Individual records validated | 600/600 |
+| Failed estimation calls | 0 |
+| Independent summary reconstruction | 8/8 matched |
+| Full pipeline execution | 18/18 successful |
+| Existing CSV validation | 27/27 |
+| Total processed CSV validation | 28/28 |
+| Existing bootstrap summary | Byte identical |
+| ATT outputs unchanged | 2/2 |
+| JSON execution report | VALIDATED |
+| Dashboard compatibility | PASS |
+
+The original PLR and ATT point estimates, existing
+PLR bootstrap intervals and SCM numerical results
+remain unchanged or numerically equivalent under the
+applied validation checks.
+
+Individual PLR bootstrap results must not be interpreted
+as ATT-specific uncertainty estimates.
+
+This correction improves technical reproducibility
+rather than independently establishing causal validity.
+Separate spillover estimation, overlap, residual imbalance
+and broader causal identification limitations remain.
+
+AUD-15 is technically resolved.
 
 Refer to:
 
