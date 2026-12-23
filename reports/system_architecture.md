@@ -190,6 +190,31 @@ Spillover inference remains exploratory because
 cross-marketplace exposure and treatment assignments
 are dependent.
 
+### Supplementary ATT Balance Diagnostics
+
+The independently reviewed module
+`analysis/covariate_balance_diagnostics.py` supplements
+the existing DML balance and overlap analysis.
+
+It reads stored product-level and ATT diagnostic outputs
+and produces three CSV tables, three PNG figures and one
+Markdown report.
+
+Run separately after the core analysis:
+
+    python analysis/covariate_balance_diagnostics.py
+
+The module does not modify the primary estimator,
+treatment assignment or existing analysis outputs.
+
+Its seven supplementary files are not managed by the
+95-artifact consolidated execution contract.
+
+Documentation:
+
+- [Covariate Balance Report](COVARIATE_BALANCE_REPORT.md)
+- [Installation Guide](INSTALLATION_GUIDE.md)
+
 ## 11. Consolidated Execution Layer
 
 Main file: run_complete_project.py

@@ -167,117 +167,88 @@ These benchmarks are intended for evaluating estimated effects against the known
 
 ## 8. Repository Structure
 
-```text
-causal-pricing-engine/
-│
-├── causal_analysis/
-│
-├── dashboard/
-│   └── app.py
-│
-├── data/
-│   ├── raw/
-│   │   ├── products.csv
-│   │   ├── daily_marketplace_panel.csv
-│   │   └── ground_truth_effects.csv
-│   │
-│   ├── processed/
-│   │   ├── dml_att_diagnostics.csv
-│   │   ├── dml_att_results.csv
-│   │   ├── dml_bootstrap_individual_estimates.csv
-│   │   ├── dml_bootstrap_results.csv
-│   │   ├── dml_bootstrap_run_report.json
-│   │   ├── dml_common_support_results.csv
-│   │   ├── dml_product_level_data.csv
-│   │   ├── dml_propensity_overlap.png
-│   │   ├── dml_propensity_scores.csv
-│   │   ├── dml_results.csv
-│   │   ├── expected_scm_counterfactual_series.csv
-│   │   ├── expected_scm_ground_truth_daily_comparison.csv
-│   │   ├── expected_scm_ground_truth_summary.csv
-│   │   ├── expected_scm_model_summary.csv
-│   │   ├── expected_scm_optimized_weights.csv
-│   │   ├── pre_treatment_trends.csv
-│   │   ├── scm_counterfactual_series.csv
-│   │   ├── scm_donor_screening.csv
-│   │   ├── scm_ground_truth_daily_comparison.csv
-│   │   ├── scm_ground_truth_summary.csv
-│   │   ├── scm_model_summary.csv
-│   │   ├── scm_optimized_weights.csv
-│   │   ├── scm_placebo_in_space.csv
-│   │   ├── scm_placebo_in_space_summary.csv
-│   │   ├── scm_placebo_in_time.csv
-│   │   ├── scm_robustness_results.csv
-│   │   ├── scm_statistical_significance.csv
-│   │   ├── three_model_scm_comparison.csv
-│   │   ├── three_model_scm_daily_comparison.csv
-│   │   └── treatment_control_comparison.csv
-│   │
-│   ├── DATA_DICTIONARY.md
-│   └── DATA_SOURCES.md
-│
-├── data_generation/
-│   ├── generation_config.json
-│   ├── product_generator.py
-│   └── daily_panel_generator.py
-│
-├── dml/
-│   ├── dml_data_preparation.py
-│   ├── dml_model.py
-│   ├── dml_plr_core.py
-│   ├── dml_att_model.py
-│   ├── dml_propensity_diagnostics.py
-│   ├── dml_common_support_analysis.py
-│   └── dml_bootstrap_inference.py
-│
-├── evaluation/
-│   ├── compare_three_scm_models.py
-│   ├── expected_scm_ground_truth_comparison.py
-│   ├── treatment_control_validation.py
-│   ├── pre_treatment_trend_analysis.py
-│   ├── scm_donor_screening.py
-│   ├── scm_placebo_in_time.py
-│   ├── scm_ground_truth_comparison.py
-│   ├── scm_placebo_in_space.py
-│   ├── scm_statistical_significance.py
-│   └── scm_robustness_checks.py
-│
-├── preprocessing/
-│
-├── reports/
-│   ├── causal_dag.md
-│   ├── data_audit_report.md
-│   ├── DATA_VALIDATION_REPORT.md
-│   ├── DML_ANALYSIS_REPORT.md
-│   ├── PIPELINE_CORRECTIVE_ACTION_REPORT.md
-│   ├── PIPELINE_VALIDATION_REPORT.md
-│   ├── research_design.md
-│   ├── SCM_DML_COMPARISON.md
-│   ├── system_architecture.md
-│   └── TREATMENT_CONTROL_VALIDATION.md
-│
-├── synthetic_control/
-│   ├── expected_revenue_scm.py
-│   └── scm_weight_optimization.py
-│
-├── main.py
-├── project_config.py
-├── generator_validation.py
-├── pipeline_validation.py
-├── validation_contracts.json
-├── tests/
-│   ├── test_pipeline_validation.py
-│   └── test_config_generator.py
-├── run_analysis_pipeline.py
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
+Selected project files and directories:
 
-**Note:** The `dashboard/` directory contains an initial Streamlit application. Further dashboard integration and testing remain pending. The `causal_analysis/` and `preprocessing/` directories currently contain placeholder files. Placeholder files are omitted from the repository tree for readability.
+    causal-pricing-engine/
+    ├── analysis/
+    │   ├── exploratory_data_analysis.py
+    │   └── covariate_balance_diagnostics.py
+    ├── causal_analysis/
+    │   └── spillover_dowhy_analysis.py
+    ├── dashboard/
+    │   └── app.py
+    ├── data/
+    │   ├── raw/
+    │   ├── processed/
+    │   ├── DATA_DICTIONARY.md
+    │   └── DATA_SOURCES.md
+    ├── data_generation/
+    │   ├── generation_config.json
+    │   ├── product_generator.py
+    │   └── daily_panel_generator.py
+    ├── dml/
+    │   ├── dml_data_preparation.py
+    │   ├── dml_model.py
+    │   ├── dml_plr_core.py
+    │   ├── dml_att_model.py
+    │   ├── dml_propensity_diagnostics.py
+    │   ├── dml_common_support_analysis.py
+    │   ├── dml_bootstrap_inference.py
+    │   └── dml_balance_overlap_diagnostics.py
+    ├── evaluation/
+    │   ├── scm_methodology_diagnostics.py
+    │   ├── spillover_effect_analysis.py
+    │   └── Other validation and evaluation scripts
+    ├── preprocessing/
+    ├── reports/
+    │   ├── balance_figures/
+    │   ├── balance_tables/
+    │   ├── dml_balance_diagnostics/
+    │   ├── eda_figures/
+    │   ├── eda_tables/
+    │   ├── scm_diagnostics/
+    │   ├── spillover_diagnostics/
+    │   ├── INSTALLATION_GUIDE.md
+    │   ├── COVARIATE_BALANCE_REPORT.md
+    │   ├── COMPLETE_PROJECT_EXECUTION_REPORT.md
+    │   ├── DML_ANALYSIS_REPORT.md
+    │   ├── SCM_DML_COMPARISON.md
+    │   ├── SPILLOVER_ANALYSIS_REPORT.md
+    │   ├── PIPELINE_CORRECTIVE_ACTION_REPORT.md
+    │   └── Other research and validation reports
+    ├── synthetic_control/
+    ├── tests/
+    ├── project_config.py
+    ├── generator_validation.py
+    ├── pipeline_validation.py
+    ├── validation_contracts.json
+    ├── complete_project_contracts.json
+    ├── project_run_status.py
+    ├── run_analysis_pipeline.py
+    ├── run_complete_project.py
+    ├── main.py
+    ├── requirements.txt
+    ├── README.md
+    └── .gitignore
 
+The complete execution entry point is
+`run_complete_project.py`.
+
+The core 18-stage analytical pipeline can also be
+executed independently using `run_analysis_pipeline.py`.
+
+The integrated Streamlit dashboard is available in
+`dashboard/app.py`.
+
+`main.py` is an unused legacy placeholder.
+The tree above is intentionally abbreviated.
 
 ## 9. Installation and Setup
+
+For detailed setup, execution and troubleshooting
+instructions, see the
+[Installation and Setup Guide](reports/INSTALLATION_GUIDE.md).
+
 
 ### Prerequisites
 
@@ -1525,6 +1496,50 @@ See the following documentation for details:
 - [System Architecture](reports/system_architecture.md)
 - [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 
+### Supplementary Covariate Balance Diagnostics
+
+On 23 December 2026, Siddhi's independent ATT
+covariate-balance and common-support diagnostics
+were reviewed, reproduced and merged through PR #9.
+
+The standalone module uses stored product-level
+covariates, ATT propensity scores and control weights.
+
+Run from the repository root:
+
+    python analysis/covariate_balance_diagnostics.py
+
+The module provides seven supplementary files:
+
+- Three diagnostic CSV tables.
+- Three diagnostic PNG figures.
+- One generated Markdown report.
+
+The independent reproduction confirmed numerical
+equivalence for all three CSV files. The source
+and report content were preserved. Original and
+regenerated figures were visually reviewed.
+
+| Diagnostic | Result |
+|---|---:|
+| Products evaluated | 100 |
+| Continuous covariates improved | 5/5 |
+| Continuous covariates within the 0.10 threshold | 0/5 |
+| Effective control sample size | 46.379087 |
+| Treated products within support | 16/20 |
+| Control products within support | 57/80 |
+
+These diagnostics do not refit the ATT estimator,
+trim products or replace the existing DML balance
+and overlap analysis.
+
+The additional files remain outside the consolidated
+runner's 95 managed analytical artifacts and the
+existing 156-test regression suite.
+
+See the
+[Covariate Balance Report](reports/COVARIATE_BALANCE_REPORT.md).
+
 ### Running the Analysis Pipeline
 
 From the project root, activate the virtual environment and run:
@@ -1543,14 +1558,14 @@ The pipeline returns exit code 0 on successful completion and exit code 1 if a s
 python -m streamlit run dashboard/app.py
 ```
 
-The dashboard has been integrated with the validated analytical outputs and local execution-status reporting. Independent installation and external verification remain pending.
+The dashboard has been integrated with the validated analytical outputs and local execution-status reporting. A separate fresh GitHub clone and newly created Python 3.12.10 environment were successfully validated at commit `f02727e`. That execution passed all 95 managed artifact checks and 156 regression tests. External cross-machine verification remains pending.
 
 ### Current Limitations and Future Work
 
 - DoWhy estimation and refutation workflows are implemented under assumed causal graphs.
 - Separate exploratory spillover estimation is implemented; interference-aware inference remains a limitation.
 - Paired counterfactual simulations with independently evolving inventory paths are not implemented.
-- Further dashboard integration, result visualisation and testing remain pending.
+- Further dashboard usability improvements, external deployment and cross-machine testing remain future enhancements.
 - Integration of the three additional SCM scripts into the automated pipeline has been completed and validated (AUD-01).
 - Pipeline failure exit-status handling has been implemented and validated (AUD-02).
 - SCM robustness training contamination has been corrected and validated (AUD-04).
