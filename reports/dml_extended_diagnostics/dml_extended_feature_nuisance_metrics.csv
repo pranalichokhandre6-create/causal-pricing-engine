@@ -1,0 +1,9 @@
+specification,outcome,treatment_group,observations,out_of_fold_mae,out_of_fold_rmse,propensity_brier_score,propensity_roc_auc,cross_fitting_strategy
+primary_feature_reference,revenue_change,0,80,11456.26351029922,15051.533692513212,0.13289012389734725,0.7918750000000001,StratifiedKFold
+primary_feature_reference,revenue_change,1,20,10366.687218391002,14373.327274261428,0.13289012389734725,0.7918750000000001,StratifiedKFold
+primary_feature_reference,units_sold_change,0,80,1.3220453052921393,1.7112488194102051,0.13289012389734725,0.7918750000000001,StratifiedKFold
+primary_feature_reference,units_sold_change,1,20,1.629647181836895,1.9696404402467615,0.13289012389734725,0.7918750000000001,StratifiedKFold
+extended_pre_treatment_features,revenue_change,0,80,9660.38566048588,13095.580798330597,0.12943352459633922,0.7906249999999999,StratifiedKFold
+extended_pre_treatment_features,revenue_change,1,20,8515.468658470005,11200.937829889459,0.12943352459633922,0.7906249999999999,StratifiedKFold
+extended_pre_treatment_features,units_sold_change,0,80,1.3468602558247267,1.7264886576687053,0.12943352459633922,0.7906249999999999,StratifiedKFold
+extended_pre_treatment_features,units_sold_change,1,20,1.6872983012010543,2.0291419843054768,0.12943352459633922,0.7906249999999999,StratifiedKFold

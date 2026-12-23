@@ -154,6 +154,29 @@
         "reports/pricing_scenario_diagnostics/pricing_scenario_daily.csv",
         "reports/pricing_scenario_diagnostics/pricing_scenario_summary.csv"
       ]
+    },
+    {
+      "id": "market_scm",
+      "name": "Marketplace-Level SCM Diagnostics",
+      "script": "evaluation/scm_market_level_diagnostics.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/scm_market_diagnostics/scm_market_model_summary.csv",
+        "reports/scm_market_diagnostics/scm_market_counterfactual_series.csv",
+        "reports/scm_market_diagnostics/scm_market_optimized_weights.csv"
+      ]
+    },
+    {
+      "id": "extended_dml",
+      "name": "Extended DML Feature Sensitivity",
+      "script": "dml/dml_extended_feature_sensitivity.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/dml_extended_diagnostics/dml_extended_pre_treatment_features.csv",
+        "reports/dml_extended_diagnostics/dml_extended_feature_effects.csv",
+        "reports/dml_extended_diagnostics/dml_extended_feature_diagnostics.csv",
+        "reports/dml_extended_diagnostics/dml_extended_feature_nuisance_metrics.csv"
+      ]
     }
   ],
   "standalone_artifacts": {
@@ -1900,6 +1923,365 @@
         "category",
         "marketplace"
       ]
+    },
+    "reports/scm_market_diagnostics/scm_market_model_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "category",
+        "specification",
+        "donor_marketplaces",
+        "control_products_per_market",
+        "training_days",
+        "holdout_days",
+        "full_pre_days",
+        "post_days",
+        "holdout_mspe",
+        "holdout_rmse",
+        "holdout_nrmse",
+        "full_pre_mspe",
+        "full_pre_rmse",
+        "full_pre_nrmse",
+        "mean_post_gap",
+        "total_post_gap",
+        "product_scm_pre_nrmse",
+        "product_scm_mean_post_gap"
+      ],
+      "expected_rows": 10,
+      "numeric_columns": [
+        "donor_marketplaces",
+        "control_products_per_market",
+        "training_days",
+        "holdout_days",
+        "full_pre_days",
+        "post_days",
+        "holdout_mspe",
+        "holdout_rmse",
+        "holdout_nrmse",
+        "full_pre_mspe",
+        "full_pre_rmse",
+        "full_pre_nrmse",
+        "mean_post_gap",
+        "total_post_gap",
+        "product_scm_pre_nrmse",
+        "product_scm_mean_post_gap"
+      ],
+      "expected_missing_values": {
+        "category": 0,
+        "specification": 0,
+        "donor_marketplaces": 0,
+        "control_products_per_market": 0,
+        "training_days": 0,
+        "holdout_days": 0,
+        "full_pre_days": 0,
+        "post_days": 0,
+        "holdout_mspe": 0,
+        "holdout_rmse": 0,
+        "holdout_nrmse": 0,
+        "full_pre_mspe": 0,
+        "full_pre_rmse": 0,
+        "full_pre_nrmse": 0,
+        "mean_post_gap": 0,
+        "total_post_gap": 0,
+        "product_scm_pre_nrmse": 0,
+        "product_scm_mean_post_gap": 0
+      },
+      "unique_keys": [
+        "category",
+        "specification"
+      ]
+    },
+    "reports/scm_market_diagnostics/scm_market_counterfactual_series.csv": {
+      "type": "csv",
+      "columns": [
+        "category",
+        "specification",
+        "date",
+        "day_number",
+        "treated_revenue",
+        "synthetic_revenue",
+        "revenue_gap",
+        "period"
+      ],
+      "expected_rows": 3650,
+      "numeric_columns": [
+        "day_number",
+        "treated_revenue",
+        "synthetic_revenue",
+        "revenue_gap"
+      ],
+      "expected_missing_values": {
+        "category": 0,
+        "specification": 0,
+        "date": 0,
+        "day_number": 0,
+        "treated_revenue": 0,
+        "synthetic_revenue": 0,
+        "revenue_gap": 0,
+        "period": 0
+      },
+      "unique_keys": [
+        "category",
+        "specification",
+        "day_number"
+      ]
+    },
+    "reports/scm_market_diagnostics/scm_market_optimized_weights.csv": {
+      "type": "csv",
+      "columns": [
+        "category",
+        "specification",
+        "fit_phase",
+        "donor_marketplace",
+        "weight",
+        "level_calibration_factor"
+      ],
+      "expected_rows": 60,
+      "numeric_columns": [
+        "weight",
+        "level_calibration_factor"
+      ],
+      "expected_missing_values": {
+        "category": 0,
+        "specification": 0,
+        "fit_phase": 0,
+        "donor_marketplace": 0,
+        "weight": 0,
+        "level_calibration_factor": 0
+      },
+      "unique_keys": [
+        "category",
+        "specification",
+        "fit_phase",
+        "donor_marketplace"
+      ]
+    },
+    "reports/dml_extended_diagnostics/dml_extended_pre_treatment_features.csv": {
+      "type": "csv",
+      "columns": [
+        "product_id",
+        "category",
+        "base_price",
+        "base_demand",
+        "pre_avg_price",
+        "pre_avg_units_sold",
+        "pre_avg_revenue",
+        "pre_promotion_rate",
+        "pre_festival_rate",
+        "pre_avg_seasonal_factor",
+        "pre_price_std",
+        "pre_units_std",
+        "pre_revenue_std",
+        "pre_demand_std",
+        "pre_revenue_trend",
+        "pre_units_trend",
+        "pre_competitor_price_mean",
+        "pre_competitor_price_std",
+        "pre_weekend_units_difference",
+        "pre_stockout_rate"
+      ],
+      "expected_rows": 100,
+      "numeric_columns": [
+        "base_price",
+        "base_demand",
+        "pre_avg_price",
+        "pre_avg_units_sold",
+        "pre_avg_revenue",
+        "pre_promotion_rate",
+        "pre_festival_rate",
+        "pre_avg_seasonal_factor",
+        "pre_price_std",
+        "pre_units_std",
+        "pre_revenue_std",
+        "pre_demand_std",
+        "pre_revenue_trend",
+        "pre_units_trend",
+        "pre_competitor_price_mean",
+        "pre_competitor_price_std",
+        "pre_weekend_units_difference",
+        "pre_stockout_rate"
+      ],
+      "expected_missing_values": {
+        "product_id": 0,
+        "category": 0,
+        "base_price": 0,
+        "base_demand": 0,
+        "pre_avg_price": 0,
+        "pre_avg_units_sold": 0,
+        "pre_avg_revenue": 0,
+        "pre_promotion_rate": 0,
+        "pre_festival_rate": 0,
+        "pre_avg_seasonal_factor": 0,
+        "pre_price_std": 0,
+        "pre_units_std": 0,
+        "pre_revenue_std": 0,
+        "pre_demand_std": 0,
+        "pre_revenue_trend": 0,
+        "pre_units_trend": 0,
+        "pre_competitor_price_mean": 0,
+        "pre_competitor_price_std": 0,
+        "pre_weekend_units_difference": 0,
+        "pre_stockout_rate": 0
+      },
+      "unique_keys": [
+        "product_id"
+      ]
+    },
+    "reports/dml_extended_diagnostics/dml_extended_feature_effects.csv": {
+      "type": "csv",
+      "columns": [
+        "estimand",
+        "category",
+        "outcome",
+        "estimated_effect",
+        "exploratory_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "total_products",
+        "treated_products",
+        "control_products",
+        "support_lower",
+        "support_upper",
+        "treated_within_support",
+        "controls_within_support",
+        "clipped_propensity_count",
+        "cross_fitting_folds",
+        "random_seed",
+        "inference_type",
+        "specification",
+        "numeric_feature_count"
+      ],
+      "expected_rows": 24,
+      "numeric_columns": [
+        "estimated_effect",
+        "exploratory_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "total_products",
+        "treated_products",
+        "control_products",
+        "support_lower",
+        "support_upper",
+        "treated_within_support",
+        "controls_within_support",
+        "clipped_propensity_count",
+        "cross_fitting_folds",
+        "random_seed",
+        "numeric_feature_count"
+      ],
+      "expected_missing_values": {
+        "estimand": 0,
+        "category": 0,
+        "outcome": 0,
+        "estimated_effect": 0,
+        "exploratory_standard_error": 0,
+        "exploratory_ci_lower": 0,
+        "exploratory_ci_upper": 0,
+        "total_products": 0,
+        "treated_products": 0,
+        "control_products": 0,
+        "support_lower": 0,
+        "support_upper": 0,
+        "treated_within_support": 0,
+        "controls_within_support": 0,
+        "clipped_propensity_count": 0,
+        "cross_fitting_folds": 0,
+        "random_seed": 0,
+        "inference_type": 0,
+        "specification": 0,
+        "numeric_feature_count": 0
+      },
+      "unique_keys": [
+        "specification",
+        "estimand",
+        "category",
+        "outcome"
+      ]
+    },
+    "reports/dml_extended_diagnostics/dml_extended_feature_diagnostics.csv": {
+      "type": "csv",
+      "columns": [
+        "specification",
+        "product_id",
+        "category",
+        "outcome",
+        "treatment",
+        "fold",
+        "observed_outcome_change",
+        "predicted_untreated_change",
+        "predicted_treated_change",
+        "propensity_score",
+        "propensity_clipped",
+        "aipw_score"
+      ],
+      "expected_rows": 400,
+      "numeric_columns": [
+        "treatment",
+        "fold",
+        "observed_outcome_change",
+        "predicted_untreated_change",
+        "predicted_treated_change",
+        "propensity_score",
+        "propensity_clipped",
+        "aipw_score"
+      ],
+      "expected_missing_values": {
+        "specification": 0,
+        "product_id": 0,
+        "category": 0,
+        "outcome": 0,
+        "treatment": 0,
+        "fold": 0,
+        "observed_outcome_change": 0,
+        "predicted_untreated_change": 0,
+        "predicted_treated_change": 0,
+        "propensity_score": 0,
+        "propensity_clipped": 0,
+        "aipw_score": 0
+      },
+      "unique_keys": [
+        "specification",
+        "product_id",
+        "outcome"
+      ]
+    },
+    "reports/dml_extended_diagnostics/dml_extended_feature_nuisance_metrics.csv": {
+      "type": "csv",
+      "columns": [
+        "specification",
+        "outcome",
+        "treatment_group",
+        "observations",
+        "out_of_fold_mae",
+        "out_of_fold_rmse",
+        "propensity_brier_score",
+        "propensity_roc_auc",
+        "cross_fitting_strategy"
+      ],
+      "expected_rows": 8,
+      "numeric_columns": [
+        "treatment_group",
+        "observations",
+        "out_of_fold_mae",
+        "out_of_fold_rmse",
+        "propensity_brier_score",
+        "propensity_roc_auc"
+      ],
+      "expected_missing_values": {
+        "specification": 0,
+        "outcome": 0,
+        "treatment_group": 0,
+        "observations": 0,
+        "out_of_fold_mae": 0,
+        "out_of_fold_rmse": 0,
+        "propensity_brier_score": 0,
+        "propensity_roc_auc": 0,
+        "cross_fitting_strategy": 0
+      },
+      "unique_keys": [
+        "specification",
+        "outcome",
+        "treatment_group"
+      ]
     }
   },
   "test_suites": [
@@ -1942,13 +2324,25 @@
     {
       "script": "tests/test_pricing_scenario.py",
       "expected_tests": 25
+    },
+    {
+      "script": "tests/test_external_data_ingestion.py",
+      "expected_tests": 20
+    },
+    {
+      "script": "tests/test_scm_market_diagnostics.py",
+      "expected_tests": 15
+    },
+    {
+      "script": "tests/test_dml_extended_sensitivity.py",
+      "expected_tests": 15
     }
   ],
   "expected_core_pipeline_stages": 18,
   "expected_core_artifacts": 30,
-  "expected_standalone_artifacts": 75,
-  "expected_total_artifacts": 105,
+  "expected_standalone_artifacts": 82,
+  "expected_total_artifacts": 112,
   "expected_existing_regression_tests": 122,
-  "expected_total_regression_tests": 210,
-  "expected_execution_groups": 9
+  "expected_total_regression_tests": 260,
+  "expected_execution_groups": 11
 }

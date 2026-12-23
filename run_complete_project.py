@@ -73,9 +73,17 @@ def load_complete_contracts(root):
     )
 
     order = [
-        "eda", "core_pipeline", "scm_diagnostics",
-        "dml_diagnostics", "spillover", "dowhy",
-        "ate_cate", "direct_dowhy", "pricing_scenario"
+        "eda",
+        "core_pipeline",
+        "scm_diagnostics",
+        "dml_diagnostics",
+        "spillover",
+        "dowhy",
+        "ate_cate",
+        "direct_dowhy",
+        "pricing_scenario",
+        "market_scm",
+        "extended_dml",
     ]
 
     require(

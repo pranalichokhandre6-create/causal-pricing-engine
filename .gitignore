@@ -6,3 +6,5 @@ __pycache__/
 
 # Complete project execution logs
 .complete_project_runs/
+/data/external_input/
+/data/external_ingested/

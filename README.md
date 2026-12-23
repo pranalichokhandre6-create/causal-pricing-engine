@@ -1,5 +1,37 @@
 # Causal Inference & Synthetic Control Engine for Algorithmic Pricing
 
+
+## Latest Requirements Alignment Validation (Batch 8)
+
+The project was extended with authorized external-data ingestion
+capability, marketplace-level SCM diagnostics and extended DML
+feature sensitivity analysis.
+
+| Current validation metric | Result |
+|---|---:|
+| Complete execution groups | 11/11 |
+| Core analytical stages | 18/18 |
+| Managed analytical artifacts | 112/112 |
+| Regression suites | 13/13 |
+| Automated regression tests | 260/260 |
+| Dashboard navigation sections | 8/8 |
+| Raw datasets preserved | 3/3 |
+| Unexpected reproducibility differences | 0 |
+
+The earlier validation counts in this README describe historical
+implementation milestones.
+
+Current data scope remains synthetic. External dataset ingestion
+capability is implemented and fixture-tested, but observed datasets
+have not been ingested.
+
+Live deployment and project-owner data-scope confirmation remain pending.
+
+- [Internship Requirements Compliance Report](reports/INTERNSHIP_REQUIREMENTS_COMPLIANCE.md)
+- [External Data Ingestion Guide](reports/EXTERNAL_DATA_INGESTION_GUIDE.md)
+- [Executive Causal Pricing Report](reports/EXECUTIVE_CAUSAL_PRICING_REPORT.md)
+
+
 ## 1. Project Overview
 
 The **Causal Inference & Synthetic Control Engine for Algorithmic Pricing** is a research-oriented project designed to estimate the causal impact of algorithmic price changes in an interconnected e-commerce marketplace environment.

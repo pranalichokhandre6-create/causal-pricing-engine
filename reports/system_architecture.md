@@ -384,3 +384,26 @@ reporting within one complete execution workflow.
 The technical integration preserves existing analytical
 results and improves reproducibility while retaining
 explicit research and operational limitations.
+
+## Extended Requirements Alignment Architecture (Batch 8)
+
+The current complete-project runner includes 11 execution groups,
+112 managed artifacts and 13 regression suites containing 260 tests.
+
+Additional modules:
+
+- `preprocessing/external_data_ingestion.py`: on-demand authorized
+  external-data validation and matching, outside the synthetic pipeline.
+- `evaluation/scm_market_level_diagnostics.py`: supplementary
+  marketplace-level control-cohort SCM and temporal holdout evaluation.
+- `dml/dml_extended_feature_sensitivity.py`: cross-fitted sensitivity
+  analysis using 18 numerical pretreatment features and category.
+
+The existing 18-stage core pipeline remains unchanged.
+
+The dashboard retains eight navigation sections and incorporates
+the supplementary SCM and extended DML diagnostics.
+
+See the [Requirements Compliance Report](INTERNSHIP_REQUIREMENTS_COMPLIANCE.md).
+
+Earlier architecture inventories describe historical milestones.

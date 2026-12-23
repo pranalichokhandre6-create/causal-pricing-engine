@@ -92,3 +92,21 @@ The dataset does not represent actual sales, prices, inventory, or transactions 
 Marketplace-specific parameters and treatment effects are simulation assumptions, not real-world statistics.
 
 The results are interpreted as simulated experimental findings and do not establish real-world causal effects.
+
+## Authorized External Data Ingestion Capability
+
+A separate adapter is available for regional transaction datasets
+and competitor pricing telemetry.
+
+The adapter has been tested using synthetic fixtures only.
+
+No actual observed marketplace dataset has been acquired,
+ingested, or used for the existing analytical estimates.
+
+External inputs and ingestion outputs are stored in ignored
+local directories and are not included in Git.
+
+See the [External Data Ingestion Guide](../reports/EXTERNAL_DATA_INGESTION_GUIDE.md).
+
+Generator-informed expected-revenue diagnostics and what-if scenario
+simulations must remain distinct from observed-outcome causal estimation.

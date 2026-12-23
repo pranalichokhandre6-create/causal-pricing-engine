@@ -632,3 +632,21 @@ DML and DoWhy effects. It does not identify a continuous causal
 price-response curve from observational data.
 
 See [Pricing Scenario Analysis Report](PRICING_SCENARIO_ANALYSIS_REPORT.md).
+
+## Supplementary Requirements Alignment
+
+Marketplace-level SCM diagnostics use unexposed control-product
+cohorts across competing simulated marketplaces.
+
+The temporal holdout separates days 1-179 from days 180-239,
+followed by refitting exclusively on pretreatment observations.
+
+The extended DML analysis compares five and eighteen numerical
+pretreatment features with category encoding and identical
+cross-fitting assignments.
+
+These analyses are supplementary sensitivity assessments, not
+replacements for the primary estimators.
+
+An authorized external-data ingestion adapter is available, but
+all current analytical conclusions remain synthetic.

@@ -1,0 +1,61 @@
+category,specification,fit_phase,donor_marketplace,weight,level_calibration_factor
+Beauty & Personal Care,raw_marketplace_convex,pre_holdout_training,Amazon India,0.0,1.0
+Beauty & Personal Care,raw_marketplace_convex,pre_holdout_training,Meesho,1.1102230246251565e-16,1.0
+Beauty & Personal Care,raw_marketplace_convex,pre_holdout_training,Myntra,0.9999999999999999,1.0
+Beauty & Personal Care,raw_marketplace_convex,full_pre_refit,Amazon India,0.0,1.0
+Beauty & Personal Care,raw_marketplace_convex,full_pre_refit,Meesho,2.7755575615628914e-17,1.0
+Beauty & Personal Care,raw_marketplace_convex,full_pre_refit,Myntra,1.0,1.0
+Beauty & Personal Care,pre_period_level_calibrated,pre_holdout_training,Amazon India,0.5157736459520929,0.5990911441109473
+Beauty & Personal Care,pre_period_level_calibrated,pre_holdout_training,Meesho,0.2870698898786267,0.5909820814086285
+Beauty & Personal Care,pre_period_level_calibrated,pre_holdout_training,Myntra,0.19715646416928048,0.6822016175615856
+Beauty & Personal Care,pre_period_level_calibrated,full_pre_refit,Amazon India,0.42306246815197,0.6018853348951541
+Beauty & Personal Care,pre_period_level_calibrated,full_pre_refit,Meesho,0.4133938620628944,0.5927120672139263
+Beauty & Personal Care,pre_period_level_calibrated,full_pre_refit,Myntra,0.16354366978513568,0.6844990370118804
+Electronics,raw_marketplace_convex,pre_holdout_training,Amazon India,0.41967607264515144,1.0
+Electronics,raw_marketplace_convex,pre_holdout_training,Meesho,0.15580348927405682,1.0
+Electronics,raw_marketplace_convex,pre_holdout_training,Myntra,0.4245204380807918,1.0
+Electronics,raw_marketplace_convex,full_pre_refit,Amazon India,0.45649834875319123,1.0
+Electronics,raw_marketplace_convex,full_pre_refit,Meesho,0.11381637149969666,1.0
+Electronics,raw_marketplace_convex,full_pre_refit,Myntra,0.4296852797471122,1.0
+Electronics,pre_period_level_calibrated,pre_holdout_training,Amazon India,0.5035838673605659,0.9494633440210787
+Electronics,pre_period_level_calibrated,pre_holdout_training,Meesho,0.2674961843342581,0.930266254273514
+Electronics,pre_period_level_calibrated,pre_holdout_training,Myntra,0.22891994830517606,1.0829554179972956
+Electronics,pre_period_level_calibrated,full_pre_refit,Amazon India,0.5504322710758958,0.9473045996147678
+Electronics,pre_period_level_calibrated,full_pre_refit,Meesho,0.22152145214956204,0.9287531728140582
+Electronics,pre_period_level_calibrated,full_pre_refit,Myntra,0.2280462767745422,1.0818750939388324
+Fashion,raw_marketplace_convex,pre_holdout_training,Amazon India,7.216449660063515e-16,1.0
+Fashion,raw_marketplace_convex,pre_holdout_training,Meesho,0.9999999999999992,1.0
+Fashion,raw_marketplace_convex,pre_holdout_training,Myntra,0.0,1.0
+Fashion,raw_marketplace_convex,full_pre_refit,Amazon India,0.0,1.0
+Fashion,raw_marketplace_convex,full_pre_refit,Meesho,1.0,1.0
+Fashion,raw_marketplace_convex,full_pre_refit,Myntra,0.0,1.0
+Fashion,pre_period_level_calibrated,pre_holdout_training,Amazon India,0.39763837386966294,1.23633466827932
+Fashion,pre_period_level_calibrated,pre_holdout_training,Meesho,0.4219116418492016,1.2171038285686782
+Fashion,pre_period_level_calibrated,pre_holdout_training,Myntra,0.18044998428113546,1.403230432916244
+Fashion,pre_period_level_calibrated,full_pre_refit,Amazon India,0.2987381390240752,1.2320586007138323
+Fashion,pre_period_level_calibrated,full_pre_refit,Meesho,0.4678008841251757,1.2145253785785264
+Fashion,pre_period_level_calibrated,full_pre_refit,Myntra,0.23346097685074926,1.3977947452797328
+Grocery & Daily Essentials,raw_marketplace_convex,pre_holdout_training,Amazon India,3.053113317719181e-16,1.0
+Grocery & Daily Essentials,raw_marketplace_convex,pre_holdout_training,Meesho,5.551115123125784e-17,1.0
+Grocery & Daily Essentials,raw_marketplace_convex,pre_holdout_training,Myntra,0.9999999999999997,1.0
+Grocery & Daily Essentials,raw_marketplace_convex,full_pre_refit,Amazon India,0.0,1.0
+Grocery & Daily Essentials,raw_marketplace_convex,full_pre_refit,Meesho,4.5102810375396984e-17,1.0
+Grocery & Daily Essentials,raw_marketplace_convex,full_pre_refit,Myntra,1.0,1.0
+Grocery & Daily Essentials,pre_period_level_calibrated,pre_holdout_training,Amazon India,0.2618929919218834,0.7032698133704127
+Grocery & Daily Essentials,pre_period_level_calibrated,pre_holdout_training,Meesho,0.19932981767831068,0.692530988149635
+Grocery & Daily Essentials,pre_period_level_calibrated,pre_holdout_training,Myntra,0.538777190399806,0.8012485256053996
+Grocery & Daily Essentials,pre_period_level_calibrated,full_pre_refit,Amazon India,0.26161159603317685,0.6997300853380319
+Grocery & Daily Essentials,pre_period_level_calibrated,full_pre_refit,Meesho,0.2735303321693105,0.6899640450408303
+Grocery & Daily Essentials,pre_period_level_calibrated,full_pre_refit,Myntra,0.4648580717975126,0.797771643217066
+Home & Kitchen,raw_marketplace_convex,pre_holdout_training,Amazon India,6.10622663543836e-16,1.0
+Home & Kitchen,raw_marketplace_convex,pre_holdout_training,Meesho,0.9999999999999994,1.0
+Home & Kitchen,raw_marketplace_convex,pre_holdout_training,Myntra,0.0,1.0
+Home & Kitchen,raw_marketplace_convex,full_pre_refit,Amazon India,0.0,1.0
+Home & Kitchen,raw_marketplace_convex,full_pre_refit,Meesho,0.9999999999999998,1.0
+Home & Kitchen,raw_marketplace_convex,full_pre_refit,Myntra,2.0274580625478928e-16,1.0
+Home & Kitchen,pre_period_level_calibrated,pre_holdout_training,Amazon India,0.12085118754668851,1.424530356818858
+Home & Kitchen,pre_period_level_calibrated,pre_holdout_training,Meesho,0.39676990452765576,1.4046820708938086
+Home & Kitchen,pre_period_level_calibrated,pre_holdout_training,Myntra,0.4823789079256558,1.6178463542225547
+Home & Kitchen,pre_period_level_calibrated,full_pre_refit,Amazon India,0.1959866659864878,1.4237471512133748
+Home & Kitchen,pre_period_level_calibrated,full_pre_refit,Meesho,0.37999316162447755,1.4041566492301114
+Home & Kitchen,pre_period_level_calibrated,full_pre_refit,Myntra,0.42402017238903467,1.6155205325616444

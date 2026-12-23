@@ -83,6 +83,15 @@ st.header(section)
 
 if section == "Project Overview":
 
+    st.info(
+        "Data scope: this dashboard uses synthetic marketplace data. "
+        "An external regional transaction and competitor telemetry "
+        "ingestion adapter is available, but actual observed data "
+        "have not been ingested or validated."
+    )
+
+
+
     treatment_df = load_data("treatment_control_comparison.csv")
     scm_df = load_data("scm_model_summary.csv")
     dml_df = load_data("dml_results.csv")
@@ -437,6 +446,120 @@ elif section == "Treatment vs Control":
         )
 
 elif section == "Synthetic Control":
+
+    with st.expander(
+        "Marketplace-Level Synthetic Control Diagnostics"
+    ):
+
+        st.caption(
+            "Supplementary synthetic analysis using unexposed "
+            "control-product cohorts from three competing marketplaces. "
+            "These are not whole-market causal estimates."
+        )
+
+        market_dir = PROJECT_ROOT / "reports/scm_market_diagnostics"
+
+        market_files = [
+            market_dir / "scm_market_model_summary.csv",
+            market_dir / "scm_market_counterfactual_series.csv",
+            market_dir / "scm_market_optimized_weights.csv"
+        ]
+
+        if all(path.is_file() for path in market_files):
+
+            market_summary = pd.read_csv(market_files[0])
+            market_daily = pd.read_csv(market_files[1])
+            market_weights = pd.read_csv(market_files[2])
+
+            st.markdown("#### Marketplace Donor Fit Comparison")
+
+            st.dataframe(
+                market_summary,
+                hide_index=True
+            )
+
+            market_category = st.selectbox(
+                "Marketplace SCM category",
+                sorted(market_summary["category"].unique()),
+                key="market_scm_category"
+            )
+
+            market_spec = st.selectbox(
+                "Marketplace SCM specification",
+                sorted(market_summary["specification"].unique()),
+                key="market_scm_specification"
+            )
+
+            market_selected = market_summary.loc[
+                market_summary["category"].eq(market_category)
+                & market_summary["specification"].eq(market_spec)
+            ].iloc[0]
+
+            m1, m2, m3 = st.columns(3)
+
+            m1.metric(
+                "Holdout MSPE",
+                f'{market_selected["holdout_mspe"]:,.2f}'
+            )
+
+            m2.metric(
+                "Holdout NRMSE",
+                f'{market_selected["holdout_nrmse"]:.2%}'
+            )
+
+            m3.metric(
+                "Full Pretreatment NRMSE",
+                f'{market_selected["full_pre_nrmse"]:.2%}'
+            )
+
+            market_series = market_daily.loc[
+                market_daily["category"].eq(market_category)
+                & market_daily["specification"].eq(market_spec)
+            ].copy()
+
+            market_series = market_series.sort_values("day_number")
+
+            market_fig = px.line(
+                market_series,
+                x="date",
+                y=["treated_revenue", "synthetic_revenue"],
+                title="Observed vs Marketplace Synthetic Revenue",
+                labels={
+                    "value": "Revenue (INR/product/day)",
+                    "date": "Date",
+                    "variable": "Revenue trajectory"
+                }
+            )
+
+            st.plotly_chart(
+                market_fig,
+                key="market_scm_trajectory"
+            )
+
+            st.markdown("#### Marketplace Donor Weights")
+
+            st.dataframe(
+                market_weights.loc[
+                    market_weights["category"].eq(market_category)
+                    & market_weights["specification"].eq(market_spec)
+                ],
+                hide_index=True
+            )
+
+            st.warning(
+                "Raw convex marketplace donors may have poor fit. "
+                "Pretreatment level calibration introduces an additional "
+                "modeling assumption. Better fit does not establish causality."
+            )
+
+        else:
+
+            st.info(
+                "Run evaluation/scm_market_level_diagnostics.py "
+                "to generate the supplementary results."
+            )
+
+
 
     st.subheader("SCM Methodology and Benchmark Diagnostics")
 
@@ -1174,6 +1297,95 @@ elif section == "DML Analysis":
 
 
 elif section == "ATE, CATE & Causal Identification":
+
+    with st.expander("Extended DML Covariate Sensitivity"):
+
+        st.caption(
+            "Exploratory comparison of five and eighteen numerical "
+            "pretreatment features, plus product category, using "
+            "the same cross-fitting folds."
+        )
+
+        extended_dir = PROJECT_ROOT / "reports/dml_extended_diagnostics"
+
+        extended_files = [
+            extended_dir / "dml_extended_feature_effects.csv",
+            extended_dir / "dml_extended_feature_nuisance_metrics.csv"
+        ]
+
+        if all(path.is_file() for path in extended_files):
+
+            extended_effects = pd.read_csv(extended_files[0])
+            extended_nuisance = pd.read_csv(extended_files[1])
+
+            extended_outcome = st.selectbox(
+                "Feature sensitivity outcome",
+                sorted(extended_effects["outcome"].unique()),
+                key="extended_dml_outcome"
+            )
+
+            extended_selected = extended_effects.loc[
+                extended_effects["outcome"].eq(extended_outcome)
+            ]
+
+            st.markdown("#### ATE Feature Sensitivity")
+
+            st.dataframe(
+                extended_selected.loc[
+                    extended_selected["estimand"].eq("ATE")
+                ],
+                hide_index=True
+            )
+
+            st.markdown("#### Category-Level CATE Sensitivity")
+
+            extended_cate = extended_selected.loc[
+                extended_selected["estimand"].eq("CATE")
+            ]
+
+            extended_fig = px.bar(
+                extended_cate,
+                x="category",
+                y="estimated_effect",
+                color="specification",
+                barmode="group",
+                title="Primary vs Extended CATE Estimates"
+            )
+
+            st.plotly_chart(
+                extended_fig,
+                key="extended_dml_cate_chart"
+            )
+
+            st.dataframe(
+                extended_cate,
+                hide_index=True
+            )
+
+            st.markdown("#### Out-of-Fold Nuisance Performance")
+
+            st.dataframe(
+                extended_nuisance.loc[
+                    extended_nuisance["outcome"].eq(extended_outcome)
+                ],
+                hide_index=True
+            )
+
+            st.warning(
+                "Expanded feature coverage does not establish "
+                "exchangeability or positivity. Only 100 products "
+                "are available, and three numerical features are "
+                "constant. Primary causal estimates remain unchanged."
+            )
+
+        else:
+
+            st.info(
+                "Run dml/dml_extended_feature_sensitivity.py "
+                "to generate the supplementary results."
+            )
+
+
 
     st.info(
         "Exploratory direct-effect estimates for the simulated "

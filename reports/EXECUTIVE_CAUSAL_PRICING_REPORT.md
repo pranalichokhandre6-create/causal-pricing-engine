@@ -312,3 +312,27 @@ methodological review and deployment verification.
 - [ATE numerical results](../data/processed/dml_ate_results.csv)
 - [CATE numerical results](../data/processed/dml_cate_results.csv)
 - [Default scenario results](pricing_scenario_diagnostics/pricing_scenario_summary.csv)
+
+## Addendum: Extended Requirements Alignment
+
+The subsequent marketplace SCM and expanded DML sensitivity
+analyses preserve the existing primary effect estimates.
+
+Extended revenue ATE is approximately INR 21,343.27 per product
+per day, compared with the primary estimate of INR 21,471.52.
+
+Revenue prediction diagnostics improve, while the number of
+products inside empirical common support decreases.
+
+Marketplace-level uncalibrated donor cohorts produce weak
+pretreatment fits for several categories, reinforcing the need
+for model-specification caution.
+
+The latest system validation covers 112 managed artifacts and
+260 regression tests. Earlier execution counts in this report
+describe the original executive report validation.
+
+The management recommendation remains controlled validation
+and category-specific pilot planning, not automatic commercial rollout.
+
+See the [Requirements Compliance Report](INTERNSHIP_REQUIREMENTS_COMPLIANCE.md).

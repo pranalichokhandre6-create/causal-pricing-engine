@@ -3909,4 +3909,28 @@ METHODOLOGICAL LIMITATIONS
 
 ---
 
+## 26. Internship Requirements Alignment and Supplementary Diagnostics
+
+The implementation adds external-data ingestion capability,
+marketplace-level control-cohort SCM and extended DML feature
+sensitivity.
+
+All 260 regression tests and 112 managed artifact checks passed
+in the isolated review environment.
+
+Existing analytical results were preserved or numerically
+reproduced without unexpected differences.
+
+The original formal audit resolution remains 12/18 (66.67%),
+with all 18 findings resolved or assessed.
+
+External observed datasets, unobserved confounding, limited
+overlap and interference-aware identification remain limitations.
+
+Live dashboard deployment and data-scope confirmation are pending.
+
+See [Internship Requirements Compliance](INTERNSHIP_REQUIREMENTS_COMPLIANCE.md).
+
+---
+
 **End of Report**

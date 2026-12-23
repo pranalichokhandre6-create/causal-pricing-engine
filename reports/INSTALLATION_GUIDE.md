@@ -410,3 +410,31 @@ Successful installation does not establish causal validity.
 - [System Architecture](system_architecture.md)
 - [Pipeline Corrective Action Report](PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 - [README](../README.md)
+
+## Current Complete-Project Validation (Batch 8)
+
+Run the complete synthetic research workflow:
+
+    python run_complete_project.py
+
+Expected current inventory:
+
+- Execution groups: 11.
+- Managed analytical artifacts: 112.
+- Automated regression tests: 260.
+- Core pipeline stages: 18.
+
+Launch the local interactive dashboard:
+
+    python -m streamlit run dashboard/app.py
+
+The eight navigation sections include marketplace SCM and
+extended DML sensitivity diagnostics.
+
+For optional authorized external ingestion, consult the
+[External Data Ingestion Guide](EXTERNAL_DATA_INGESTION_GUIDE.md).
+
+External data processing is not required for running the
+validated synthetic workflow.
+
+Earlier installation results remain historical validation evidence.
