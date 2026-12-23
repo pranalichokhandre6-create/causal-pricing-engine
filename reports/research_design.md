@@ -612,3 +612,23 @@ The project is expected to deliver a working causal inference framework capable 
 - Evaluating SCM and DML estimates against theoretical expected-outcome benchmarks.
 - Assessing pre-treatment fit, MSPE, placebo results, and sensitivity.
 - Presenting the analysis through a dashboard.
+
+## 24. Interactive Counterfactual Pricing Scenarios
+
+The implemented scenario engine explores alternative price
+reductions using generator-informed no-intervention expected
+demand, assumed incremental price elasticity and independently
+specified competitor demand reductions.
+
+Expected sales account for inventory constraints under the
+configured daily replenishment mechanism.
+
+The price intervention remains assigned to the original treated
+products on Flipkart. Alternative discounts do not create a
+different treatment population.
+
+The interactive simulator is distinct from the estimated SCM,
+DML and DoWhy effects. It does not identify a continuous causal
+price-response curve from observational data.
+
+See [Pricing Scenario Analysis Report](PRICING_SCENARIO_ANALYSIS_REPORT.md).

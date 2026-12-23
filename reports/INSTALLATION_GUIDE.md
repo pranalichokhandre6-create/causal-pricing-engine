@@ -262,16 +262,17 @@ For Windows Git Bash:
 | DoWhy identification | 2 |
 | Cross-fitted ATE and CATE | 4 |
 | Direct DoWhy identification | 4 |
-| Total | 103 |
+| Counterfactual pricing scenario simulation | 2 |
+| Total | 105 |
 
-The complete runner executes nine regression test suites
-containing 185 automated tests.
+The complete runner executes ten regression test suites
+containing 210 automated tests.
 
 Expected successful execution results:
 
     Status: SUCCESS
-    Artifacts: 103
-    Tests passed: 185
+    Artifacts: 105
+    Tests passed: 210
     Raw datasets preserved: True
 
 The successful process exit code is 0.
@@ -322,6 +323,20 @@ git status --short
 ```
 
 If the dashboard does not start, capture the complete error and report it. Do not redesign the dashboard as part of this task.
+
+### Using the What-If Pricing Simulator
+
+Select What-If Pricing Simulator in the dashboard navigation.
+
+Adjust the price reduction, assumed elasticity and competitor
+demand reduction, then select a category and marketplace.
+
+The simulator displays expected revenue and units-sold changes,
+spillover comparisons, inventory constraints and downloadable
+scenario results.
+
+Interactive scenarios use the existing synthetic datasets and
+do not regenerate data or overwrite default scenario artifacts.
 
 ## 11. Troubleshooting
 

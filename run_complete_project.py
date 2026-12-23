@@ -75,7 +75,7 @@ def load_complete_contracts(root):
     order = [
         "eda", "core_pipeline", "scm_diagnostics",
         "dml_diagnostics", "spillover", "dowhy",
-        "ate_cate", "direct_dowhy"
+        "ate_cate", "direct_dowhy", "pricing_scenario"
     ]
 
     require(
@@ -211,6 +211,22 @@ def validate_standalone_artifact(root, relative, contract):
             missing == contract["expected_missing_values"],
             f"Unexpected missing values: {relative}"
         )
+
+        if "unique_keys" in contract:
+
+            keys = contract["unique_keys"]
+
+            require(
+                bool(keys)
+                and set(keys).issubset(frame.columns),
+                f"Invalid unique-key contract: {relative}"
+            )
+
+            require(
+                not frame[keys].isna().any().any()
+                and not frame.duplicated(keys).any(),
+                f"Invalid or duplicate artifact keys: {relative}"
+            )
 
         for column in contract["numeric_columns"]:
 

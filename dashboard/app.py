@@ -67,6 +67,7 @@ section = st.sidebar.radio(
         "DML Analysis",
         "ATE, CATE & Causal Identification",
         "Spillover & Robustness",
+        "What-If Pricing Simulator",
         "Model Diagnostics"
     ]
 )
@@ -2142,6 +2143,429 @@ elif section == "Spillover & Robustness":
             - Formal identification under an assumed graph does not establish real-world causal validity.
             """
         )
+
+
+
+elif section == "What-If Pricing Simulator":
+
+    import sys
+
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+    from evaluation.pricing_scenario_simulator import (
+        load_inputs,
+        simulate,
+        aggregate_scenarios
+    )
+
+    st.caption(
+        "Explore alternative pricing interventions on the original "
+        "assigned product cohort using the synthetic demand model."
+    )
+
+    st.warning(
+        "This is a generator-informed scenario simulator, not an "
+        "estimated continuous causal price-response model. "
+        "The results depend on the selected assumptions and do not "
+        "represent real commercial forecasts or profit."
+    )
+
+    try:
+
+        scenario_data, scenario_config = load_inputs(PROJECT_ROOT)
+
+    except (ValueError, OSError, KeyError) as error:
+
+        st.error(f"Scenario input validation failed: {error}")
+
+        st.stop()
+
+    st.subheader("Scenario Configuration")
+
+    c1, c2, c3 = st.columns(3)
+
+    discount = c1.slider(
+        "Price reduction (%)",
+        min_value=0,
+        max_value=30,
+        value=int(
+            scenario_config["treatment"]["price_reduction_pct"]
+        ),
+        step=1,
+        key="scenario_discount"
+    )
+
+    elasticity = c2.slider(
+        "Assumed price elasticity",
+        min_value=0.0,
+        max_value=3.0,
+        value=float(
+            scenario_config["product_generation"]["price_elasticity"]
+        ),
+        step=0.1,
+        key="scenario_elasticity"
+    )
+
+    if discount == 0:
+
+        spillover = 0
+
+        c3.info(
+            "Competitor spillover is zero when there is "
+            "no pricing intervention."
+        )
+
+    elif scenario_config["spillover"]["enabled"]:
+
+        spillover = c3.slider(
+            "Competitor demand reduction (%)",
+            min_value=0,
+            max_value=30,
+            value=int(
+                scenario_config["spillover"]["demand_reduction_pct"]
+            ),
+            step=1,
+            key="scenario_spillover"
+        )
+
+    else:
+
+        spillover = 0
+
+        c3.info("Spillover is disabled in the research configuration.")
+
+    c4, c5 = st.columns(2)
+
+    category = c4.selectbox(
+        "Product category",
+        ["All categories"] + sorted(
+            scenario_data["category"].unique().tolist()
+        ),
+        key="scenario_category"
+    )
+
+    marketplace = c5.selectbox(
+        "Marketplace",
+        ["All marketplaces"] + scenario_config["marketplaces"],
+        key="scenario_marketplace"
+    )
+
+    intervention_day = scenario_config["treatment"]["intervention_day"]
+
+    intervention_date = (
+        pd.Timestamp(scenario_config["dataset"]["start_date"])
+        + pd.Timedelta(days=intervention_day - 1)
+    )
+
+    st.caption(
+        f"Intervention begins on {intervention_date.date()}. "
+        "Marketplace selection filters the displayed results; "
+        "it does not change the original treated marketplace."
+    )
+
+    result = simulate(
+        scenario_data,
+        scenario_config,
+        discount,
+        elasticity,
+        spillover
+    )
+
+    category_result = result.copy()
+
+    if category != "All categories":
+
+        category_result = category_result[
+            category_result["category"].eq(category)
+        ]
+
+    selected = category_result.copy()
+
+    if marketplace != "All marketplaces":
+
+        selected = selected[
+            selected["marketplace"].eq(marketplace)
+        ]
+
+    post = selected[
+        selected["post_treatment"].eq(1)
+    ].copy()
+
+    baseline_revenue = post["baseline_expected_revenue"].sum()
+
+    scenario_revenue = post["scenario_expected_revenue"].sum()
+
+    net_change = scenario_revenue - baseline_revenue
+
+    change_pct = (
+        100 * net_change / baseline_revenue
+        if baseline_revenue > 0
+        else 0
+    )
+
+    units_change = post["expected_units_sold_change"].sum()
+
+    st.subheader("Projected Pricing Impact")
+
+    st.caption(
+        "Post-intervention totals for the selected originally "
+        "assigned products. All revenue values are gross INR."
+    )
+
+    m1, m2, m3, m4 = st.columns(4)
+
+    m1.metric(
+        "Baseline Expected Revenue",
+        f"₹{baseline_revenue:,.2f}"
+    )
+
+    m2.metric(
+        "Scenario Expected Revenue",
+        f"₹{scenario_revenue:,.2f}"
+    )
+
+    m3.metric(
+        "Expected Revenue Change",
+        f"₹{net_change:,.2f}",
+        f"{change_pct:+.2f}%"
+    )
+
+    m4.metric(
+        "Expected Units Sold Change",
+        f"{units_change:+,.2f}"
+    )
+
+    st.caption(
+        f"Products: {post['product_id'].nunique()} | "
+        f"Marketplaces: {post['marketplace'].nunique()} | "
+        f"Post-intervention observations: {len(post):,}"
+    )
+
+    st.subheader("Baseline vs Scenario Revenue Trajectory")
+
+    daily = aggregate_scenarios(
+        selected,
+        ["date", "day_number"]
+    )
+
+    daily["date"] = pd.to_datetime(daily["date"])
+
+    show_observed = st.checkbox(
+        "Show observed revenue from the original synthetic scenario",
+        value=False,
+        key="scenario_show_observed"
+    )
+
+    revenue_columns = [
+        "baseline_expected_revenue",
+        "scenario_expected_revenue"
+    ]
+
+    display_names = {
+        "baseline_expected_revenue": "No-intervention expected revenue",
+        "scenario_expected_revenue": "Selected scenario expected revenue",
+        "observed_original_scenario_revenue": "Original simulated observed revenue"
+    }
+
+    if show_observed:
+
+        revenue_columns.append(
+            "observed_original_scenario_revenue"
+        )
+
+    chart_data = daily[["date"] + revenue_columns].rename(
+        columns=display_names
+    )
+
+    fig = px.line(
+        chart_data,
+        x="date",
+        y=[display_names[name] for name in revenue_columns],
+        labels={
+            "date": "Date",
+            "value": "Daily gross revenue (INR)",
+            "variable": "Revenue trajectory"
+        },
+        template="plotly_white"
+    )
+
+    fig.add_vline(
+        x=intervention_date.isoformat(),
+        line_dash="dash",
+        line_color="gray"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.caption(
+        "Observed revenue, if enabled, belongs to the original "
+        "configured synthetic experiment rather than the newly "
+        "selected scenario. The expected baseline is generator-informed, "
+        "not the independently estimated SCM counterfactual."
+    )
+
+    st.subheader("Expected Units Sold Trajectory")
+
+    sales_chart = px.line(
+        daily.rename(columns={
+            "baseline_expected_units_sold": "Baseline expected units",
+            "scenario_expected_units_sold": "Scenario expected units"
+        }),
+        x="date",
+        y=[
+            "Baseline expected units",
+            "Scenario expected units"
+        ],
+        labels={
+            "date": "Date",
+            "value": "Expected daily units sold",
+            "variable": "Scenario"
+        },
+        template="plotly_white"
+    )
+
+    sales_chart.add_vline(
+        x=intervention_date.isoformat(),
+        line_dash="dash",
+        line_color="gray"
+    )
+
+    st.plotly_chart(
+        sales_chart,
+        use_container_width=True
+    )
+
+    st.subheader("Cross-Marketplace Spillover Impact")
+
+    portfolio = aggregate_scenarios(
+        category_result[
+            category_result["post_treatment"].eq(1)
+        ],
+        ["marketplace"]
+    )
+
+    fig = px.bar(
+        portfolio,
+        x="marketplace",
+        y="expected_revenue_change_pct",
+        color="expected_revenue_change_pct",
+        color_continuous_scale="RdBu",
+        color_continuous_midpoint=0,
+        labels={
+            "marketplace": "Marketplace",
+            "expected_revenue_change_pct": "Expected revenue change (%)"
+        },
+        template="plotly_white"
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+    portfolio_change = portfolio["expected_revenue_change"].sum()
+
+    st.metric(
+        "Combined Marketplace Revenue Change",
+        f"₹{portfolio_change:,.2f}"
+    )
+
+    st.caption(
+        "Combined impact includes all four marketplaces in the "
+        "selected category scope, regardless of the marketplace filter."
+    )
+
+    st.dataframe(
+        portfolio[[
+            "marketplace",
+            "products",
+            "baseline_expected_revenue",
+            "scenario_expected_revenue",
+            "expected_revenue_change",
+            "expected_revenue_change_pct"
+        ]].round(2),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.subheader("Inventory Constraint Impact")
+
+    unconstrained_revenue = post[
+        "scenario_unconstrained_revenue"
+    ].sum()
+
+    capacity_difference = (
+        unconstrained_revenue - scenario_revenue
+    )
+
+    i1, i2, i3 = st.columns(3)
+
+    i1.metric(
+        "Unconstrained Expected Revenue",
+        f"₹{unconstrained_revenue:,.2f}"
+    )
+
+    i2.metric(
+        "Inventory-Constrained Revenue",
+        f"₹{scenario_revenue:,.2f}"
+    )
+
+    i3.metric(
+        "Expected Revenue Limited by Inventory",
+        f"₹{max(0, capacity_difference):,.2f}"
+    )
+
+    st.caption(
+        "Expected units sold are calculated as the expected "
+        "minimum of Poisson demand and available daily inventory."
+    )
+
+    st.subheader("Detailed Scenario Results")
+
+    summary = aggregate_scenarios(
+        post,
+        ["category", "marketplace"]
+    )
+
+    st.dataframe(
+        summary.round(4),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    d1, d2 = st.columns(2)
+
+    d1.download_button(
+        "Download scenario summary CSV",
+        data=summary.to_csv(index=False).encode("utf-8"),
+        file_name="selected_pricing_scenario_summary.csv",
+        mime="text/csv",
+        key="scenario_summary_download"
+    )
+
+    d2.download_button(
+        "Download daily scenario CSV",
+        data=daily.to_csv(index=False).encode("utf-8"),
+        file_name="selected_pricing_scenario_daily.csv",
+        mime="text/csv",
+        key="scenario_daily_download"
+    )
+
+    with st.expander("Methodology and limitations"):
+
+        st.markdown("""
+- **Population:** Only products assigned to the original pricing intervention.
+- **Baseline:** Stored synthetic no-intervention expected demand.
+- **Elasticity:** An assumed incremental price response around the fixed baseline.
+- **Spillover:** An independently selected competitor demand-reduction assumption.
+- **Inventory:** Fixed daily replenishment and expected inventory-capped Poisson sales.
+- **Timing:** Scenario exposure starts at the original intervention date.
+- **Revenue:** Gross sales value, excluding costs, commissions and profit.
+- **Causal scope:** SCM, ATT, ATE and CATE estimates remain separate.
+- **Uncertainty:** Scenario projections do not include statistically estimated confidence intervals.
+- **Validation:** Reproduction of the configured synthetic scenario allows small rounding differences.
+- **Data preservation:** Dashboard interactions do not regenerate datasets or rewrite stored analysis artifacts.
+        """)
 
 
 elif section == "Model Diagnostics":

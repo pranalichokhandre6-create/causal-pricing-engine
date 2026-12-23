@@ -51,6 +51,7 @@ methodological diagnostics and interactive reporting.
             +-- Spillover DoWhy Identification
             +-- Cross-Fitted ATE and CATE
             +-- Direct DoWhy Identification
+            +-- Counterfactual Pricing Scenario Simulation
             +-- Automated Regression Tests
             |
     Analytical Artifacts and Execution Reports
@@ -102,6 +103,7 @@ Supporting artifacts are stored in:
 - reports/dml_balance_diagnostics/
 - reports/spillover_diagnostics/
 - reports/direct_dowhy_diagnostics/
+- reports/pricing_scenario_diagnostics/
 
 The complete execution runner does not regenerate raw data.
 
@@ -212,7 +214,7 @@ The module does not modify the primary estimator,
 treatment assignment or existing analysis outputs.
 
 Its seven supplementary files are not managed by the
-103-artifact consolidated execution contract.
+105-artifact consolidated execution contract.
 
 Documentation:
 
@@ -237,10 +239,11 @@ Entry point:
 | Spillover DoWhy formal identification | 2 |
 | Cross-fitted ATE and CATE | 4 |
 | Direct DoWhy formal identification | 4 |
-| Total | 103 |
+| Counterfactual pricing scenario simulation | 2 |
+| Total | 105 |
 
-The runner executes nine automated regression suites
-containing 185 tests.
+The runner executes ten automated regression suites
+containing 210 tests.
 
 The complete runner uses the invoking Python interpreter.
 
@@ -291,6 +294,7 @@ Dashboard sections include:
 - DML Analysis.
 - ATE, CATE and Causal Identification.
 - Spillover and Robustness.
+- What-If Pricing Simulator.
 - Model Diagnostics.
 
 The Project Overview includes System Execution Status.
@@ -318,6 +322,26 @@ Fingerprint matches verify file consistency but do not
 independently verify model source-code provenance or
 causal validity.
 
+### Interactive Pricing Scenario Layer
+
+The scenario engine is implemented in
+evaluation/pricing_scenario_simulator.py.
+
+It uses stored synthetic no-intervention expected demand and
+configurable incremental elasticity and spillover assumptions.
+
+Expected inventory-constrained Poisson sales are calculated
+analytically.
+
+The dashboard provides scenario controls, revenue and sales
+trajectories, marketplace comparisons and CSV downloads.
+
+Interactive requests do not overwrite stored analytical artifacts.
+Only the configured default scenario is included in the consolidated
+execution inventory.
+
+See [Pricing Scenario Analysis Report](PRICING_SCENARIO_ANALYSIS_REPORT.md).
+
 ## 14. Automated Testing
 
 | Test suite | Tests |
@@ -331,9 +355,10 @@ causal validity.
 | Execution-status verification | 12 |
 | ATE and CATE analysis | 16 |
 | Direct DoWhy analysis | 13 |
-| Total | 185 |
+| Pricing scenario simulation | 25 |
+| Total | 210 |
 
-All 185 regression tests passed in the validated
+All 210 regression tests passed in the validated
 complete execution environment using Python 3.12.10.
 
 ## 15. Remaining Limitations

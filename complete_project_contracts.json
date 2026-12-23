@@ -144,6 +144,16 @@
         "reports/direct_dowhy_diagnostics/direct_latent_dag.dot",
         "reports/direct_dowhy_diagnostics/direct_assumed_dag.png"
       ]
+    },
+    {
+      "id": "pricing_scenario",
+      "name": "Counterfactual Pricing Scenario Simulation",
+      "script": "evaluation/pricing_scenario_simulator.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/pricing_scenario_diagnostics/pricing_scenario_daily.csv",
+        "reports/pricing_scenario_diagnostics/pricing_scenario_summary.csv"
+      ]
     }
   ],
   "standalone_artifacts": {
@@ -1745,6 +1755,151 @@
     },
     "reports/direct_dowhy_diagnostics/direct_assumed_dag.png": {
       "type": "png"
+    },
+    "reports/pricing_scenario_diagnostics/pricing_scenario_daily.csv": {
+      "type": "csv",
+      "columns": [
+        "date",
+        "day_number",
+        "category",
+        "marketplace",
+        "baseline_expected_demand",
+        "scenario_expected_demand",
+        "baseline_expected_units_sold",
+        "scenario_expected_units_sold",
+        "baseline_expected_revenue",
+        "scenario_expected_revenue",
+        "baseline_unconstrained_revenue",
+        "scenario_unconstrained_revenue",
+        "observed_original_scenario_revenue",
+        "observations",
+        "products",
+        "expected_revenue_change",
+        "expected_units_sold_change",
+        "expected_revenue_change_pct",
+        "discount_pct",
+        "elasticity",
+        "spillover_pct"
+      ],
+      "expected_rows": 7300,
+      "numeric_columns": [
+        "day_number",
+        "baseline_expected_demand",
+        "scenario_expected_demand",
+        "baseline_expected_units_sold",
+        "scenario_expected_units_sold",
+        "baseline_expected_revenue",
+        "scenario_expected_revenue",
+        "baseline_unconstrained_revenue",
+        "scenario_unconstrained_revenue",
+        "observed_original_scenario_revenue",
+        "observations",
+        "products",
+        "expected_revenue_change",
+        "expected_units_sold_change",
+        "expected_revenue_change_pct",
+        "discount_pct",
+        "elasticity",
+        "spillover_pct"
+      ],
+      "expected_missing_values": {
+        "date": 0,
+        "day_number": 0,
+        "category": 0,
+        "marketplace": 0,
+        "baseline_expected_demand": 0,
+        "scenario_expected_demand": 0,
+        "baseline_expected_units_sold": 0,
+        "scenario_expected_units_sold": 0,
+        "baseline_expected_revenue": 0,
+        "scenario_expected_revenue": 0,
+        "baseline_unconstrained_revenue": 0,
+        "scenario_unconstrained_revenue": 0,
+        "observed_original_scenario_revenue": 0,
+        "observations": 0,
+        "products": 0,
+        "expected_revenue_change": 0,
+        "expected_units_sold_change": 0,
+        "expected_revenue_change_pct": 0,
+        "discount_pct": 0,
+        "elasticity": 0,
+        "spillover_pct": 0
+      },
+      "unique_keys": [
+        "date",
+        "day_number",
+        "category",
+        "marketplace"
+      ]
+    },
+    "reports/pricing_scenario_diagnostics/pricing_scenario_summary.csv": {
+      "type": "csv",
+      "columns": [
+        "category",
+        "marketplace",
+        "baseline_expected_demand",
+        "scenario_expected_demand",
+        "baseline_expected_units_sold",
+        "scenario_expected_units_sold",
+        "baseline_expected_revenue",
+        "scenario_expected_revenue",
+        "baseline_unconstrained_revenue",
+        "scenario_unconstrained_revenue",
+        "observed_original_scenario_revenue",
+        "observations",
+        "products",
+        "expected_revenue_change",
+        "expected_units_sold_change",
+        "expected_revenue_change_pct",
+        "discount_pct",
+        "elasticity",
+        "spillover_pct"
+      ],
+      "expected_rows": 20,
+      "numeric_columns": [
+        "baseline_expected_demand",
+        "scenario_expected_demand",
+        "baseline_expected_units_sold",
+        "scenario_expected_units_sold",
+        "baseline_expected_revenue",
+        "scenario_expected_revenue",
+        "baseline_unconstrained_revenue",
+        "scenario_unconstrained_revenue",
+        "observed_original_scenario_revenue",
+        "observations",
+        "products",
+        "expected_revenue_change",
+        "expected_units_sold_change",
+        "expected_revenue_change_pct",
+        "discount_pct",
+        "elasticity",
+        "spillover_pct"
+      ],
+      "expected_missing_values": {
+        "category": 0,
+        "marketplace": 0,
+        "baseline_expected_demand": 0,
+        "scenario_expected_demand": 0,
+        "baseline_expected_units_sold": 0,
+        "scenario_expected_units_sold": 0,
+        "baseline_expected_revenue": 0,
+        "scenario_expected_revenue": 0,
+        "baseline_unconstrained_revenue": 0,
+        "scenario_unconstrained_revenue": 0,
+        "observed_original_scenario_revenue": 0,
+        "observations": 0,
+        "products": 0,
+        "expected_revenue_change": 0,
+        "expected_units_sold_change": 0,
+        "expected_revenue_change_pct": 0,
+        "discount_pct": 0,
+        "elasticity": 0,
+        "spillover_pct": 0
+      },
+      "unique_keys": [
+        "category",
+        "marketplace"
+      ]
     }
   },
   "test_suites": [
@@ -1783,13 +1938,17 @@
     {
       "script": "tests/test_direct_dowhy.py",
       "expected_tests": 13
+    },
+    {
+      "script": "tests/test_pricing_scenario.py",
+      "expected_tests": 25
     }
   ],
   "expected_core_pipeline_stages": 18,
   "expected_core_artifacts": 30,
-  "expected_standalone_artifacts": 73,
-  "expected_total_artifacts": 103,
+  "expected_standalone_artifacts": 75,
+  "expected_total_artifacts": 105,
   "expected_existing_regression_tests": 122,
-  "expected_total_regression_tests": 185,
-  "expected_execution_groups": 8
+  "expected_total_regression_tests": 210,
+  "expected_execution_groups": 9
 }

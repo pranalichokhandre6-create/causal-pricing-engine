@@ -1496,7 +1496,7 @@ See the following documentation for details:
 - [System Architecture](reports/system_architecture.md)
 - [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 
-### Latest System Integration Validation (23 December 2026)
+### ATE and CATE Integration Validation (23 December 2026)
 
 Explicit cross-fitted doubly robust ATE and category-level CATE
 estimation have been implemented alongside direct-effect DoWhy
@@ -1534,6 +1534,46 @@ See [ATE and CATE Analysis Report](reports/ATE_CATE_ANALYSIS_REPORT.md).
 
 Formal resolution of the original audit remains 12/18 (66.67%).
 All 18 original findings have received corrective action or assessment.
+
+### Latest System Integration Validation: What-If Pricing Simulator
+
+On 23 December 2026, the counterfactual pricing scenario engine
+and interactive Streamlit controls were technically validated.
+
+The simulator explores configurable price reductions, assumed
+demand elasticity and competitor spillovers while accounting
+for daily inventory capacity.
+
+| Validation | Result |
+|---|---|
+| Complete execution groups | 9/9 |
+| Existing core pipeline | 18/18 |
+| Managed analytical artifacts | 105/105 |
+| Regression suites | 10/10 |
+| Regression tests | 210/210 |
+| Artifact fingerprints | 105/105 |
+| Raw dataset preservation | 3/3 |
+| Dashboard sections | 8/8 |
+| Unexpected reproducibility differences | 0 |
+
+The existing 103 artifacts were preserved through independent
+reproducibility validation, together with all seven supplementary
+balance artifacts.
+
+To generate the configured default scenario:
+
+    python evaluation/pricing_scenario_simulator.py
+
+For interactive scenarios, launch the dashboard and select
+What-If Pricing Simulator.
+
+    python -m streamlit run dashboard/app.py
+
+The simulator is generator-informed. It does not estimate a
+continuous causal price-response relationship or recommend
+commercially optimal prices.
+
+See [Pricing Scenario Analysis Report](reports/PRICING_SCENARIO_ANALYSIS_REPORT.md).
 
 ### Supplementary Covariate Balance Diagnostics
 
@@ -1573,8 +1613,8 @@ trim products or replace the existing DML balance
 and overlap analysis.
 
 The additional files remain outside the consolidated
-runner's current 103 managed analytical artifacts and the
-185-test regression suite.
+runner's current 105 managed analytical artifacts and the
+210-test regression suite.
 
 See the
 [Covariate Balance Report](reports/COVARIATE_BALANCE_REPORT.md).

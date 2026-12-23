@@ -86,25 +86,25 @@ class CompleteProjectTests(unittest.TestCase):
 
         config = runner.load_complete_contracts(ROOT)
 
-        self.assertEqual(len(config["stages"]), 8)
+        self.assertEqual(len(config["stages"]), 9)
 
         self.assertEqual(
             len(config["standalone_artifacts"]),
-            73
+            75
         )
 
         self.assertEqual(
             config["expected_total_artifacts"],
-            103
+            105
         )
 
         self.assertEqual(
-            len(config["test_suites"]), 9
+            len(config["test_suites"]), 10
         )
 
         self.assertEqual(
             config["expected_total_regression_tests"],
-            185
+            210
         )
 
     def test_02_existing_artifacts_validation(self):
