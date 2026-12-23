@@ -1,0 +1,2 @@
+control_products,weight_min,weight_max,weight_mean,weight_median,weight_p95,weight_sum,effective_control_sample_size,max_normalized_weight_share,clipped_propensity_count
+80,0.0332309576475446,0.9414042212105664,0.23334984306880244,0.1683672725586482,0.7255102173961696,18.667987445504195,46.37908688854803,0.050428800852728474,0
