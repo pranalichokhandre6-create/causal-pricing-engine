@@ -33,10 +33,30 @@ def read_status(root):
         "integrity": "UNVERIFIED",
         "report": None,
         "checked_artifacts": 0,
+        "expected_artifacts": None,
         "checked_raw_datasets": 0,
         "changed_files": [],
         "message": ""
     }
+
+    # Display the expected contract inventory even when
+    # no successful local run is currently available.
+    try:
+
+        inventory = json.loads(
+            (root / "complete_project_contracts.json")
+            .read_text(encoding="utf-8")
+        )
+
+        count = inventory["expected_total_artifacts"]
+
+        if type(count) is int and count > 0:
+
+            result["expected_artifacts"] = count
+
+    except (OSError, ValueError, TypeError, KeyError):
+
+        pass
 
     if (history / "active.lock").exists():
 
@@ -102,9 +122,11 @@ def read_status(root):
         recorded = report["artifacts"]
 
         if (
-            len(expected) != 95
+            len(expected)
+            != config["expected_total_artifacts"]
             or set(recorded) != expected
-            or report["validated_artifacts"] != 95
+            or report["validated_artifacts"]
+            != config["expected_total_artifacts"]
             or report["tests_passed"]
             != config["expected_total_regression_tests"]
         ):
@@ -116,7 +138,10 @@ def read_status(root):
         suites = report["test_suites"]
 
         if (
-            len(stages) != 6
+            len(stages)
+            != config["expected_execution_groups"]
+            or len(config["stages"])
+            != config["expected_execution_groups"]
             or len(suites) != len(config["test_suites"])
             or not all(s["status"] == "SUCCESS" for s in stages)
             or not all(s["status"] == "SUCCESS" for s in suites)

@@ -260,16 +260,18 @@ For Windows Git Bash:
 | DML balance diagnostics | 5 |
 | Spillover analysis | 5 |
 | DoWhy identification | 2 |
-| Total | 95 |
+| Cross-fitted ATE and CATE | 4 |
+| Direct DoWhy identification | 4 |
+| Total | 103 |
 
-The complete runner executes seven regression test suites
-containing 156 automated tests.
+The complete runner executes nine regression test suites
+containing 185 automated tests.
 
 Expected successful execution results:
 
     Status: SUCCESS
-    Artifacts: 95
-    Tests passed: 156
+    Artifacts: 103
+    Tests passed: 185
     Raw datasets preserved: True
 
 The successful process exit code is 0.

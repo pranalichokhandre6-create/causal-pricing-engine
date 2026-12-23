@@ -251,9 +251,6 @@ Observations exposed to spillover must not be treated as unaffected donor units 
 
 ## 10. Causal Analysis Methodology
 
-### 10.1 DoWhy
-
-
 ### 10.1 DoWhy and Causal DAG
 
 The causal assumptions are documented through a Directed Acyclic Graph (DAG).
@@ -262,7 +259,7 @@ The DAG identifies treatment assignment, baseline product characteristics, prici
 
 The current DAG is documented in `reports/causal_dag.md`.
 
-DoWhy is included in the project environment for causal modelling. However, the current analysis primarily uses the documented DAG and custom SCM and DML implementations. A separate DoWhy estimation and refutation workflow is a potential future enhancement.
+Separate direct-effect and spillover DoWhy identification, estimation and refutation workflows are implemented. Identification is conditional on the specified DAG and model assumptions. An alternative latent-confounding graph is assessed separately.
 
 
 ### 10.2 Synthetic Control Method
@@ -319,6 +316,28 @@ It estimates the direct treatment effect using 100 products, including 20 treate
 
 A separate DML model for estimating cross-marketplace spillover effects has not yet been implemented and remains a future extension.
 
+
+### Explicit ATE and CATE Estimation
+
+The direct-effect DML framework includes a cross-fitted doubly
+robust AIPW estimator for the population-average treatment effect
+and category-conditional average treatment effects.
+
+These estimates remain distinct from the existing ATT and PLR
+estimands.
+
+Five stratified folds provide out-of-fold nuisance predictions.
+Category-level effects use the corresponding subgroup scores.
+
+The reported uncertainty is exploratory. Limited overlap,
+dependent assignments and interference remain research limitations.
+
+Separate spillover regression and DoWhy estimation are implemented,
+although a dedicated spillover DML estimator remains a future extension.
+
+The SCM donor pool consists of untreated products within Flipkart,
+rather than entire competing marketplaces. This is a deliberate
+adaptation to the simulated cross-marketplace exposure mechanism.
 
 ## 11. Evaluation Strategy
 

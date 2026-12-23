@@ -74,12 +74,26 @@ def load_complete_contracts(root):
 
     order = [
         "eda", "core_pipeline", "scm_diagnostics",
-        "dml_diagnostics", "spillover", "dowhy"
+        "dml_diagnostics", "spillover", "dowhy",
+        "ate_cate", "direct_dowhy"
     ]
 
     require(
         [s["id"] for s in config["stages"]] == order,
         "Invalid execution order."
+    )
+
+    require(
+        len(config["stages"])
+        == config["expected_execution_groups"],
+        "Invalid execution group count."
+    )
+
+    require(
+        config["expected_total_artifacts"]
+        == config["expected_core_artifacts"]
+        + config["expected_standalone_artifacts"],
+        "Inconsistent complete artifact inventory."
     )
 
     names = []
@@ -109,7 +123,8 @@ def load_complete_contracts(root):
             names.extend(stage["outputs"])
 
     require(
-        len(names) == len(set(names)) == 65,
+        len(names) == len(set(names))
+        == config["expected_standalone_artifacts"],
         "Invalid standalone artifact inventory."
     )
 
@@ -573,7 +588,8 @@ def run_complete_project(root=ROOT):
                 active = None
 
             require(
-                len(names) == len(set(names)) == 95,
+                len(names) == len(set(names))
+                == config["expected_total_artifacts"],
                 "Unexpected complete artifact inventory."
             )
 

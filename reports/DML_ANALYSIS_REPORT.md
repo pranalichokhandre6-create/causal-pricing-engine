@@ -900,3 +900,25 @@ validated methodological mitigations.
 
 Refer to Section 21 of PIPELINE_CORRECTIVE_ACTION_REPORT.md
 for complete validation evidence.
+
+## Extension: Explicit ATE and CATE Analysis
+
+On 23 December 2026, a separate cross-fitted AIPW estimator
+was implemented for ATE and category-level CATE.
+
+The overall revenue ATE is INR 21,471.52 per product per day,
+with an exploratory interval of INR 13,060.02 to 29,883.02.
+
+The units-sold ATE is 19.40 units per product per day,
+with an exploratory interval of 17.42 to 21.39.
+
+Each category contains 20 products, including four treated products.
+Category estimates should not be interpreted as confirmed
+differences in causal effects without appropriate heterogeneity
+and uncertainty assessment.
+
+Previous PLR, ATT and bootstrap estimators remain unchanged.
+
+Detailed estimates, nuisance prediction diagnostics and
+direct DoWhy assessments are documented in the
+[ATE and CATE Analysis Report](ATE_CATE_ANALYSIS_REPORT.md).

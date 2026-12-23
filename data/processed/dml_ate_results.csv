@@ -1,0 +1,3 @@
+estimand,category,outcome,estimated_effect,exploratory_standard_error,exploratory_ci_lower,exploratory_ci_upper,total_products,treated_products,control_products,support_lower,support_upper,treated_within_support,controls_within_support,clipped_propensity_count,cross_fitting_folds,random_seed,inference_type
+ATE,ALL,revenue_change,21471.521964059782,4291.580501613687,13060.024180896955,29883.01974722261,100,20,80,0.09901930128087384,0.484908918464982,16,57,0,5,42,exploratory_normal_approximation
+ATE,ALL,units_sold_change,19.404879550947893,1.0123022754600592,17.420767091046176,21.38899201084961,100,20,80,0.09901930128087384,0.484908918464982,16,57,0,5,42,exploratory_normal_approximation

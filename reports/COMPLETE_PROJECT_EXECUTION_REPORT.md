@@ -198,3 +198,37 @@ core analysis framework or established numerical results.
 
 Formal audit resolution remains 66.67%.
 Correction or methodological assessment coverage is 100%.
+
+## 13. Batch 5 Extension: 23 December 2026
+
+The complete runner now includes direct ATE/CATE estimation and
+direct DoWhy formal identification in addition to the original
+six execution groups.
+
+| Validation | Result |
+|---|---|
+| Execution groups | 8/8 |
+| Existing core stages | 18/18 |
+| Managed artifacts | 103/103 |
+| Standalone artifacts | 73 |
+| Regression suites | 9/9 |
+| Regression tests | 185/185 |
+| Artifact fingerprints | 103/103 |
+| Raw dataset fingerprints | 3/3 |
+| Execution duration | 243.323 seconds |
+| Execution exit code | 0 |
+| Dashboard navigation | 7/7 |
+| Dashboard execution metrics | 6/6 |
+| Runtime exceptions | 0 |
+
+The previous 95-artifact inventory was independently verified:
+86 byte-identical artifacts, eight numerically equivalent
+artifacts, and one execution metadata update.
+
+All seven supplementary balance artifacts were byte-identical.
+
+Validation was conducted in an isolated review worktree.
+The previous stored analytical outputs were preserved during transfer.
+
+The earlier sections retain historical integration evidence.
+This extension documents the current managed execution inventory.

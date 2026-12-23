@@ -3807,4 +3807,55 @@ for consolidated execution and operational details.
 
 ---
 
+## 24. Internship Requirement Alignment: ATE, CATE and Direct DoWhy
+
+### 24.1 Implementation
+
+Explicit cross-fitted ATE and category-conditioned CATE estimation
+were added on 23 December 2026.
+
+Direct-effect DoWhy identification, visual DAG generation,
+independent OLS reconstruction and refutation were also implemented.
+
+### 24.2 Technical Validation
+
+| Validation component | Result |
+|---|---|
+| Complete execution groups | 8/8 |
+| Managed analytical artifacts | 103/103 |
+| Regression tests | 185/185 |
+| Existing analytical artifacts preserved | 95/95 |
+| Supplementary balance artifacts preserved | 7/7 |
+| Raw datasets preserved | 3/3 |
+| Dashboard sections | 7/7 |
+| Runtime exceptions | 0 |
+| Unexpected differences | 0 |
+
+### 24.3 Remaining Methodological Limitations
+
+The new estimates do not eliminate residual confounding,
+limited common support, dependent assignment or interference.
+
+The graph-based additive estimate and AIPW estimate differ
+under their respective model specifications.
+
+The original audit resolution remains 12/18 (66.67%).
+Six formally open findings retain their assessed status.
+
+### 24.4 Internship Deliverables
+
+The explicit ATE/CATE and direct DoWhy implementation requirements
+now have corresponding technically validated modules.
+
+The real-data ingestion requirement, interactive pricing
+scenario simulation, executive pricing report and deployment
+require further completion or assessment.
+
+See reports/ATE_CATE_ANALYSIS_REPORT.md.
+
+**Batch 5 Status:** TECHNICALLY VALIDATED WITH RETAINED
+METHODOLOGICAL LIMITATIONS
+
+---
+
 **End of Report**

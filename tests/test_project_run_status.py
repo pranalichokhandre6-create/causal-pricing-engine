@@ -50,6 +50,9 @@ class ProjectRunStatusTests(unittest.TestCase):
 
         config = {
             "standalone_artifacts": standalone,
+            "expected_total_artifacts": 95,
+            "expected_execution_groups": 6,
+            "stages": [{} for _ in range(6)],
             "test_suites": [{} for _ in range(7)],
             "expected_total_regression_tests": 156,
             "raw_datasets": self.raw
@@ -224,6 +227,10 @@ class ProjectRunStatusTests(unittest.TestCase):
 
         self.assertEqual(
             result["checked_artifacts"], 95
+        )
+
+        self.assertEqual(
+            result["expected_artifacts"], 95
         )
 
         self.assertEqual(

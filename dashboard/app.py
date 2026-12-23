@@ -65,6 +65,7 @@ section = st.sidebar.radio(
         "Treatment vs Control",
         "Synthetic Control",
         "DML Analysis",
+        "ATE, CATE & Causal Identification",
         "Spillover & Robustness",
         "Model Diagnostics"
     ]
@@ -226,7 +227,8 @@ if section == "Project Overview":
 
             s5.metric(
                 "Artifacts Checked",
-                f'{execution["checked_artifacts"]}/95'
+                f'{execution["checked_artifacts"]}/'
+                f'{execution["expected_artifacts"] or "?"}'
             )
 
             s6.metric(
@@ -1168,6 +1170,287 @@ elif section == "DML Analysis":
         )
 
         st.dataframe(support_counts, use_container_width=True)
+
+
+elif section == "ATE, CATE & Causal Identification":
+
+    st.info(
+        "Exploratory direct-effect estimates for the simulated "
+        "10% Flipkart price reduction. Results depend on causal "
+        "assumptions and are not real-market pricing guarantees."
+    )
+
+    ate = load_data("dml_ate_results.csv")
+
+    cate = load_data("dml_cate_results.csv")
+
+    att = load_data("dml_att_results.csv")
+
+    nuisance = load_data("dml_ate_cate_nuisance_metrics.csv")
+
+    direct_dir = PROJECT_ROOT / "reports/direct_dowhy_diagnostics"
+
+    direct_path = direct_dir / "direct_dowhy_identification.csv"
+
+    dag_path = direct_dir / "direct_assumed_dag.png"
+
+    if any(
+        frame is None
+        for frame in [ate, cate, att, nuisance]
+    ) or not direct_path.exists():
+
+        st.warning(
+            "ATE/CATE and direct DoWhy outputs are missing. "
+            "Run these modules from the project root."
+        )
+
+        st.code(
+            "python dml/dml_ate_cate_model.py\\n"
+            "python causal_analysis/direct_dowhy_analysis.py"
+        )
+
+    else:
+
+        direct = pd.read_csv(direct_path)
+
+        selected = st.selectbox(
+            "Select direct-effect outcome",
+            ["Revenue change", "Units sold change"],
+            key="ate_cate_outcome"
+        )
+
+        outcome = {
+            "Revenue change": "revenue_change",
+            "Units sold change": "units_sold_change"
+        }[selected]
+
+        ate_row = ate.loc[
+            ate["outcome"] == outcome
+        ].iloc[0]
+
+        att_row = att.loc[
+            att["outcome"] == outcome
+        ].iloc[0]
+
+        direct_row = direct.loc[
+            direct["outcome"] == outcome
+        ].iloc[0]
+
+        prefix = "₹" if outcome == "revenue_change" else ""
+
+        def effect_text(value):
+
+            return f"{prefix}{float(value):,.2f}"
+
+        st.subheader("Direct Treatment Effect Estimates")
+
+        first, second, third = st.columns(3)
+
+        first.metric(
+            "Cross-fitted ATE",
+            effect_text(ate_row["estimated_effect"])
+        )
+
+        second.metric(
+            "Cross-fitted ATT",
+            effect_text(att_row["estimated_effect"])
+        )
+
+        third.metric(
+            "DoWhy Additive Effect",
+            effect_text(direct_row["dowhy_estimated_effect"])
+        )
+
+        st.caption(
+            "Effects represent average daily outcome changes "
+            "per product. ATE and ATT target different populations. "
+            "The DoWhy additive model uses a different specification."
+        )
+
+        st.dataframe(
+            ate.loc[ate["outcome"] == outcome, [
+                "estimated_effect",
+                "exploratory_standard_error",
+                "exploratory_ci_lower",
+                "exploratory_ci_upper",
+                "total_products",
+                "treated_products",
+                "control_products"
+            ]].round(4),
+            width="stretch",
+            hide_index=True
+        )
+
+        st.subheader("Category-wise CATE Estimates")
+
+        selected_cate = cate.loc[
+            cate["outcome"] == outcome
+        ].copy()
+
+        selected_cate["upper_error"] = (
+            selected_cate["exploratory_ci_upper"]
+            - selected_cate["estimated_effect"]
+        )
+
+        selected_cate["lower_error"] = (
+            selected_cate["estimated_effect"]
+            - selected_cate["exploratory_ci_lower"]
+        )
+
+        fig = px.scatter(
+            selected_cate,
+            x="estimated_effect",
+            y="category",
+            error_x="upper_error",
+            error_x_minus="lower_error",
+            title="Category-conditional effects and exploratory intervals",
+            labels={
+                "estimated_effect": selected,
+                "category": ""
+            }
+        )
+
+        fig.add_vline(
+            x=0,
+            line_dash="dash",
+            line_color="gray"
+        )
+
+        fig.update_traces(marker_size=12)
+
+        fig.update_layout(height=420)
+
+        st.plotly_chart(
+            fig,
+            width="stretch"
+        )
+
+        st.dataframe(
+            selected_cate[[
+                "category",
+                "estimated_effect",
+                "exploratory_ci_lower",
+                "exploratory_ci_upper",
+                "treated_products",
+                "control_products"
+            ]].round(4),
+            width="stretch",
+            hide_index=True
+        )
+
+        st.warning(
+            "Each category contains only four treated products. "
+            "These intervals are exploratory normal approximations. "
+            "Differences between category estimates do not establish "
+            "statistically significant treatment-effect heterogeneity."
+        )
+
+        st.subheader("ATE Common-Support Assessment")
+
+        support1, support2, support3 = st.columns(3)
+
+        support1.metric(
+            "Treated Within Support",
+            f"{int(ate_row['treated_within_support'])}/"
+            f"{int(ate_row['treated_products'])}"
+        )
+
+        support2.metric(
+            "Controls Within Support",
+            f"{int(ate_row['controls_within_support'])}/"
+            f"{int(ate_row['control_products'])}"
+        )
+
+        support3.metric(
+            "Clipped Propensities",
+            int(ate_row["clipped_propensity_count"])
+        )
+
+        st.caption(
+            "The full-sample ATE includes products outside the "
+            "empirical support interval. Inferences may depend "
+            "on extrapolation; no observations were trimmed."
+        )
+
+        st.subheader("Out-of-Fold Nuisance Model Diagnostics")
+
+        selected_nuisance = nuisance.loc[
+            nuisance["outcome"] == outcome
+        ].copy()
+
+        m1, m2 = st.columns(2)
+
+        m1.metric(
+            "Propensity ROC-AUC",
+            f"{selected_nuisance.iloc[0]['propensity_roc_auc']:.4f}"
+        )
+
+        m2.metric(
+            "Propensity Brier Score",
+            f"{selected_nuisance.iloc[0]['propensity_brier_score']:.4f}"
+        )
+
+        st.dataframe(
+            selected_nuisance[[
+                "treatment_group",
+                "observations",
+                "out_of_fold_mae",
+                "out_of_fold_rmse",
+                "cross_fitting_strategy"
+            ]].round(4),
+            width="stretch",
+            hide_index=True
+        )
+
+        st.caption(
+            "Predictive performance does not establish causal "
+            "identification or adequate covariate balance."
+        )
+
+        st.subheader("Direct DoWhy Causal Identification")
+
+        if dag_path.exists():
+
+            st.image(
+                str(dag_path),
+                caption="Assumed reduced-form direct-effect DAG.",
+                width="stretch"
+            )
+
+        else:
+
+            st.warning("Direct causal DAG image is missing.")
+
+        st.caption(
+            "Beauty & Personal Care is the reference category. "
+            "The four remaining category indicators are displayed."
+        )
+
+        st.markdown(
+            "**Identified adjustment set:** "
+            + str(direct_row["adjustment_set"])
+        )
+
+        st.dataframe(
+            direct.loc[direct["outcome"] == outcome, [
+                "dowhy_estimated_effect",
+                "independent_ols_effect",
+                "random_common_cause_effect",
+                "random_common_cause_difference",
+                "refutation_simulations",
+                "latent_backdoor_identified"
+            ]].round(6),
+            width="stretch",
+            hide_index=True
+        )
+
+        st.warning(
+            "The alternative latent-confounding graph does not "
+            "identify the backdoor effect. The random common-cause "
+            "refutation checks stability under an irrelevant "
+            "covariate; it does not prove absence of confounding."
+        )
+
 
 elif section == "Spillover & Robustness":
 

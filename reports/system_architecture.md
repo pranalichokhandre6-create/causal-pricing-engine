@@ -48,7 +48,9 @@ methodological diagnostics and interactive reporting.
             +-- SCM Methodology Diagnostics
             +-- DML Balance and Overlap Diagnostics
             +-- Separate Spillover Estimation
-            +-- DoWhy Formal Identification
+            +-- Spillover DoWhy Identification
+            +-- Cross-Fitted ATE and CATE
+            +-- Direct DoWhy Identification
             +-- Automated Regression Tests
             |
     Analytical Artifacts and Execution Reports
@@ -99,6 +101,7 @@ Supporting artifacts are stored in:
 - reports/scm_diagnostics/
 - reports/dml_balance_diagnostics/
 - reports/spillover_diagnostics/
+- reports/direct_dowhy_diagnostics/
 
 The complete execution runner does not regenerate raw data.
 
@@ -146,12 +149,13 @@ The DML framework includes:
 - Product-level data preparation.
 - Shared cross-fitted PLR estimation.
 - ATT-specific estimation.
+- Cross-fitted AIPW ATE and category-level CATE estimation.
 - Propensity and overlap diagnostics.
 - Common-support sensitivity analysis.
 - Individual bootstrap estimate export.
 - Alternative covariate balancing diagnostics.
 
-PLR and ATT estimands and their associated uncertainty
+PLR, ATT, ATE and CATE estimands and their associated uncertainty
 summaries are retained as separate analytical results.
 
 ## 9. Existing Core Pipeline
@@ -208,7 +212,7 @@ The module does not modify the primary estimator,
 treatment assignment or existing analysis outputs.
 
 Its seven supplementary files are not managed by the
-95-artifact consolidated execution contract.
+103-artifact consolidated execution contract.
 
 Documentation:
 
@@ -230,11 +234,13 @@ Entry point:
 | SCM methodology diagnostics | 4 |
 | DML balance and overlap diagnostics | 5 |
 | Separate spillover estimation | 5 |
-| DoWhy formal identification | 2 |
-| Total | 95 |
+| Spillover DoWhy formal identification | 2 |
+| Cross-fitted ATE and CATE | 4 |
+| Direct DoWhy formal identification | 4 |
+| Total | 103 |
 
-The runner executes seven automated regression suites
-containing 156 tests.
+The runner executes nine automated regression suites
+containing 185 tests.
 
 The complete runner uses the invoking Python interpreter.
 
@@ -283,6 +289,7 @@ Dashboard sections include:
 - Treatment vs Control.
 - Synthetic Control.
 - DML Analysis.
+- ATE, CATE and Causal Identification.
 - Spillover and Robustness.
 - Model Diagnostics.
 
@@ -322,9 +329,11 @@ causal validity.
 | Spillover analysis | 33 |
 | Complete project integration | 22 |
 | Execution-status verification | 12 |
-| Total | 156 |
+| ATE and CATE analysis | 16 |
+| Direct DoWhy analysis | 13 |
+| Total | 185 |
 
-All 156 regression tests passed in the validated
+All 185 regression tests passed in the validated
 complete execution environment using Python 3.12.10.
 
 ## 15. Remaining Limitations

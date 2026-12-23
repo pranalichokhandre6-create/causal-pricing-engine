@@ -120,6 +120,30 @@
         "reports/spillover_diagnostics/spillover_dowhy_identification.csv",
         "reports/spillover_diagnostics/spillover_assumed_dag.dot"
       ]
+    },
+    {
+      "id": "ate_cate",
+      "name": "Cross-fitted ATE and CATE",
+      "script": "dml/dml_ate_cate_model.py",
+      "validation": "standalone",
+      "outputs": [
+        "data/processed/dml_ate_results.csv",
+        "data/processed/dml_cate_results.csv",
+        "data/processed/dml_ate_cate_diagnostics.csv",
+        "data/processed/dml_ate_cate_nuisance_metrics.csv"
+      ]
+    },
+    {
+      "id": "direct_dowhy",
+      "name": "Direct DoWhy Identification",
+      "script": "causal_analysis/direct_dowhy_analysis.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/direct_dowhy_diagnostics/direct_dowhy_identification.csv",
+        "reports/direct_dowhy_diagnostics/direct_assumed_dag.dot",
+        "reports/direct_dowhy_diagnostics/direct_latent_dag.dot",
+        "reports/direct_dowhy_diagnostics/direct_assumed_dag.png"
+      ]
     }
   ],
   "standalone_artifacts": {
@@ -1457,6 +1481,270 @@
         "base_price",
         "base_demand"
       ]
+    },
+    "data/processed/dml_ate_results.csv": {
+      "type": "csv",
+      "columns": [
+        "estimand",
+        "category",
+        "outcome",
+        "estimated_effect",
+        "exploratory_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "total_products",
+        "treated_products",
+        "control_products",
+        "support_lower",
+        "support_upper",
+        "treated_within_support",
+        "controls_within_support",
+        "clipped_propensity_count",
+        "cross_fitting_folds",
+        "random_seed",
+        "inference_type"
+      ],
+      "expected_rows": 2,
+      "numeric_columns": [
+        "estimated_effect",
+        "exploratory_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "total_products",
+        "treated_products",
+        "control_products",
+        "support_lower",
+        "support_upper",
+        "treated_within_support",
+        "controls_within_support",
+        "clipped_propensity_count",
+        "cross_fitting_folds",
+        "random_seed"
+      ],
+      "expected_missing_values": {
+        "estimand": 0,
+        "category": 0,
+        "outcome": 0,
+        "estimated_effect": 0,
+        "exploratory_standard_error": 0,
+        "exploratory_ci_lower": 0,
+        "exploratory_ci_upper": 0,
+        "total_products": 0,
+        "treated_products": 0,
+        "control_products": 0,
+        "support_lower": 0,
+        "support_upper": 0,
+        "treated_within_support": 0,
+        "controls_within_support": 0,
+        "clipped_propensity_count": 0,
+        "cross_fitting_folds": 0,
+        "random_seed": 0,
+        "inference_type": 0
+      }
+    },
+    "data/processed/dml_cate_results.csv": {
+      "type": "csv",
+      "columns": [
+        "estimand",
+        "category",
+        "outcome",
+        "estimated_effect",
+        "exploratory_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "total_products",
+        "treated_products",
+        "control_products",
+        "support_lower",
+        "support_upper",
+        "treated_within_support",
+        "controls_within_support",
+        "clipped_propensity_count",
+        "cross_fitting_folds",
+        "random_seed",
+        "inference_type"
+      ],
+      "expected_rows": 10,
+      "numeric_columns": [
+        "estimated_effect",
+        "exploratory_standard_error",
+        "exploratory_ci_lower",
+        "exploratory_ci_upper",
+        "total_products",
+        "treated_products",
+        "control_products",
+        "support_lower",
+        "support_upper",
+        "treated_within_support",
+        "controls_within_support",
+        "clipped_propensity_count",
+        "cross_fitting_folds",
+        "random_seed"
+      ],
+      "expected_missing_values": {
+        "estimand": 0,
+        "category": 0,
+        "outcome": 0,
+        "estimated_effect": 0,
+        "exploratory_standard_error": 0,
+        "exploratory_ci_lower": 0,
+        "exploratory_ci_upper": 0,
+        "total_products": 0,
+        "treated_products": 0,
+        "control_products": 0,
+        "support_lower": 0,
+        "support_upper": 0,
+        "treated_within_support": 0,
+        "controls_within_support": 0,
+        "clipped_propensity_count": 0,
+        "cross_fitting_folds": 0,
+        "random_seed": 0,
+        "inference_type": 0
+      }
+    },
+    "data/processed/dml_ate_cate_diagnostics.csv": {
+      "type": "csv",
+      "columns": [
+        "product_id",
+        "category",
+        "outcome",
+        "treatment",
+        "fold",
+        "observed_outcome_change",
+        "predicted_untreated_change",
+        "predicted_treated_change",
+        "propensity_score",
+        "propensity_clipped",
+        "aipw_score"
+      ],
+      "expected_rows": 200,
+      "numeric_columns": [
+        "treatment",
+        "fold",
+        "observed_outcome_change",
+        "predicted_untreated_change",
+        "predicted_treated_change",
+        "propensity_score",
+        "propensity_clipped",
+        "aipw_score"
+      ],
+      "expected_missing_values": {
+        "product_id": 0,
+        "category": 0,
+        "outcome": 0,
+        "treatment": 0,
+        "fold": 0,
+        "observed_outcome_change": 0,
+        "predicted_untreated_change": 0,
+        "predicted_treated_change": 0,
+        "propensity_score": 0,
+        "propensity_clipped": 0,
+        "aipw_score": 0
+      }
+    },
+    "data/processed/dml_ate_cate_nuisance_metrics.csv": {
+      "type": "csv",
+      "columns": [
+        "outcome",
+        "treatment_group",
+        "observations",
+        "out_of_fold_mae",
+        "out_of_fold_rmse",
+        "propensity_brier_score",
+        "propensity_roc_auc",
+        "cross_fitting_strategy"
+      ],
+      "expected_rows": 4,
+      "numeric_columns": [
+        "treatment_group",
+        "observations",
+        "out_of_fold_mae",
+        "out_of_fold_rmse",
+        "propensity_brier_score",
+        "propensity_roc_auc"
+      ],
+      "expected_missing_values": {
+        "outcome": 0,
+        "treatment_group": 0,
+        "observations": 0,
+        "out_of_fold_mae": 0,
+        "out_of_fold_rmse": 0,
+        "propensity_brier_score": 0,
+        "propensity_roc_auc": 0,
+        "cross_fitting_strategy": 0
+      }
+    },
+    "reports/direct_dowhy_diagnostics/direct_dowhy_identification.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "outcome",
+        "products",
+        "treated_products",
+        "identified_under_specified_graph",
+        "adjustment_set",
+        "category_indicator_mapping",
+        "target_units_requested",
+        "dowhy_estimated_effect",
+        "independent_ols_effect",
+        "ols_reconstruction_difference",
+        "random_common_cause_effect",
+        "random_common_cause_difference",
+        "refutation_simulations",
+        "latent_backdoor_identified",
+        "interpretation"
+      ],
+      "expected_rows": 2,
+      "numeric_columns": [
+        "products",
+        "treated_products",
+        "dowhy_estimated_effect",
+        "independent_ols_effect",
+        "ols_reconstruction_difference",
+        "random_common_cause_effect",
+        "random_common_cause_difference",
+        "refutation_simulations"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "outcome": 0,
+        "products": 0,
+        "treated_products": 0,
+        "identified_under_specified_graph": 0,
+        "adjustment_set": 0,
+        "category_indicator_mapping": 0,
+        "target_units_requested": 0,
+        "dowhy_estimated_effect": 0,
+        "independent_ols_effect": 0,
+        "ols_reconstruction_difference": 0,
+        "random_common_cause_effect": 0,
+        "random_common_cause_difference": 0,
+        "refutation_simulations": 0,
+        "latent_backdoor_identified": 0,
+        "interpretation": 0
+      }
+    },
+    "reports/direct_dowhy_diagnostics/direct_assumed_dag.dot": {
+      "type": "dot",
+      "required_terms": [
+        "digraph",
+        "assigned -> change",
+        "base_price",
+        "base_demand",
+        "pre_mean"
+      ]
+    },
+    "reports/direct_dowhy_diagnostics/direct_latent_dag.dot": {
+      "type": "dot",
+      "required_terms": [
+        "digraph",
+        "assigned -> change",
+        "latent_common_cause -> assigned",
+        "latent_common_cause -> change"
+      ]
+    },
+    "reports/direct_dowhy_diagnostics/direct_assumed_dag.png": {
+      "type": "png"
     }
   },
   "test_suites": [
@@ -1487,12 +1775,21 @@
     {
       "script": "tests/test_project_run_status.py",
       "expected_tests": 12
+    },
+    {
+      "script": "tests/test_dml_ate_cate.py",
+      "expected_tests": 16
+    },
+    {
+      "script": "tests/test_direct_dowhy.py",
+      "expected_tests": 13
     }
   ],
   "expected_core_pipeline_stages": 18,
   "expected_core_artifacts": 30,
-  "expected_standalone_artifacts": 65,
-  "expected_total_artifacts": 95,
+  "expected_standalone_artifacts": 73,
+  "expected_total_artifacts": 103,
   "expected_existing_regression_tests": 122,
-  "expected_total_regression_tests": 156
+  "expected_total_regression_tests": 185,
+  "expected_execution_groups": 8
 }

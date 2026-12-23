@@ -1404,7 +1404,7 @@ Refer to:
 - [Spillover Analysis Report](reports/SPILLOVER_ANALYSIS_REPORT.md)
 - [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 
-### Latest System Integration Validation
+### System Integration Validation (22 December 2026)
 
 On 22 December 2026, the complete project execution
 workflow was implemented and technically validated.
@@ -1496,6 +1496,45 @@ See the following documentation for details:
 - [System Architecture](reports/system_architecture.md)
 - [Pipeline Corrective Action Report](reports/PIPELINE_CORRECTIVE_ACTION_REPORT.md)
 
+### Latest System Integration Validation (23 December 2026)
+
+Explicit cross-fitted doubly robust ATE and category-level CATE
+estimation have been implemented alongside direct-effect DoWhy
+identification, DAG visualization and refutation.
+
+| Validation | Result |
+|---|---|
+| Execution groups | 8/8 |
+| Existing core pipeline stages | 18/18 |
+| Managed analytical artifacts | 103/103 |
+| Regression suites | 9/9 |
+| Regression tests | 185/185 |
+| Artifact fingerprints | 103/103 |
+| Raw dataset preservation | 3/3 |
+| Dashboard sections | 7/7 |
+| Unexpected reproducibility differences | 0 |
+
+The previous 95 analytical artifacts were independently compared:
+86 were byte-identical, eight were numerically equivalent, and
+one contained execution metadata updates only.
+
+The supplementary seven balance artifacts remain outside the
+managed execution inventory and were preserved.
+
+The ATE revenue estimate is INR 21,471.52 per product per day.
+The units-sold ATE is 19.40 units per product per day.
+Category-specific estimates and exploratory uncertainty are
+available in the dashboard.
+
+These results are conditional on the synthetic research design
+and identification assumptions. They are not learned effects
+of arbitrary pricing changes.
+
+See [ATE and CATE Analysis Report](reports/ATE_CATE_ANALYSIS_REPORT.md).
+
+Formal resolution of the original audit remains 12/18 (66.67%).
+All 18 original findings have received corrective action or assessment.
+
 ### Supplementary Covariate Balance Diagnostics
 
 On 23 December 2026, Siddhi's independent ATT
@@ -1534,8 +1573,8 @@ trim products or replace the existing DML balance
 and overlap analysis.
 
 The additional files remain outside the consolidated
-runner's 95 managed analytical artifacts and the
-existing 156-test regression suite.
+runner's current 103 managed analytical artifacts and the
+185-test regression suite.
 
 See the
 [Covariate Balance Report](reports/COVARIATE_BALANCE_REPORT.md).
