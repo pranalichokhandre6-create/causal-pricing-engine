@@ -1575,6 +1575,22 @@ commercially optimal prices.
 
 See [Pricing Scenario Analysis Report](reports/PRICING_SCENARIO_ANALYSIS_REPORT.md).
 
+### Executive Causal Pricing and Revenue Lift Report
+
+The executive report consolidates the validated SCM, DML,
+ATE, ATT, CATE, spillover, DoWhy and pricing scenario findings
+into a management-oriented interpretation.
+
+It includes category-specific experimental priorities,
+eight illustrative pricing scenarios, robustness evidence,
+research limitations and a proposed controlled experiment
+and decision framework.
+
+The results support synthetic research and experimental planning,
+not independently established real-world commercial pricing decisions.
+
+See [Executive Causal Pricing Report](reports/EXECUTIVE_CAUSAL_PRICING_REPORT.md).
+
 ### Supplementary Covariate Balance Diagnostics
 
 On 23 December 2026, Siddhi's independent ATT
