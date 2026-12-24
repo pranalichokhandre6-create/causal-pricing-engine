@@ -438,3 +438,14 @@ External data processing is not required for running the
 validated synthetic workflow.
 
 Earlier installation results remain historical validation evidence.
+
+## Dashboard-Only Deployment Environment
+
+For dashboard hosting, install the dependencies listed in
+`dashboard/requirements.txt`.
+
+The root requirements file remains necessary for running all
+research analysis stages.
+
+See the [Deployment Guide](DEPLOYMENT_GUIDE.md) for hosting
+configuration, preparation evidence and live acceptance checks.

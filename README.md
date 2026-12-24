@@ -1719,3 +1719,18 @@ All generated marketplace data is synthetic and should not be interpreted as act
 **Repository:** [Causal Pricing Engine](https://github.com/pranalichokhandre6-create/causal-pricing-engine)
 
 This project is developed as a collaborative research project focused on causal inference, synthetic control methods and algorithmic pricing in e-commerce marketplaces.
+
+## Dashboard Deployment Preparation
+
+A dashboard-specific Python dependency environment is available
+at `dashboard/requirements.txt`.
+
+All eight dashboard sections and interactive scenario checks
+passed in a fresh minimal-dependency environment.
+
+The complete research workflow and root dependency configuration
+remain unchanged.
+
+Live deployment and deployment acceptance are pending.
+
+See the [Streamlit Deployment Guide](reports/DEPLOYMENT_GUIDE.md).

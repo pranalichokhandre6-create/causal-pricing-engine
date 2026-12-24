@@ -158,7 +158,7 @@ if section == "Project Overview":
 
         st.dataframe(
             overview_comparison,
-            use_container_width=True
+            width="stretch"
         )
 
         st.caption(
@@ -168,7 +168,7 @@ if section == "Project Overview":
 
         st.subheader("Synthetic Control Model Summary")
 
-        st.dataframe(scm_df, use_container_width=True)
+        st.dataframe(scm_df, width="stretch")
 
 
 
@@ -353,7 +353,7 @@ elif section == "Treatment vs Control":
             hole=0.4
         )
 
-        st.plotly_chart(fig1, use_container_width=True)
+        st.plotly_chart(fig1, width="stretch")
 
         # ----------------------------------
         # 2. CATEGORY-WISE ALLOCATION
@@ -376,7 +376,7 @@ elif section == "Treatment vs Control":
             title="Treated vs Control Products by Category"
         )
 
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
 
         # ----------------------------------
         # 3. AVERAGE SELLING PRICE
@@ -402,7 +402,7 @@ elif section == "Treatment vs Control":
             }
         )
 
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(fig3, width="stretch")
 
         # ----------------------------------
         # 4. UNITS SOLD AND REVENUE
@@ -432,7 +432,7 @@ elif section == "Treatment vs Control":
             title="Average Units Sold and Revenue by Group"
         )
 
-        st.plotly_chart(fig4, use_container_width=True)
+        st.plotly_chart(fig4, width="stretch")
 
         # ----------------------------------
         # 5. DATA TABLE
@@ -442,7 +442,7 @@ elif section == "Treatment vs Control":
 
         st.dataframe(
             treatment_df,
-            use_container_width=True
+            width="stretch"
         )
 
 elif section == "Synthetic Control":
@@ -671,7 +671,7 @@ elif section == "Synthetic Control":
             title=f"Actual vs Synthetic Revenue - {selected_category}"
         )
 
-        st.plotly_chart(fig1, use_container_width=True)
+        st.plotly_chart(fig1, width="stretch")
 
         # 3. Revenue Gap
         st.subheader("Revenue Gap Over Time")
@@ -689,7 +689,7 @@ elif section == "Synthetic Control":
 
         fig2.add_hline(y=0, line_dash="dash")
 
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
 
         # 4. Pre-treatment and Post-treatment
         st.subheader("Treatment Period Comparison")
@@ -711,7 +711,7 @@ elif section == "Synthetic Control":
             }
         )
 
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(fig3, width="stretch")
 
         # 5. Model Fit Summary
         st.subheader("Synthetic Control Model Fit")
@@ -745,7 +745,7 @@ elif section == "Synthetic Control":
 
         st.dataframe(
             summary_df,
-            use_container_width=True
+            width="stretch"
         )
 
 elif section == "DML Analysis":
@@ -1005,7 +1005,7 @@ elif section == "DML Analysis":
                 "ci_upper",
                 "inference_type"
             ]],
-            use_container_width=True
+            width="stretch"
         )
 
         st.warning(
@@ -1072,12 +1072,12 @@ elif section == "DML Analysis":
 
         plot_col1.plotly_chart(
             revenue_fig,
-            use_container_width=True
+            width="stretch"
         )
 
         plot_col2.plotly_chart(
             units_fig,
-            use_container_width=True
+            width="stretch"
         )
 
         st.caption(
@@ -1180,7 +1180,7 @@ elif section == "DML Analysis":
 
         st.plotly_chart(
             overlap_fig,
-            use_container_width=True
+            width="stretch"
         )
 
         st.warning(
@@ -1225,7 +1225,7 @@ elif section == "DML Analysis":
                 f"{row['ci_lower']:,.2f} to {row['ci_upper']:,.2f}"
             )
 
-        st.dataframe(dml_df, use_container_width=True)
+        st.dataframe(dml_df, width="stretch")
 
         # 2. Bootstrap inference
         st.subheader("PLR Bootstrap Inference")
@@ -1244,9 +1244,9 @@ elif section == "DML Analysis":
             name="Original Effect"
         )
 
-        st.plotly_chart(fig1, use_container_width=True)
+        st.plotly_chart(fig1, width="stretch")
 
-        st.dataframe(bootstrap_df, use_container_width=True)
+        st.dataframe(bootstrap_df, width="stretch")
 
         # 3. Common support analysis
         st.subheader("PLR Common Support Sensitivity")
@@ -1259,9 +1259,9 @@ elif section == "DML Analysis":
             title="PLR Full Sample vs Common Support Estimates"
         )
 
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
 
-        st.dataframe(support_df, use_container_width=True)
+        st.dataframe(support_df, width="stretch")
 
         # 4. Propensity score distribution
         st.subheader("Legacy PLR Propensity Score Distribution")
@@ -1280,7 +1280,7 @@ elif section == "DML Analysis":
             title="Propensity Score Overlap"
         )
 
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(fig3, width="stretch")
 
         # 5. Common support counts
         st.subheader("Legacy PLR Common Support Sample")
@@ -1293,7 +1293,7 @@ elif section == "DML Analysis":
             .reset_index(name="Products")
         )
 
-        st.dataframe(support_counts, use_container_width=True)
+        st.dataframe(support_counts, width="stretch")
 
 
 elif section == "ATE, CATE & Causal Identification":
@@ -1795,7 +1795,7 @@ elif section == "Spillover & Robustness":
 
         fig1.update_traces(marker=dict(size=10))
 
-        st.plotly_chart(fig1, use_container_width=True)
+        st.plotly_chart(fig1, width="stretch")
 
         st.info(
             "All training windows exclude actual post-treatment "
@@ -1807,7 +1807,7 @@ elif section == "Spillover & Robustness":
 
         st.dataframe(
             robustness_df,
-            use_container_width=True
+            width="stretch"
         )
 
         # 2. Placebo in Space
@@ -1836,11 +1836,11 @@ elif section == "Spillover & Robustness":
             }
         )
 
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
 
         st.dataframe(
             placebo_space_df,
-            use_container_width=True
+            width="stretch"
         )
 
         # 3. Placebo in Time
@@ -1857,11 +1857,11 @@ elif section == "Spillover & Robustness":
             }
         )
 
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(fig3, width="stretch")
 
         st.dataframe(
             placebo_time_df,
-            use_container_width=True
+            width="stretch"
         )
 
         # 4. Statistical Significance
@@ -1926,11 +1926,11 @@ elif section == "Spillover & Robustness":
             annotation_text="5% reference threshold"
         )
 
-        st.plotly_chart(fig4, use_container_width=True)
+        st.plotly_chart(fig4, width="stretch")
 
         st.dataframe(
             significance_df,
-            use_container_width=True
+            width="stretch"
         )
 
         st.info(
@@ -2607,7 +2607,7 @@ elif section == "What-If Pricing Simulator":
         line_color="gray"
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.caption(
         "Observed revenue, if enabled, belongs to the original "
@@ -2644,7 +2644,7 @@ elif section == "What-If Pricing Simulator":
 
     st.plotly_chart(
         sales_chart,
-        use_container_width=True
+        width="stretch"
     )
 
     st.subheader("Cross-Marketplace Spillover Impact")
@@ -2672,7 +2672,7 @@ elif section == "What-If Pricing Simulator":
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
     portfolio_change = portfolio["expected_revenue_change"].sum()
@@ -2696,7 +2696,7 @@ elif section == "What-If Pricing Simulator":
             "expected_revenue_change",
             "expected_revenue_change_pct"
         ]].round(2),
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -2741,7 +2741,7 @@ elif section == "What-If Pricing Simulator":
 
     st.dataframe(
         summary.round(4),
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -2816,7 +2816,7 @@ elif section == "Model Diagnostics":
             title="Treated vs Control Revenue Trends"
         )
 
-        st.plotly_chart(fig1, use_container_width=True)
+        st.plotly_chart(fig1, width="stretch")
 
         # 2. Donor quality
         st.subheader("Synthetic Control Donor Quality")
@@ -2828,11 +2828,11 @@ elif section == "Model Diagnostics":
             title="Distribution of Donor Normalized RMSE"
         )
 
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
 
         st.dataframe(
             donor_df.sort_values("fit_rank").head(20),
-            use_container_width=True
+            width="stretch"
         )
 
         # 3. SCM model fit
@@ -2845,11 +2845,11 @@ elif section == "Model Diagnostics":
             title="Pre-treatment Normalized RMSE by Category"
         )
 
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(fig3, width="stretch")
 
         st.dataframe(
             scm_df,
-            use_container_width=True
+            width="stretch"
         )
 
         # 4. DML propensity diagnostics
@@ -2868,7 +2868,7 @@ elif section == "Model Diagnostics":
             title="Propensity Score Distribution by Group"
         )
 
-        st.plotly_chart(fig4, use_container_width=True)
+        st.plotly_chart(fig4, width="stretch")
 
         fig5 = px.scatter(
             propensity_df,
@@ -2879,7 +2879,7 @@ elif section == "Model Diagnostics":
             hover_data=["product_name", "category"]
         )
 
-        st.plotly_chart(fig5, use_container_width=True)
+        st.plotly_chart(fig5, width="stretch")
 
         st.info(
             "Diagnostic plots describe model fit and covariate "
