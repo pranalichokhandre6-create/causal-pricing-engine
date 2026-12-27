@@ -215,3 +215,144 @@ Raw input integrity was preserved, dependency checks passed, and regenerated tra
 The review nevertheless identifies material qualifications for causal interpretation: baseline imbalance, unverified conditional overlap, dependence on assumed DAGs, possible latent confounding, divergence from expected benchmark magnitudes, and identical demand and units-sold estimates.
 
 **Conclusion:** The reviewed implementation and its numerical outputs are reproducible under the tested environment and specifications. The results should be presented as conditional, model-based estimates from a synthetic research design, not as independently established causal effects or proof of real-world marketplace impact.
+
+
+## 14. Team Leader Verification Addendum
+
+**Verification date:** 27 December 2026
+
+**Verified main repository commit:** `cbfb482`
+
+**Prepared by:** Project Team Leader
+
+This addendum records subsequent team-leader verification
+and methodological clarifications. Sections 1-13 remain
+the original independent review submission.
+
+### 14.1 Verification of reported numerical estimates
+
+All 11 reported DoWhy effect estimates were compared with
+the committed analytical results. The reported values
+matched to the displayed numerical precision.
+
+The agreement between DoWhy and OLS is a numerical
+consistency check of the additive regression specification.
+It is not independent proof of causal identification.
+
+### 14.2 Standardized mean difference methodology
+
+The independent review used a sample-size-weighted pooled
+sample variance:
+
+    pooled_variance =
+        ((n_t - 1) * s_t^2 + (n_c - 1) * s_c^2)
+        / (n_t + n_c - 2)
+
+    SMD = (treated_mean - control_mean)
+          / sqrt(pooled_variance)
+
+The existing covariate balance diagnostics use the
+equal-group variance convention:
+
+    pooled_variance = (s_t^2 + s_c^2) / 2
+
+Both calculations were independently reconstructed from
+the committed product dataset.
+
+| Covariate | Sample-size-weighted SMD | Equal-group variance SMD |
+|---|---:|---:|
+| Base price | -0.760588 | -0.751841 |
+| Base demand | 0.866906 | 0.943996 |
+
+The numerical differences arise from different denominator
+conventions rather than inconsistent source data.
+
+Both conventions indicate substantial baseline imbalance.
+
+### 14.3 Treatment assignment and adjustment set
+
+The authoritative product generator computes the relative
+selection weight as base demand divided by base price.
+
+Treatment assignment uses weighted sampling without
+replacement separately within each product category,
+selecting four treated products per category.
+
+The selection weight is not a propensity probability.
+
+The identified adjustment set recorded for both direct
+and spillover DoWhy analyses contains:
+
+- Base demand.
+- Base price.
+- Category indicator 0: Electronics.
+- Category indicator 1: Fashion.
+- Category indicator 2: Grocery & Daily Essentials.
+- Category indicator 3: Home & Kitchen.
+
+Beauty & Personal Care is the reference category.
+
+These observed characteristics are consistent with the
+documented treatment assignment mechanism.
+
+In the specified reduced-form DAG, the pretreatment
+outcome is represented as a descendant of baseline
+characteristics and a predictor of outcome change.
+It is not specified as a cause of treatment assignment.
+
+Its absence from the recorded adjustment set is consistent
+with the specified backdoor graph. This conclusion depends
+on the graph assumptions and does not prove that all
+relevant confounders have been observed.
+
+### 14.4 Raw dataset fingerprint verification
+
+All three committed raw datasets were independently
+compared with the SHA-256 fingerprints reported in
+Section 11.
+
+| Raw dataset | Verification |
+|---|---|
+| daily_marketplace_panel.csv | MATCH |
+| ground_truth_effects.csv | MATCH |
+| products.csv | MATCH |
+
+No raw dataset changes were introduced by this addendum.
+
+### 14.5 Execution evidence
+
+The independent reviewer reported successful execution
+of all 260 regression tests.
+
+The reviewer's original execution logs were not supplied
+for separate inspection during this team-leader review.
+
+A separate team-leader complete project execution on
+27 December 2026, through the new central launcher,
+also reported 112 validated analytical artifacts,
+260 passed regression tests, and preservation of
+all three raw datasets.
+
+This provides additional technical validation evidence,
+but does not replace inspection of the independent
+reviewer's original execution logs.
+
+### 14.6 Final team-leader assessment
+
+The independent review is accepted as a technical and
+methodological review deliverable.
+
+The reported estimates are consistent with the committed
+analytical results, and the SMD discrepancy has been
+reconciled through explicit formula verification.
+
+The review does not establish real-world causal effects
+or eliminate the methodological limitations documented
+in Sections 9, 10 and 12.
+
+Acceptance of this report does not imply resolution of
+all methodological findings from the original project audit.
+
+No existing analytical models, datasets, dashboard
+components or managed analytical outputs are modified
+as part of this report integration.
