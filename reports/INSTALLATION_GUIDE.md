@@ -449,3 +449,20 @@ research analysis stages.
 
 See the [Deployment Guide](DEPLOYMENT_GUIDE.md) for hosting
 configuration, preparation evidence and live acceptance checks.
+
+## Central Project Launcher
+
+`main.py` provides the central interactive project launcher.
+
+```bash
+python main.py
+```
+
+The launcher provides four options:
+
+1. Run Core Analysis Pipeline.
+2. Run Complete Project Validation.
+3. Launch Streamlit Dashboard on localhost.
+4. Exit.
+
+Existing direct execution entry points remain available.

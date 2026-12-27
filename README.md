@@ -272,7 +272,20 @@ executed independently using `run_analysis_pipeline.py`.
 The integrated Streamlit dashboard is available in
 `dashboard/app.py`.
 
-`main.py` is an unused legacy placeholder.
+`main.py` provides the central interactive project launcher.
+
+```bash
+python main.py
+```
+
+The launcher provides four options:
+
+1. Run Core Analysis Pipeline.
+2. Run Complete Project Validation.
+3. Launch Streamlit Dashboard on localhost.
+4. Exit.
+
+Existing direct execution entry points remain available.
 The tree above is intentionally abbreviated.
 
 ## 9. Installation and Setup
