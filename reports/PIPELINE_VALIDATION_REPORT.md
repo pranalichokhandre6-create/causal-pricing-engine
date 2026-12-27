@@ -960,3 +960,20 @@ The present review establishes a verified technical baseline for subsequent rese
 ---
 
 **End of Report**
+
+## Subsequent Independent Review Status - 27 December 2026
+
+The historical pending-review status recorded above is
+superseded for the independent DoWhy review deliverable
+by the acceptance of pull request #13.
+
+The completed review covers direct and spillover causal
+identification, reported execution evidence, regression
+comparisons, adjustment sets, refutation checks and
+methodological limitations.
+
+See [Independent DoWhy Review Report](DOWHY_INDEPENDENT_REVIEW_REPORT.md).
+
+This update does not alter the original validation evidence,
+resolve all methodological findings, or establish real-world
+causal validity.

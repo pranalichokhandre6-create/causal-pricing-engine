@@ -30,6 +30,7 @@ Live deployment and project-owner data-scope confirmation remain pending.
 - [Internship Requirements Compliance Report](reports/INTERNSHIP_REQUIREMENTS_COMPLIANCE.md)
 - [External Data Ingestion Guide](reports/EXTERNAL_DATA_INGESTION_GUIDE.md)
 - [Executive Causal Pricing Report](reports/EXECUTIVE_CAUSAL_PRICING_REPORT.md)
+- [Independent DoWhy Review Report](reports/DOWHY_INDEPENDENT_REVIEW_REPORT.md)
 
 
 ## 1. Project Overview
