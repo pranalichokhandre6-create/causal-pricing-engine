@@ -25,7 +25,7 @@ Current data scope remains synthetic. External dataset ingestion
 capability is implemented and fixture-tested, but observed datasets
 have not been ingested.
 
-Live deployment and project-owner data-scope confirmation remain pending.
+Public dashboard deployment is complete. [Live Dashboard](https://causal-pricing-engine-iznmiy955bb55zgskj37js.streamlit.app/). Project-owner data-scope confirmation remains pending.
 
 - [Internship Requirements Compliance Report](reports/INTERNSHIP_REQUIREMENTS_COMPLIANCE.md)
 - [External Data Ingestion Guide](reports/EXTERNAL_DATA_INGESTION_GUIDE.md)
@@ -1734,7 +1734,7 @@ All generated marketplace data is synthetic and should not be interpreted as act
 
 This project is developed as a collaborative research project focused on causal inference, synthetic control methods and algorithmic pricing in e-commerce marketplaces.
 
-## Dashboard Deployment Preparation
+## Dashboard Deployment and Validation
 
 A dashboard-specific Python dependency environment is available
 at `dashboard/requirements.txt`.
@@ -1745,7 +1745,7 @@ passed in a fresh minimal-dependency environment.
 The complete research workflow and root dependency configuration
 remain unchanged.
 
-Live deployment and deployment acceptance are pending.
+Public dashboard deployment has been completed and verified.
 
 See the [Streamlit Deployment Guide](reports/DEPLOYMENT_GUIDE.md).
 
@@ -1779,3 +1779,48 @@ This is descriptive sensitivity evidence, not a new
 formal causal significance test.
 
 See [Final SCM Methodology Assessment](reports/SCM_FINAL_METHODOLOGY_ASSESSMENT.md).
+
+## Public Dashboard Deployment — 28 December 2026
+
+**Deployment status:** SUCCESS
+
+**Platform:** Streamlit Community Cloud
+
+**Visibility:** Public
+
+**Live URL:** https://causal-pricing-engine-iznmiy955bb55zgskj37js.streamlit.app/
+
+| Live validation | Result |
+|---|---|
+| Public access without sign-in | PASS |
+| Dashboard navigation | 8/8 |
+| Default pricing scenario | PASS |
+| Zero-intervention scenario | PASS |
+| Alternative pricing scenario | PASS |
+| Category filtering | PASS |
+| Marketplace filtering | PASS |
+| CSV download controls visible | PASS |
+| Visible runtime errors during checks | 0 |
+
+### Offline analytical validation
+
+| Metric | Count |
+|---|---:|
+| Execution groups | 12 |
+| Core analytical stages | 18 |
+| Managed analytical artifacts | 116 |
+| Regression tests | 285 |
+| Preserved raw datasets | 3 |
+
+These counts refer to the validated offline research workflow.
+The complete regression suite was not rerun on the hosted app.
+
+Cloud build logs and downloaded CSV contents were not
+independently inspected.
+
+The dashboard uses synthetic marketplace data.
+Actual observed regional transactions and competitor telemetry
+have not been ingested or validated.
+
+Earlier historical references to pending dashboard deployment
+are superseded by this dated deployment status update.

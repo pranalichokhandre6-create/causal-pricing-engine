@@ -466,3 +466,21 @@ The launcher provides four options:
 4. Exit.
 
 Existing direct execution entry points remain available.
+
+## Accessing the Public Dashboard
+
+Live dashboard: https://causal-pricing-engine-iznmiy955bb55zgskj37js.streamlit.app/
+
+Verified on 28 December 2026.
+
+The hosted dashboard can be accessed without cloning the
+repository or installing Python dependencies.
+
+For complete local analytical execution, run `python main.py`
+and select option 2.
+
+The hosted application displays committed analytical outputs
+and calculates interactive pricing scenarios. It does not
+automatically rerun the complete analytical pipeline.
+
+All displayed results are based on synthetic data.

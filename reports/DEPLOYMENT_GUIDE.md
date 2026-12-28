@@ -4,7 +4,7 @@
 
 **Deployment preparation date:** 24 December 2026
 
-**Deployment status:** Hosting preparation validated; live deployment pending.
+**Deployment status:** Successfully deployed and publicly accessible.
 
 ## 1. Hosting Configuration
 
@@ -88,16 +88,16 @@ https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deplo
 
 ## 6. Live Acceptance Checklist
 
-- [ ] Cloud dependency installation succeeds.
-- [ ] Application opens at its deployed URL.
-- [ ] All eight navigation sections render correctly.
-- [ ] SCM and DML charts display correctly.
-- [ ] ATE and CATE outputs are available.
-- [ ] Spillover diagnostics are available.
-- [ ] What-if pricing controls produce scenario results.
-- [ ] Category and marketplace filtering works.
-- [ ] Synthetic-data and causal limitations are disclosed.
-- [ ] Authorized users can access the application.
+- [x] Hosted application opens successfully.
+- [x] Public access without sign-in.
+- [x] All eight navigation sections open.
+- [x] Default and alternative scenario results display.
+- [x] Zero-intervention scenario produces zero change.
+- [x] Category and marketplace filtering works.
+- [x] Synthetic-data limitations disclosed.
+- [x] Both CSV download controls visible.
+- [ ] Cloud build logs independently inspected.
+- [ ] Downloaded CSV contents independently verified.
 
 ## 7. Research and Data Scope
 
@@ -111,7 +111,51 @@ confirmation remain outstanding.
 
 ## 8. Deployment Result
 
-Live URL: Pending.
+Live URL: https://causal-pricing-engine-iznmiy955bb55zgskj37js.streamlit.app/
 
-Deployment acceptance will be recorded only after the
-hosted application has been successfully tested.
+Public deployment smoke checks passed on 28 December 2026.
+
+## Public Dashboard Deployment — 28 December 2026
+
+**Deployment status:** SUCCESS
+
+**Platform:** Streamlit Community Cloud
+
+**Visibility:** Public
+
+**Live URL:** https://causal-pricing-engine-iznmiy955bb55zgskj37js.streamlit.app/
+
+| Live validation | Result |
+|---|---|
+| Public access without sign-in | PASS |
+| Dashboard navigation | 8/8 |
+| Default pricing scenario | PASS |
+| Zero-intervention scenario | PASS |
+| Alternative pricing scenario | PASS |
+| Category filtering | PASS |
+| Marketplace filtering | PASS |
+| CSV download controls visible | PASS |
+| Visible runtime errors during checks | 0 |
+
+### Offline analytical validation
+
+| Metric | Count |
+|---|---:|
+| Execution groups | 12 |
+| Core analytical stages | 18 |
+| Managed analytical artifacts | 116 |
+| Regression tests | 285 |
+| Preserved raw datasets | 3 |
+
+These counts refer to the validated offline research workflow.
+The complete regression suite was not rerun on the hosted app.
+
+Cloud build logs and downloaded CSV contents were not
+independently inspected.
+
+The dashboard uses synthetic marketplace data.
+Actual observed regional transactions and competitor telemetry
+have not been ingested or validated.
+
+Earlier historical references to pending dashboard deployment
+are superseded by this dated deployment status update.
