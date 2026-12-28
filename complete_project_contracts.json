@@ -177,6 +177,18 @@
         "reports/dml_extended_diagnostics/dml_extended_feature_diagnostics.csv",
         "reports/dml_extended_diagnostics/dml_extended_feature_nuisance_metrics.csv"
       ]
+    },
+    {
+      "id": "assignment_diagnostics",
+      "name": "Assignment Design Sensitivity Diagnostics",
+      "script": "evaluation/assignment_design_diagnostics.py",
+      "validation": "standalone",
+      "outputs": [
+        "reports/assignment_diagnostics/assignment_inclusion_probabilities.csv",
+        "reports/assignment_diagnostics/assignment_weight_diagnostics.csv",
+        "reports/assignment_diagnostics/assignment_covariate_balance.csv",
+        "reports/assignment_diagnostics/assignment_effect_estimates.csv"
+      ]
     }
   ],
   "standalone_artifacts": {
@@ -2282,6 +2294,142 @@
         "outcome",
         "treatment_group"
       ]
+    },
+    "reports/assignment_diagnostics/assignment_inclusion_probabilities.csv": {
+      "type": "csv",
+      "columns": [
+        "product_id",
+        "product_name",
+        "category",
+        "base_price",
+        "base_demand",
+        "price_elasticity",
+        "selection_weight",
+        "treatment_group",
+        "treated_in_flipkart",
+        "treatment",
+        "inclusion_probability",
+        "inverse_probability_weight"
+      ],
+      "expected_rows": 100,
+      "numeric_columns": [
+        "base_price",
+        "base_demand",
+        "price_elasticity",
+        "selection_weight",
+        "treatment",
+        "inclusion_probability",
+        "inverse_probability_weight"
+      ],
+      "expected_missing_values": {
+        "product_id": 0,
+        "product_name": 0,
+        "category": 0,
+        "base_price": 0,
+        "base_demand": 0,
+        "price_elasticity": 0,
+        "selection_weight": 0,
+        "treatment_group": 0,
+        "treated_in_flipkart": 0,
+        "treatment": 0,
+        "inclusion_probability": 0,
+        "inverse_probability_weight": 0
+      }
+    },
+    "reports/assignment_diagnostics/assignment_weight_diagnostics.csv": {
+      "type": "csv",
+      "columns": [
+        "category",
+        "treatment",
+        "products",
+        "minimum_probability",
+        "maximum_probability",
+        "mean_probability",
+        "minimum_weight",
+        "maximum_weight",
+        "effective_sample_size"
+      ],
+      "expected_rows": 12,
+      "numeric_columns": [
+        "treatment",
+        "products",
+        "minimum_probability",
+        "maximum_probability",
+        "mean_probability",
+        "minimum_weight",
+        "maximum_weight",
+        "effective_sample_size"
+      ],
+      "expected_missing_values": {
+        "category": 0,
+        "treatment": 0,
+        "products": 0,
+        "minimum_probability": 0,
+        "maximum_probability": 0,
+        "mean_probability": 0,
+        "minimum_weight": 0,
+        "maximum_weight": 0,
+        "effective_sample_size": 0
+      }
+    },
+    "reports/assignment_diagnostics/assignment_covariate_balance.csv": {
+      "type": "csv",
+      "columns": [
+        "feature",
+        "unweighted_smd",
+        "assignment_weighted_smd",
+        "absolute_smd_before",
+        "absolute_smd_after",
+        "improved",
+        "below_0_10"
+      ],
+      "expected_rows": 5,
+      "numeric_columns": [
+        "unweighted_smd",
+        "assignment_weighted_smd",
+        "absolute_smd_before",
+        "absolute_smd_after"
+      ],
+      "expected_missing_values": {
+        "feature": 0,
+        "unweighted_smd": 0,
+        "assignment_weighted_smd": 0,
+        "absolute_smd_before": 0,
+        "absolute_smd_after": 0,
+        "improved": 0,
+        "below_0_10": 0
+      }
+    },
+    "reports/assignment_diagnostics/assignment_effect_estimates.csv": {
+      "type": "csv",
+      "columns": [
+        "marketplace",
+        "outcome",
+        "products",
+        "treated_products",
+        "exposure_type",
+        "unadjusted_difference",
+        "horvitz_thompson_contrast",
+        "hajek_contrast"
+      ],
+      "expected_rows": 12,
+      "numeric_columns": [
+        "products",
+        "treated_products",
+        "unadjusted_difference",
+        "horvitz_thompson_contrast",
+        "hajek_contrast"
+      ],
+      "expected_missing_values": {
+        "marketplace": 0,
+        "outcome": 0,
+        "products": 0,
+        "treated_products": 0,
+        "exposure_type": 0,
+        "unadjusted_difference": 0,
+        "horvitz_thompson_contrast": 0,
+        "hajek_contrast": 0
+      }
     }
   },
   "test_suites": [
@@ -2336,13 +2484,17 @@
     {
       "script": "tests/test_dml_extended_sensitivity.py",
       "expected_tests": 15
+    },
+    {
+      "script": "tests/test_assignment_design.py",
+      "expected_tests": 25
     }
   ],
   "expected_core_pipeline_stages": 18,
   "expected_core_artifacts": 30,
-  "expected_standalone_artifacts": 82,
-  "expected_total_artifacts": 112,
+  "expected_standalone_artifacts": 86,
+  "expected_total_artifacts": 116,
   "expected_existing_regression_tests": 122,
-  "expected_total_regression_tests": 260,
-  "expected_execution_groups": 11
+  "expected_total_regression_tests": 285,
+  "expected_execution_groups": 12
 }

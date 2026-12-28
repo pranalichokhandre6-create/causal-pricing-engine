@@ -1748,3 +1748,22 @@ remain unchanged.
 Live deployment and deployment acceptance are pending.
 
 See the [Streamlit Deployment Guide](reports/DEPLOYMENT_GUIDE.md).
+
+
+## Assignment Design Sensitivity - 28 December 2026
+
+Supplementary exact inclusion-probability diagnostics evaluate
+the configured synthetic weighted assignment mechanism.
+
+The latest isolated execution validated 116 managed artifacts
+and passed 285 regression tests across 14 suites.
+
+All three raw datasets and existing primary analytical models
+were preserved. The complete runner executes 12 groups,
+including the original 18-stage core pipeline.
+
+The new findings highlight remaining imbalance and sensitivity
+of revenue estimates. The original formal audit resolution
+remains 12/18 (66.67 percent).
+
+See [Assignment Design Sensitivity Report](reports/ASSIGNMENT_DESIGN_SENSITIVITY_REPORT.md).

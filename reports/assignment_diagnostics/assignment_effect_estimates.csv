@@ -1,0 +1,13 @@
+marketplace,outcome,products,treated_products,exposure_type,unadjusted_difference,horvitz_thompson_contrast,hajek_contrast
+Amazon India,revenue_change,100,20,spillover_assignment,-10114.838100567824,-55221.12834374837,-70820.83703182067
+Amazon India,units_sold_change,100,20,spillover_assignment,-13.122399050275622,-8.773204811544952,-11.50125160645187
+Amazon India,demand_change,100,20,spillover_assignment,-13.122399050275622,-8.773204811544952,-11.50125160645187
+Flipkart,revenue_change,100,20,direct_assignment,38881.337359330435,8341.690963861241,111.15162165598304
+Flipkart,units_sold_change,100,20,direct_assignment,17.405951550773725,17.709738478999096,18.090683375273702
+Flipkart,demand_change,100,20,direct_assignment,17.405951550773725,17.709738478999096,18.090683375273702
+Meesho,revenue_change,100,20,spillover_assignment,-12199.156182859326,-58075.946742203225,-74091.62438284518
+Meesho,units_sold_change,100,20,spillover_assignment,-15.39333491067277,-10.141637461751902,-13.3177223446467
+Meesho,demand_change,100,20,spillover_assignment,-15.39333491067277,-10.141637461751902,-13.3177223446467
+Myntra,revenue_change,100,20,spillover_assignment,-10583.895383347466,-49768.86055151323,-63780.56907633695
+Myntra,units_sold_change,100,20,spillover_assignment,-11.40516578667729,-7.50261599720531,-9.8362776302929
+Myntra,demand_change,100,20,spillover_assignment,-11.40516578667729,-7.50261599720531,-9.8362776302929

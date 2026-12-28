@@ -3933,4 +3933,30 @@ See [Internship Requirements Compliance](INTERNSHIP_REQUIREMENTS_COMPLIANCE.md).
 
 ---
 
+
+## 27. Assignment Design Sensitivity Diagnostics
+
+On 28 December 2026, exact first-order inclusion probability
+calculations were implemented for the fixed synthetic catalog
+under the configured weighted assignment design.
+
+Additional balance, effective sample size and supplementary
+weighted effect estimates were independently reconstructed.
+
+The complete isolated execution passed all 285 regression
+tests and validated 116 managed artifacts.
+
+The additional diagnostics provide evidence of remaining
+imbalance, weight concentration and specification sensitivity.
+
+AUD-13, AUD-14 and AUD-18 retain their formally open status.
+
+Formal audit resolution remains 12/18 (66.67 percent).
+
+Existing primary analytical models and raw data were preserved.
+
+See [Assignment Design Sensitivity Report](ASSIGNMENT_DESIGN_SENSITIVITY_REPORT.md).
+
+---
+
 **End of Report**

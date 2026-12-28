@@ -220,3 +220,27 @@ Actual observed data ingestion and private cloud deployment
 remain separate outstanding requirements.
 
 See [Independent DoWhy Review Report](DOWHY_INDEPENDENT_REVIEW_REPORT.md).
+
+
+## Assignment Design Sensitivity Update - 28 December 2026
+
+Additional assignment-aware probability and weighting diagnostics
+have been implemented and independently reconstructed.
+
+Latest technical validation:
+
+- Execution groups: 12/12.
+- Original core pipeline stages: 18/18.
+- Managed analytical artifacts: 116/116.
+- Regression suites: 14/14.
+- Regression tests: 285/285.
+- Raw dataset preservation: 3/3.
+- Unexpected reproducibility differences: 0.
+
+Residual confounding, limited effective support and
+interference-aware identification remain limitations.
+
+Observed external data ingestion and private cloud deployment
+remain outstanding.
+
+See [Assignment Design Sensitivity Report](ASSIGNMENT_DESIGN_SENSITIVITY_REPORT.md).

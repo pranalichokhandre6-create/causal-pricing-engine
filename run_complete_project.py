@@ -84,6 +84,7 @@ def load_complete_contracts(root):
         "pricing_scenario",
         "market_scm",
         "extended_dml",
+        "assignment_diagnostics",
     ]
 
     require(
