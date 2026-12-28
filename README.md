@@ -1767,3 +1767,15 @@ of revenue estimates. The original formal audit resolution
 remains 12/18 (66.67 percent).
 
 See [Assignment Design Sensitivity Report](reports/ASSIGNMENT_DESIGN_SENSITIVITY_REPORT.md).
+
+
+## Final SCM Methodology Assessment - 28 December 2026
+
+An equal-duration comparison shows that the actual first
+60-day mean SCM gap exceeds the maximum absolute mean
+placebo gap in all five product categories.
+
+This is descriptive sensitivity evidence, not a new
+formal causal significance test.
+
+See [Final SCM Methodology Assessment](reports/SCM_FINAL_METHODOLOGY_ASSESSMENT.md).

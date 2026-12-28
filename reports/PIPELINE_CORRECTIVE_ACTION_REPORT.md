@@ -3959,4 +3959,29 @@ See [Assignment Design Sensitivity Report](ASSIGNMENT_DESIGN_SENSITIVITY_REPORT.
 
 ---
 
+
+## 28. Final SCM Methodology Assessment
+
+On 28 December 2026, the remaining SCM audit findings
+AUD-06, AUD-10 and AUD-11 were reassessed.
+
+The actual first 60-day absolute mean SCM gap exceeded
+the maximum absolute mean placebo gap in all five categories.
+
+The treated post-intervention Flipkart cohort contained
+zero actual stock-limited observations.
+
+The additional evidence is descriptive and does not
+establish exact randomization inference or paired
+realized counterfactual outcomes.
+
+All three findings retain their formally open status.
+
+No existing analytical implementation or managed
+artifact was modified.
+
+See [Final SCM Methodology Assessment](SCM_FINAL_METHODOLOGY_ASSESSMENT.md).
+
+---
+
 **End of Report**

@@ -244,3 +244,20 @@ Observed external data ingestion and private cloud deployment
 remain outstanding.
 
 See [Assignment Design Sensitivity Report](ASSIGNMENT_DESIGN_SENSITIVITY_REPORT.md).
+
+
+## Final SCM Methodology Assessment Update
+
+The remaining SCM findings AUD-06, AUD-10 and AUD-11
+have been further assessed.
+
+All five categories exhibit actual first-60-day absolute
+mean SCM gaps exceeding their maximum absolute mean
+placebo gaps across the three existing 60-day windows.
+
+The expected inventory benchmark and realized outcomes
+remain distinct estimands.
+
+The original audit resolution remains unchanged.
+
+See [Final SCM Methodology Assessment](SCM_FINAL_METHODOLOGY_ASSESSMENT.md).
