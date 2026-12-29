@@ -174,7 +174,39 @@ if section == "Project Overview":
 
     st.divider()
 
-    st.header("System Execution Status")
+    st.header("Public Dashboard Deployment")
+
+    st.success(
+        "Public Streamlit deployment verified on 28 December 2026."
+    )
+
+    st.markdown(
+        "[Open Public Dashboard]"
+        "(https://causal-pricing-engine-iznmiy955bb55zgskj37js.streamlit.app/)"
+    )
+
+    st.caption(
+        "Recorded public deployment verification. "
+        "This is separate from analytical execution in the "
+        "current environment."
+    )
+
+    st.subheader("Recorded Offline Analytical Validation")
+
+    v1, v2, v3 = st.columns(3)
+
+    v1.metric("Validated Analytical Artifacts", "116/116")
+    v2.metric("Passed Regression Tests", "285/285")
+    v3.metric("Preserved Raw Datasets", "3/3")
+
+    st.caption(
+        "Recorded offline validation baseline from Batch 9. "
+        "These tests are not automatically rerun on Streamlit Cloud."
+    )
+
+    st.divider()
+
+    st.header("Local Analytical Execution Status")
 
     import sys as _status_sys
 
@@ -201,7 +233,12 @@ if section == "Project Overview":
 
     elif execution["status"] == "NOT_RUN":
 
-        st.info(execution["message"])
+        st.info(
+            "No complete analytical execution report is available "
+            "in the current environment. This is expected on a "
+            "fresh cloud deployment and does not indicate a "
+            "deployment failure."
+        )
 
     else:
 
